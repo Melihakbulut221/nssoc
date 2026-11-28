@@ -123,3 +123,10 @@ check-native-lvs: export LVS_TOP := $(value LVS_TOP)
 check-native-lvs:
 	@test -n "$$LVS_DB" && test -n "$$LVS_TOP" || { echo 'Set LVS_DB and LVS_TOP' >&2; exit 2; }
 	klayout -b -r "$(ROOT)/hw/soc/flow/check_native_lvs.rb" -rd "db=$$LVS_DB" -rd "top=$$LVS_TOP"
+
+# BUNDLE contains measurement.json, soc_top.{def,odb,gds}, and routes.def.
+.PHONY: check-seven-net-bundle
+check-seven-net-bundle: export BUNDLE := $(value BUNDLE)
+check-seven-net-bundle:
+	@test -n "$$BUNDLE" || { echo 'Set BUNDLE to the candidate evidence directory' >&2; exit 2; }
+	python3 "$(ROOT)/scripts/check_seven_net_bundle.py" "$$BUNDLE"
