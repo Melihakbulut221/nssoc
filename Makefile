@@ -135,3 +135,10 @@ check-seven-net-bundle:
 .PHONY: soc-seven-net-decks
 soc-seven-net-decks: export SEVEN_NET_CAPTURE := 1
 soc-seven-net-decks: soc-interfaces-decks
+
+# Replay the antenna checker on the exact second-repair interface checkpoint.
+.PHONY: soc-sized52-antenna-report
+soc-sized52-antenna-report: export NSSOC_ANTENNA_ODB := $(ODB)
+soc-sized52-antenna-report: export NSSOC_ANTENNA_REPORT := $(REPORT)
+soc-sized52-antenna-report:
+	$(if $(OPENROAD),$(OPENROAD),openroad) -exit hw/soc/pnr/report_sized52_antenna.tcl
