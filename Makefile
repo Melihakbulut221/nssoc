@@ -130,3 +130,8 @@ check-seven-net-bundle: export BUNDLE := $(value BUNDLE)
 check-seven-net-bundle:
 	@test -n "$$BUNDLE" || { echo 'Set BUNDLE to the candidate evidence directory' >&2; exit 2; }
 	python3 "$(ROOT)/scripts/check_seven_net_bundle.py" "$$BUNDLE"
+
+# As soc-interfaces-decks, retaining the measured candidate before deck execution.
+.PHONY: soc-seven-net-decks
+soc-seven-net-decks: export SEVEN_NET_CAPTURE := 1
+soc-seven-net-decks: soc-interfaces-decks

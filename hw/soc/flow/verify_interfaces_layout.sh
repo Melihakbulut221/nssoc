@@ -101,6 +101,12 @@ config_path.write_text(json.dumps(config, indent=4) + '\n')
 (out / 'input-netlist.txt').write_text(str(Path(state['nl']).resolve()) + '\n')
 PY
 
+if [[ ${SEVEN_NET_CAPTURE:-0} == 1 || -n ${SEVEN_NET_MEASUREMENT:-} || -n ${SEVEN_NET_ROUTES:-} ]]; then
+    python3 "$SOC_DIR/../../scripts/retain_seven_net_bundle.py" "$INPUT_STATE" \
+        "${SEVEN_NET_MEASUREMENT:?provide pinned measurement JSON}" \
+        "${SEVEN_NET_ROUTES:?provide seven route records}" "$OUT/seven-net-bundle"
+fi
+
 source "$OUT/profile.env"
 export PNR_CONFIG="$CONFIG"
 export PNR_STATE="$SOC_DIR/pnr/state/${RUN_TAG}-seed.json"

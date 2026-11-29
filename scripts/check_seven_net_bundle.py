@@ -13,6 +13,7 @@ def verify(bundle):
     if receipt["top"] != "soc_top" or sorted(receipt["changed_signal_routes"]) != sorted(NETS):
         raise ValueError("wrong top or changed signal set")
     files = {"def": "soc_top.def", "odb": "soc_top.odb", "gds": "soc_top.gds", "route_records": "routes.def"}
+    files["streamout_command"] = "COMMANDS"
     for kind, name in files.items():
         path = bundle / name
         with path.open("rb") as stream:
