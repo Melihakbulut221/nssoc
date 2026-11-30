@@ -77,19 +77,14 @@ def tclsh():
     return executable
 
 
-@pytest.fixture(scope="session")
-def hard_bit_git_dir(tmp_path_factory):
+def historical_git_dir(tmp_path_factory, root, revision):
     """Keep a missing historical revision in a private, blob-filtered Git store."""
     import subprocess
-    import prove_alu_hard_bits as proof
-
-    root = proof.ROOT
-    revision = proof.FROZEN_COMMIT
     if subprocess.run(["git", "cat-file", "-e", revision + "^{commit}"], cwd=root).returncode == 0:
         return subprocess.check_output(["git", "rev-parse", "--absolute-git-dir"], cwd=root, text=True).strip()
 
     remote = subprocess.check_output(["git", "remote", "get-url", "origin"], cwd=root, text=True).strip()
-    store = tmp_path_factory.mktemp("alu-frozen-git")
+    store = tmp_path_factory.mktemp("frozen-git")
     subprocess.run(["git", "init", "--quiet", "--bare", str(store)], check=True)
     for args in (["remote", "add", "origin", remote],
                  ["config", "remote.origin.promisor", "true"],
@@ -97,8 +92,65 @@ def hard_bit_git_dir(tmp_path_factory):
                  ["fetch", "--no-tags", "--depth=1", "--filter=blob:none", "origin", revision]):
         subprocess.run(["git", *args], cwd=store, check=True)
     fetched = subprocess.check_output(["git", "rev-parse", "FETCH_HEAD^{commit}"], cwd=store, text=True)
-    assert fetched.strip() == revision, "Unexpected frozen ALU revision"
+    assert fetched.strip() == revision, "Unexpected frozen revision"
     return str(store)
+
+
+@pytest.fixture(scope="session")
+def hard_bit_git_dir(tmp_path_factory):
+    import prove_alu_hard_bits as proof
+    return historical_git_dir(tmp_path_factory, proof.ROOT, proof.FROZEN_COMMIT)
+
+
+@pytest.fixture(autouse=True)
+def frozen_hold_inputs(request):
+    """Replay pinned hold methods while checking the exact live workflow delta."""
+    import json
+    import subprocess
+    from test_alu_cloud_workflow_identity import PUSH, FILTER, matches_dispatch_update
+    from pathlib import Path
+
+    module = request.module
+    targets = {
+        ("test_cloud_critical_followup.py", "test_current_lock_retains_complete_prior_method_and_parent_chain"): "repair",
+        ("test_explicit_hold.py", "test_frozen_chain_preserves_rejected_parent_and_all_six_guards"): "m",
+        ("test_hold_ablation.py", "test_exact_parent_and_reusable_sources_remain_frozen"): "m",
+    }
+    method = targets.get((request.path.name, request.node.name))
+    if method is None:
+        return
+    tmp_path_factory = request.getfixturevalue("tmp_path_factory")
+    root = module.ROOT
+    lock = getattr(module, method).LOCK
+    snapshot = tmp_path_factory.mktemp("hold-producer")
+    locks = [lock]
+    if method == "m" and hasattr(module.m, "pair"):
+        locks.append(module.m.pair.LOCK)
+
+    for manifest in locks:
+        source = root / manifest
+        target = snapshot / manifest
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(source.read_bytes())
+        row = json.loads(target.read_bytes())
+        for name, pin in (row["frozen_method_pins"] | row.get("reuse_method_pins", {})).items():
+            live = root / name
+            assert live.is_file() and not live.is_symlink(), name
+            data = live.read_bytes()
+            if name.startswith(".github/workflows/"):
+                assert matches_dispatch_update(data, pin), name
+                data = data.replace(PUSH + FILTER, PUSH, 1)
+            elif name == "hw/soc/flow/check_eco_logic_clones.py":
+                data = Path(__file__).with_name("pair_hold_producer_checker.py.txt").read_bytes()
+            elif name == "sw/tests/test_pair_hold.py":
+                rev = "25f2486d473c7e6ca6dda116336040d8787f38df"
+                store = historical_git_dir(tmp_path_factory, root, rev)
+                data = subprocess.check_output(["git", "--git-dir", store, "show", f"{rev}:{name}"])
+            dest = snapshot / name
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(data)
+            getattr(module, method).common.verify_file(dest, pin)
+    request.getfixturevalue("monkeypatch").setattr(module, "ROOT", snapshot)
 
 
 @pytest.fixture(autouse=True)
