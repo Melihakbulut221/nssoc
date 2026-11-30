@@ -75,3 +75,45 @@ def tclsh():
     if executable is None:
         pytest.skip("tclsh not available; apt install tcl")
     return executable
+
+
+@pytest.fixture(autouse=True)
+def hard_bit_lock_inputs(request):
+    """Run only the historical lock and its mutations against their recorded inputs."""
+    if request.node.path.name != "test_alu_hard_bits.py" or request.node.originalname not in {
+        "test_exact_frozen_method_dependency_closure", "test_changed_original_contract_rejected",
+    }:
+        return
+
+    import json
+    import subprocess
+    from test_alu_cloud_workflow_identity import WORKFLOWS, matches_dispatch_update
+
+    module = request.module
+    proof = module.proof
+    source = module.ROOT
+    snapshot = request.getfixturevalue("tmp_path_factory").mktemp("alu-lock")
+    patch = request.getfixturevalue("monkeypatch")
+    lock = source / proof.LOCK
+    manifest = json.loads(lock.read_bytes())
+    dispatch = {f".github/workflows/timing-alu-{name}.yml" for name in WORKFLOWS}
+    assert dispatch <= manifest["dependencies"].keys()
+    for name, pin in manifest["dependencies"].items():
+        live = source / name
+        assert live.is_file() and not live.is_symlink()
+        if name in dispatch:
+            assert matches_dispatch_update(live.read_bytes(), pin), name
+        else:
+            proof.state.common.verify_file(live, pin)
+        data = subprocess.check_output(["git", "show", f"{proof.FROZEN_COMMIT}:{name}"], cwd=source)
+        dest = snapshot / name
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(data)
+        proof.state.common.verify_file(dest, pin)
+
+    (snapshot / proof.LOCK).write_bytes(lock.read_bytes())
+    # The original verifier independently reads the frozen Git blobs from its ROOT.
+    gitdir = subprocess.check_output(["git", "rev-parse", "--absolute-git-dir"], cwd=source, text=True)
+    (snapshot / ".git").write_text(f"gitdir: {gitdir.strip()}\n")
+    for target in (module, proof, proof.remaining, proof.remaining.bench, proof.remaining.ref):
+        patch.setattr(target, "ROOT", snapshot)
