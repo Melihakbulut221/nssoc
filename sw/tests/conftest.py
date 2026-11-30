@@ -77,6 +77,30 @@ def tclsh():
     return executable
 
 
+@pytest.fixture(scope="session")
+def hard_bit_git_dir(tmp_path_factory):
+    """Keep a missing historical revision in a private, blob-filtered Git store."""
+    import subprocess
+    import prove_alu_hard_bits as proof
+
+    root = proof.ROOT
+    revision = proof.FROZEN_COMMIT
+    if subprocess.run(["git", "cat-file", "-e", revision + "^{commit}"], cwd=root).returncode == 0:
+        return subprocess.check_output(["git", "rev-parse", "--absolute-git-dir"], cwd=root, text=True).strip()
+
+    remote = subprocess.check_output(["git", "remote", "get-url", "origin"], cwd=root, text=True).strip()
+    store = tmp_path_factory.mktemp("alu-frozen-git")
+    subprocess.run(["git", "init", "--quiet", "--bare", str(store)], check=True)
+    for args in (["remote", "add", "origin", remote],
+                 ["config", "remote.origin.promisor", "true"],
+                 ["config", "remote.origin.partialclonefilter", "blob:none"],
+                 ["fetch", "--no-tags", "--depth=1", "--filter=blob:none", "origin", revision]):
+        subprocess.run(["git", *args], cwd=store, check=True)
+    fetched = subprocess.check_output(["git", "rev-parse", "FETCH_HEAD^{commit}"], cwd=store, text=True)
+    assert fetched.strip() == revision, "Unexpected frozen ALU revision"
+    return str(store)
+
+
 @pytest.fixture(autouse=True)
 def hard_bit_lock_inputs(request):
     """Run only the historical lock and its mutations against their recorded inputs."""
@@ -98,6 +122,7 @@ def hard_bit_lock_inputs(request):
     manifest = json.loads(lock.read_bytes())
     dispatch = {f".github/workflows/timing-alu-{name}.yml" for name in WORKFLOWS}
     assert dispatch <= manifest["dependencies"].keys()
+    gitdir = request.getfixturevalue("hard_bit_git_dir")
     for name, pin in manifest["dependencies"].items():
         live = source / name
         assert live.is_file() and not live.is_symlink()
@@ -105,7 +130,7 @@ def hard_bit_lock_inputs(request):
             assert matches_dispatch_update(live.read_bytes(), pin), name
         else:
             proof.state.common.verify_file(live, pin)
-        data = subprocess.check_output(["git", "show", f"{proof.FROZEN_COMMIT}:{name}"], cwd=source)
+        data = subprocess.check_output(["git", "--git-dir", gitdir, "show", f"{proof.FROZEN_COMMIT}:{name}"], cwd=source)
         dest = snapshot / name
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(data)
@@ -113,7 +138,6 @@ def hard_bit_lock_inputs(request):
 
     (snapshot / proof.LOCK).write_bytes(lock.read_bytes())
     # The original verifier independently reads the frozen Git blobs from its ROOT.
-    gitdir = subprocess.check_output(["git", "rev-parse", "--absolute-git-dir"], cwd=source, text=True)
     (snapshot / ".git").write_text(f"gitdir: {gitdir.strip()}\n")
     for target in (module, proof, proof.remaining, proof.remaining.bench, proof.remaining.ref):
         patch.setattr(target, "ROOT", snapshot)
