@@ -102,11 +102,20 @@ def hard_bit_git_dir(tmp_path_factory):
 
 
 @pytest.fixture(autouse=True)
-def hard_bit_lock_inputs(request):
+def frozen_alu_lock_inputs(request):
     """Run only the historical lock and its mutations against their recorded inputs."""
-    if request.node.path.name != "test_alu_hard_bits.py" or request.node.originalname not in {
-        "test_exact_frozen_method_dependency_closure", "test_changed_original_contract_rejected",
-    }:
+    consumers = {
+        "test_alu_hard_bits.py": {
+            "test_exact_frozen_method_dependency_closure", "test_changed_original_contract_rejected",
+        },
+        "test_alu_remaining_bits.py": {
+            "test_actual_lock_keeps_original_graph_methods_and_fixed_limits",
+            "test_changed_lock_contract_rejected",
+            "test_available_metadata_mismatch_never_uses_permanent_fallback",
+            "test_same_byte_permanent_archive_survives_expiry",
+        },
+    }
+    if getattr(request.node, "originalname", None) not in consumers.get(request.node.path.name, ()):
         return
 
     import json
@@ -114,7 +123,7 @@ def hard_bit_lock_inputs(request):
     from test_alu_cloud_workflow_identity import WORKFLOWS, matches_dispatch_update
 
     module = request.module
-    proof = module.proof
+    import prove_alu_hard_bits as proof
     source = module.ROOT
     snapshot = request.getfixturevalue("tmp_path_factory").mktemp("alu-lock")
     patch = request.getfixturevalue("monkeypatch")
