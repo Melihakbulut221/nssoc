@@ -380,7 +380,7 @@ clean:
 	       $(addprefix pcie_stream_skid_,width10 width11 width12 cover12) \
 	       $(addprefix clkgate_wake_,$(CLKWAKE_TASKS)) clkgate_wake \
 	       $(addprefix soc_wdog_tmr_,$(WDOG_TMR_TASKS)) soc_wdog_tmr \
-	       soc_bus soc_bus_bmc soc_bus_prove soc_bus_cover soc_bus_prove_input_rr soc_bus_cover_input_rr \
+	       soc_bus $(addprefix soc_bus_,$(BUS_TASKS)) \
 	       soc_apb_bridge soc_apb_bridge_bmc soc_apb_bridge_prove \
 	       soc_apb_bridge_cover \
 	       soc_clint soc_clint_bmc soc_clint_prove soc_clint_cover \
