@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: 2026 Hasan Melih Akbulut
+# SPDX-License-Identifier: Apache-2.0
+
+# The host scoreboards compare separate DUT images and check mutant failures.
+# Each module has a same-named pytest driver that launches its real simulators.
+COCOTB_TEST_MODULES = test_pcie_rx_transaction_contract test_pcie_fc_refresh
+BENCH := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
+ROOT := $(abspath $(BENCH)/../../../..)
+CONTRACT_PY ?= $(if $(wildcard $(ROOT)/hw/.venv/bin/python),$(ROOT)/hw/.venv/bin/python,python3)
+RESULTS := $(BENCH)/results_pcie_rx_contracts.xml
+DRIVERS := $(addprefix sw/tests/,$(addsuffix .py,$(COCOTB_TEST_MODULES)))
+
+.PHONY: sim clean
+sim:
+	@mkdir -p "$(ROOT)/hw/soc/out/cocotb"
+	@work=$$(mktemp -d "$(ROOT)/hw/soc/out/cocotb/pcie-rx-contracts.XXXXXX") && \
+		$(MAKE) --no-print-directory -C "$(ROOT)" test PY="$(CONTRACT_PY)" \
+			PYTEST_ARGS="$(DRIVERS) --basetemp=$$work/cases --junitxml=$(RESULTS)"
+
+clean:
+	$(RM) "$(RESULTS)"
