@@ -16,13 +16,35 @@ from check_pcie_chip_timing_equivalence import REFERENCES, pin, run
 from check_pcie_rx_read_cut import run as check_read_cut
 
 
+def rx_drop_witness(model):
+    """Read the public bits from Yosys's satisfiable model, including all reset ticks."""
+    ports = ("clk_i", "rst_ni", "beat", "gold_drop", "gate_drop")
+    waves = {name: [None] * 12 for name in ports}
+    for line in model.splitlines():
+        fields = line.split()
+        if len(fields) != 5 or not fields[0].isdecimal() or not fields[1].startswith("\\"):
+            continue
+        port = fields[1][1:]
+        if port in waves:
+            tick = int(fields[0]) - 1
+            assert 0 <= tick < 12 and waves[port][tick] is None
+            assert fields[-1] in ("0", "1", "x")
+            waves[port][tick] = fields[-1]
+    assert all(None not in wave for wave in waves.values())
+    waves = {name: "".join(values) for name, values in waves.items()}
+    assert waves["clk_i"] == "01" * 6
+    assert waves["rst_ni"] == "000011111111" and waves["beat"] == "000000001100"
+    assert {waves["gold_drop"][-1], waves["gate_drop"][-1]} == {"0", "1"}
+    return waves
+
+
 def rx_drop_counterexample(candidate, out, yosys, parameters):
     """Only a reset-reachable, definitely opposite public bit can reject the full property."""
     filename, reference_hash, top, _ = REFERENCES["rx"]
     fixtures = ROOT / "sw/tests/fixtures/pcie_chip_timing"
     reference, probe = fixtures / filename, fixtures / "rx-drop-prefix.v"
     assert pin(reference) == reference_hash
-    inputs = {str(path): pin(path) for path in (reference, candidate, probe, yosys)}
+    inputs = {str(path): pin(path) for path in (reference, candidate, probe, yosys, Path(__file__))}
     out.mkdir()
     recipe = []
     for name, source in (("gold", reference), ("gate", candidate)):
@@ -47,7 +69,7 @@ def rx_drop_counterexample(candidate, out, yosys, parameters):
     sat += " -set-at 9 beat 1 -set-at 10 beat 1"
     recipe.append(sat + " -prove-skip 11 -prove mismatch 1")
     recipe.append(sat + " -set-at 12 mismatch 1 -show clk_i -show rst_ni -show beat"
-                  " -show gold_drop -show gate_drop -dump_json witness.json")
+                  " -show gold_drop -show gate_drop -dump_vcd witness.vcd")
     (out / "prefix.ys").write_text("\n".join(recipe) + "\n")
     with (out / "prefix.log").open("w") as log:
         subprocess.run([yosys, "-s", "prefix.ys"], check=True, cwd=out, stdout=log,
@@ -57,7 +79,9 @@ def rx_drop_counterexample(candidate, out, yosys, parameters):
     assert forced or "SAT proof finished - model found: FAIL!" in log
     if forced:
         # The prefix must also be satisfiable; never reject on a vacuous proof.
-        assert "SAT solving finished - model found:" in log and (out / "witness.json").is_file()
+        _, marker, model = log.partition("SAT solving finished - model found:")
+        assert marker and (out / "witness.vcd").stat().st_size > 0
+        (out / "witness.json").write_text(json.dumps(rx_drop_witness(model), indent=2) + "\n")
     assert all(pin(Path(path)) == digest for path, digest in inputs.items())
     (out / "result.json").write_text(json.dumps({
         "status": "COUNTEREXAMPLE" if forced else "INCONCLUSIVE", "port": "dropped_o",
@@ -103,3 +127,11 @@ def test_rx_counterexample_controls(tmp_path, suppress_drop):
     yosys = Path(shutil.which("yosys") or ROOT / "hw/soc/tools/oss-cad-suite/bin/yosys")
     assert rx_drop_counterexample(candidate, tmp_path / "prefix", yosys,
                                   {"COMPLETER_ONLY": 1}) is suppress_drop
+    if suppress_drop:
+        prefix = tmp_path / "prefix"
+        wave = json.loads((prefix / "witness.json").read_text())
+        assert wave["gold_drop"][-1] == "1" and wave["gate_drop"][-1] == "0"
+        model = (prefix / "prefix.log").read_text().split("SAT solving finished - model found:")[1]
+        missing_output = "\n".join(line for line in model.splitlines() if "\\gold_drop" not in line)
+        with pytest.raises(AssertionError):
+            rx_drop_witness(missing_output)
