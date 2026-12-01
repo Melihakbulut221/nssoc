@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Actual SAT proofs reject corrupt reads even with initially undefined RAM."""
 from pathlib import Path
+import hashlib
 import shutil
 import subprocess
 import sys
@@ -63,6 +64,52 @@ def test_frozen_flat_read_contract(tmp_path, old, new):
     assert result["status"] == ("PASS" if old is None else "FAIL")
     if old is not None:
         assert "SAT proof finished - model found: FAIL!" in (tmp_path / "proof/proof.log").read_text()
+
+
+@pytest.mark.parametrize("wrong_byte", [False, True])
+def test_combinational_banked_read(tmp_path, wrong_byte):
+    # This single hunk reconstructs the banked implementation from f37a3d34.
+    fixture = ROOT / "sw/tests/fixtures/pcie_chip_timing/flat-rx.v"
+    flat = fixture.read_text()
+    banked_read = """    // Read each constant-base bank in parallel. The queue-head decode selects
+    // an already-read byte instead of driving a multiply/add and a flat mux.
+    // Keep the flat array bounds (including reads across a bank boundary) so
+    // this is cycle-exact even outside the valid output-index range.
+    wire [7:0] bank_byte [0:SLOTS-1];
+    genvar bank;
+    generate for(bank=0;bank<SLOTS;bank=bank+1) begin: read_bank
+        assign bank_byte[bank]=packets[bank*CAP+output_index];
+    end endgenerate
+    assign out_data_o=select_dllp ? dllp[output_index] : bank_byte[head_slot];
+"""
+    source = flat.replace(read_expression(flat), banked_read)
+    assert hashlib.sha256(source.encode()).hexdigest() == (
+        "9e4be63ab58b3f5038ad8634256b423bec9da89c553e93cf4e8facd6513e9e84"
+    )
+    if wrong_byte:
+        target = "packets[bank*CAP+output_index]"
+        assert source.count(target) == 1
+        source = source.replace(target, "packets[bank*CAP+(output_index^1)]")
+    candidate = tmp_path / "banked.v"
+    candidate.write_text(source)
+    yosys = Path(shutil.which("yosys") or ROOT / "hw/soc/tools/oss-cad-suite/bin/yosys")
+    out = tmp_path / "proof"
+    result = run(candidate, out, yosys, {"COMPLETER_ONLY": 1})
+    assert result["inputs_unchanged"]
+    assert result["status"] == ("FAIL" if wrong_byte else "PASS")
+    expected = "model found: FAIL!" if wrong_byte else "no model found: SUCCESS!"
+    assert f"SAT proof finished - {expected}" in (out / "proof.log").read_text()
+
+
+def test_changed_bank_clock_edge_is_rejected(tmp_path):
+    source = SOURCE.read_text()
+    edge = "always @(posedge clk_i)\n            registered<="
+    assert source.count(edge) == 1
+    candidate = tmp_path / "wrong-edge.v"
+    candidate.write_text(source.replace(edge, edge.replace("posedge", "negedge")))
+    yosys = Path(shutil.which("yosys") or ROOT / "hw/soc/tools/oss-cad-suite/bin/yosys")
+    with pytest.raises(ValueError, match="Unexpected bank register transition"):
+        run(candidate, tmp_path / "proof", yosys, {"COMPLETER_ONLY": 1})
 
 
 @pytest.mark.parametrize("fault", [None, "packet", "dllp"])

@@ -90,7 +90,8 @@ def run(candidate, out, yosys, parameters=None):
     reference = ROOT / "sw/tests/fixtures/pcie_chip_timing/flat-rx.v"
     if pin(reference) != REFERENCE_SHA:
         raise ValueError("Frozen RX reference changed")
-    gold, gate = read_expression(reference.read_text()), read_expression(candidate.read_text())
+    candidate_text = candidate.read_text()
+    gold, gate = read_expression(reference.read_text()), read_expression(candidate_text)
     out.mkdir(parents=True, exist_ok=False)
     header = f"""module NAME(
  input [8*{slots*cap}-1:0] packet_bits,input [47:0] dllp_bits,
@@ -107,8 +108,13 @@ def run(candidate, out, yosys, parameters=None):
  assign defined_read=select_dllp ? output_index<6 :
  head_slot<SLOTS && head_slot*CAP+output_index<SLOTS*CAP;
 """
-    if "generate for(bank=0;bank<SLOTS;bank=bank+1) begin: read_bank" in candidate.read_text():
-        modules = registered_read_cut(candidate.read_text(), header, gold, slots)
+    # Both bank implementations use the read_bank generate label. A direct
+    # combinational read can go into the SAT miter without replacing an edge.
+    clocked_read = re.search(
+        r"^\s*always(?:_ff)?\s*@\s*\(\s*(?:posedge|negedge)\b", gate, re.MULTILINE
+    )
+    if clocked_read:
+        modules = registered_read_cut(candidate_text, header, gold, slots)
     else:
         modules = tuple(header.replace("NAME", name) + body + "\nendmodule\n"
                         for name, body in (("gold", gold), ("gate", gate)))
