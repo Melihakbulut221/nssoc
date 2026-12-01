@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """Port-only credit oracle uses unbounded issued/consumed counters.
 
-The module grants from a registered verdict and applies an UpdateFC one
-cycle after it is presented. The oracle models both: a request is granted
+The module grants from a registered verdict and applies an UpdateFC two
+cycles after it is presented. The oracle models both: a request is granted
 only if it was presented unchanged in the two previous cycles, was
 affordable and initialized in the previous one, and nothing was consumed in
 that cycle, and no FC event was applied in that cycle; an UpdateFC
@@ -35,7 +35,8 @@ class Driver:
         self.stable = False
         self.applied = False
 
-    async def tick(self, fc=None, request=None, reset=False, link=True, local=True, tlp=False, idle_request=None):
+    async def tick(self, fc=None, request=None, reset=False, link=True, local=True, tlp=False,
+                   idle_request=None, context=""):
         d = self.dut
         d.clk_i.value = 0
         d.rst_ni.value = not reset
@@ -115,7 +116,8 @@ class Driver:
                         self.confirmed = True
         d.clk_i.value = 1
         await Timer(5, unit='ns')
-        assert int(d.protocol_error_o.value) == error
+        observed_error = int(d.protocol_error_o.value)
+        assert observed_error == error, f"{context} protocol_error_o expected {int(error)} got {observed_error}"
         for name, values, width in (
             ('header_limit_o', self.limit, 8), ('header_consumed_o', self.used, 8),
             ('data_limit_o', self.limit, 12), ('data_consumed_o', self.used, 12)):
@@ -303,3 +305,24 @@ async def same_cycle_update_debit_exhausts_exactly_once(dut):
         assert await driver.tick(request=(cls, 4, False))
         assert driver.used[cls] == [1, 1]
         assert driver.limit[cls] == [128, 2048]
+
+
+@cocotb.test()
+async def coincident_debit_validity_boundaries(dut):
+    """Distinguish exact, missing and misattributed debits as an UpdateFC is applied."""
+    driver = Driver(dut)
+    # Finite capacities, with a valid one-header, one-data-unit reservation on
+    # the application edge. The unbounded Driver checks every port every tick.
+    for label, capacity, event, requester, rejected in (
+        ("ONE_HEADER", (1, 1), (1, 2), 0, False),
+        ("POST_DEBIT_DATA", (4, 1), (4, 2048), 0, False),
+        ("OTHER_CLASS", (4, 1), (128, 2048), 1, True),
+    ):
+        await driver.init((capacity,) * 3)
+        request = (requester, 4, False)
+        await driver.tick(idle_request=request)
+        await driver.tick(fc=(2, 0, *event), idle_request=request)
+        await driver.tick(idle_request=request)
+        assert await driver.tick(request=request, context=label), "Expected a real reservation handshake"
+        assert driver.used[requester] == [1, 1]
+        assert driver.limit[0] == list(capacity if rejected else event)
