@@ -53,15 +53,15 @@ from cocotb_results import count_results  # noqa: E402
         ),
         (
             "soc_pcie_replay_tx",
-            "ack_delta<=sent_count && ack_delta!=0",
-            "ack_delta<=count && ack_delta!=0",
+            "ack_delta<=12'(sent_count) && ack_delta!=0",
+            "ack_delta<=12'(count) && ack_delta!=0",
             "full_queue",
         ),
-        ("soc_pcie_replay_tx", "count<=count-ack_delta", "count<=count", "full_queue"),
+        ("soc_pcie_replay_tx", "count<=CW'(12'(count)-ack_delta_q)", "count<=count", "full_queue"),
         (
             "soc_pcie_replay_tx",
-            "assign tx_data_o=replay_bank_byte[send_slot];",
-            "assign tx_data_o=replay_bank_byte[send_slot] ^ {7'b0,sending_replay};",
+            "wire [7:0] core_data=replay_bank_byte[send_slot];",
+            "wire [7:0] core_data=replay_bank_byte[send_slot] ^ {7'b0,sending_replay};",
             "full_queue",
         ),
         (
@@ -78,14 +78,14 @@ from cocotb_results import count_results  # noqa: E402
         ),
         (
             "soc_pcie_replay_tx",
-            "if(retries==MAX_REPLAYS)",
+            "if(32'(retries)==MAX_REPLAYS)",
             "if(1'b0)",
             "timeout_duplicate",
         ),
         (
             "soc_pcie_replay_tx",
-            "retries<=0;timer<=0;timer_running<=sent_count!=ack_delta;",
-            "retries<=0;timer_running<=sent_count!=ack_delta;",
+            "retries<=0;timer<=0;timer_running<=12'(sent_count)!=ack_delta_q;",
+            "retries<=0;timer_running<=12'(sent_count)!=ack_delta_q;",
             "timeout_duplicate",
         ),
         (
@@ -96,7 +96,7 @@ from cocotb_results import count_results  # noqa: E402
         ),
         (
             "soc_pcie_replay_tx",
-            "wire ack_allowed=ack_observed ? ack_was_allowed : current_ack_allowed;",
+            "wire ack_allowed=ack_was_allowed;",
             "wire ack_allowed=current_ack_allowed;",
             "early_ack_is_classified",
         ),
@@ -178,7 +178,7 @@ def test_real_port_scoreboard_rejects_protocol_mutation(
         if t.find("failure") is not None
     ]
     assert len(failed) == 1 and case in failed[0].attrib["name"]
-    assert "AssertionError" in (tmp_path / "mutation.log").read_text()
+    assert failed[0].find("failure").get("error_type") == "AssertionError"
 
 
 def test_new_replay_is_separate_from_frozen_link():
