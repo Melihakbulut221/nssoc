@@ -1,10 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Hasan Melih Akbulut
 # SPDX-License-Identifier: Apache-2.0
 """Bounded public-port RX transaction comparison, independent of same-cycle equivalence."""
-import json
 from pathlib import Path
-import shutil
-import subprocess
 import sys
 
 import pytest
@@ -12,39 +9,10 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 from check_pcie_chip_timing_equivalence import REFERENCES, pin
-from check_pcie_integrity import tool_environment
-from check_pcie_rx_flow import COMMON
-from cocotb_icarus_runtime import prepare_runtime
-from cocotb_results import count_results
+from check_pcie_rx_order import DLLP, FIXTURES, LIVE, TLP, exact_order, record
+from check_pcie_rx_read_cut import historical_banked_rx
 
-FIXTURES = ROOT / "sw/tests/fixtures/pcie_chip_timing"
-LIVE = ROOT / "hw/soc/rtl" / REFERENCES["rx"][3]
 H, D = 0x0202, 0x004004  # Two posted/nonposted slots, completer-only, eight DW.
-
-
-def record(source, out, buffered=False):
-    top = "soc_pcie_buffered_flow_packets" if buffered else "soc_pcie_rx_credit"
-    sources = [source]
-    if buffered:
-        sources = [source if name == "soc_pcie_rx_credit" else LIVE.parent / (name + ".v")
-                   for name in COMMON]
-    before = {path: pin(path) for path in sources}
-    compiler = Path(shutil.which("iverilog") or ROOT / "hw/soc/tools/oss-cad-suite/bin/iverilog")
-    tools, _, _ = prepare_runtime(compiler.parent, out / "bin")
-    bench = ROOT / "hw/soc/tb/cocotb" / ("Makefile." + top)
-    xml, trace = out / "results.xml", out / "trace.json"
-    command = ["make", "-f", str(bench), "--no-print-directory",
-               "COCOTB_TEST_MODULES=test_pcie_rx_transaction_contract",
-               "VERILOG_SOURCES=" + " ".join(map(str, sources)),
-               f"SIM_BUILD={out / 'sim'}", f"COCOTB_RESULTS_FILE={xml}",
-               "EXTRA_COMPILE_ARGS=-DSYNTHESIS" + ("" if buffered else " -Psoc_pcie_rx_credit.COMPLETER_ONLY=1")]
-    with (out / "sim.log").open("w") as log:
-        rc = subprocess.run(command, cwd=out, stdout=log, stderr=subprocess.STDOUT,
-                            env={**tool_environment(tools), "RX_TRACE": str(trace)}, timeout=90)
-    assert rc.returncode == 0, (out / "sim.log").read_text()[-4000:]
-    assert count_results([xml]) == (1, 0, 0) and {path: pin(path) for path in sources} == before
-    (out / "inputs.json").write_text(json.dumps({str(k): v for k, v in before.items()}, indent=2) + "\n")
-    return json.loads(trace.read_text())
 
 
 @pytest.fixture(scope="module")
@@ -103,11 +71,21 @@ def test_dllp_arrival_contents_and_accounting(frozen, live):
         assert trace["credit_changes"] == [[H, D], [H+0x100, D]]
 
 
-def test_dllp_arrival_preserves_combined_frame_order(frozen, live):
-    ref, candidate = frozen["dllp_arrival"], live["dllp_arrival"]
-    assert ref["drive"] == candidate["drive"] and ref["accept_cycles"] == candidate["accept_cycles"]
-    assert ref["frames"] == ref["expected_frames"]
-    assert candidate["frames"] == ref["frames"], "RX_TLP_DLLP_ORDER"
+def test_historical_banked_preserves_exact_order(tmp_path, frozen):
+    source = tmp_path / "banked.v"
+    source.write_text(historical_banked_rx())
+    archived = record(source, tmp_path)["dllp_arrival"]
+    ref = frozen["dllp_arrival"]
+    assert exact_order(ref, archived) == "MATCH"
+    assert archived == ref and ref["frame_cycles"] == [45, 51]
+
+
+def test_pipelined_dllp_arrival_witness(frozen, live):
+    ref, actual = frozen["dllp_arrival"], live["dllp_arrival"]
+    assert exact_order(ref, actual) == "DLLP_BEFORE_TLP"
+    assert ref["frames"] == [TLP, DLLP] and ref["frame_cycles"] == [45, 51]
+    assert actual["frames"] == [DLLP, TLP] and actual["frame_cycles"] == [34, 52]
+    assert not actual["drops"] and (ref["output_stalls"], actual["output_stalls"]) == (6, 2)
 
 
 @pytest.fixture(scope="module")

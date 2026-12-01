@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Actual SAT proofs reject corrupt reads even with initially undefined RAM."""
 from pathlib import Path
-import hashlib
 import shutil
 import subprocess
 import sys
@@ -11,7 +10,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-from check_pcie_rx_read_cut import run, read_expression
+from check_pcie_rx_read_cut import historical_banked_rx, run, read_expression
 
 SOURCE = ROOT / "hw/soc/rtl/pcie/soc_pcie_rx_credit.v"
 
@@ -68,24 +67,7 @@ def test_frozen_flat_read_contract(tmp_path, old, new):
 
 @pytest.mark.parametrize("wrong_byte", [False, True])
 def test_combinational_banked_read(tmp_path, wrong_byte):
-    # This single hunk reconstructs the banked implementation from f37a3d34.
-    fixture = ROOT / "sw/tests/fixtures/pcie_chip_timing/flat-rx.v"
-    flat = fixture.read_text()
-    banked_read = """    // Read each constant-base bank in parallel. The queue-head decode selects
-    // an already-read byte instead of driving a multiply/add and a flat mux.
-    // Keep the flat array bounds (including reads across a bank boundary) so
-    // this is cycle-exact even outside the valid output-index range.
-    wire [7:0] bank_byte [0:SLOTS-1];
-    genvar bank;
-    generate for(bank=0;bank<SLOTS;bank=bank+1) begin: read_bank
-        assign bank_byte[bank]=packets[bank*CAP+output_index];
-    end endgenerate
-    assign out_data_o=select_dllp ? dllp[output_index] : bank_byte[head_slot];
-"""
-    source = flat.replace(read_expression(flat), banked_read)
-    assert hashlib.sha256(source.encode()).hexdigest() == (
-        "9e4be63ab58b3f5038ad8634256b423bec9da89c553e93cf4e8facd6513e9e84"
-    )
+    source = historical_banked_rx()
     if wrong_byte:
         target = "packets[bank*CAP+output_index]"
         assert source.count(target) == 1

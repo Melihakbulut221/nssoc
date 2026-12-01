@@ -58,6 +58,10 @@ def test_credit_service(tmp_path, top):
      "FC_REFRESH_DEADLINE"),
     (BUFFERED, FC, "class_index<=0;refresh_round<=1;", "class_index<=2;refresh_round<=1;",
      "PACKET_REFRESH"),
+    (FC, FC, "if(!active) begin crc<=16'hffff;",
+     "if(tx_valid_o && tx_eop_o && !tx_ready_i && frame_phase==2 && frame_class==2 && refresh_round) "
+     "begin refresh<=0;refresh_round<=0;end " + "if(!active) begin crc<=16'hffff;",
+     "FC_TIMER_ACCEPTED_EOP"),
     (BUFFERED, FC, "header<=current_header;",
      "header<=current_header + ((phase==2 && class_index==0) ? 8'd1 : 8'd0);",
      "PACKET_CREDIT_BEFORE_RELEASE"),

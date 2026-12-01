@@ -49,6 +49,26 @@ async def accepted_update(b, headers, data, ready):
     return b.frames[-1] if ended else None
 
 
+async def interval_after_cpl_eop(b, hold):
+    h, d = [3, 5, 7], [13, 15, 19]
+    await init_advertiser(b, h, d)
+    for _ in range(SERVICE_WINDOW):
+        if len(b.current) == 5 and b.current[0] == 0xA0:
+            break
+        await accepted_update(b, h, d, 1)
+    assert len(b.current) == 5 and b.current[0] == 0xA0, "FC_CPL_EOP_MISSING"
+    for _ in range(hold):
+        assert await accepted_update(b, h, d, 0) is None
+        assert b.held is not None and b.held[2], "FC_CPL_EOP_NOT_HELD"
+    assert await accepted_update(b, h, d, 1) == (2, 2, h[2], d[2])
+    for elapsed in range(1, SERVICE_WINDOW + 1):
+        frame = await accepted_update(b, h, d, 1)
+        if frame:
+            assert frame == (2, 0, h[0], d[0]), "FC_TIMER_FIRST_CLASS"
+            return elapsed
+    raise AssertionError("FC_TIMER_NO_NEXT_ROUND")
+
+
 async def check_refresh(dut):
     b = AdvertiserBench(dut)
     h, data = [11, 17, 23], [29, 31, 37]
@@ -103,6 +123,14 @@ async def check_refresh(dut):
             break
     assert len(b.current) == 2
     await init_advertiser(b, [3, 5, 7], [13, 15, 19])
+
+    # All other inputs and all other handshakes match across these two epochs.
+    # A timer restarted at the *offered* EOP shortens only the stalled interval.
+    ready_gap = await interval_after_cpl_eop(b, 0)
+    stalled_gap = await interval_after_cpl_eop(b, 19)
+    assert 128 <= ready_gap == stalled_gap, f"FC_TIMER_ACCEPTED_EOP {ready_gap=} {stalled_gap=}"
+    dut._log.info("Accepted Cpl EOP to next P EOP, 0/19 stalled clocks: %d/%d",
+                  ready_gap, stalled_gap)
 
 
 class PressureBench(PacketBench):
