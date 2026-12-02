@@ -7,6 +7,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts/pcie_timing"))
 from check_por_guides import BRANCHES, ROOT, compare
+from por_reset_experiment import DIODES, align_passive_inputs, check_diode_def, diode_capacitance, root_antenna_result
 
 
 def guides():
@@ -52,3 +53,76 @@ def test_incomplete_or_altered_routes_fail(fault):
         c["clk_i"].reverse()
     with pytest.raises(ValueError, match="inventory differs|altered target|unrelated native"):
         compare(a, b, c, records=lambda n: n)
+
+
+def test_root_probe_preserves_every_existing_branch_guide():
+    _, _, baseline = guides()
+    root_guide = list(reversed(baseline["clk_i"]))
+    candidate = {**baseline, ROOT: root_guide}
+    summary = compare(baseline, candidate, candidate, records=lambda n: n, root_only=True)
+    assert summary["target_nets"] == 1
+    bad = {**candidate, min(BRANCHES): root_guide}
+    with pytest.raises(ValueError, match="unrelated native guides changed"):
+        compare(baseline, candidate, bad, records=lambda n: n, root_only=True)
+
+
+def test_diode_terminal_is_required_without_moving_or_replacing_a_functional_cell():
+    cells = {"u": "sg13g2_buf_4 + PLACED ( 100 200 ) N "}
+    nets = {ROOT: "( ff Q ) ( u A ) + USE SIGNAL ", "clk_i": "( ff CLK ) + USE SIGNAL "}
+    added = {"protection"}
+    placed = {**cells, "protection": "sg13g2_antennanp + PLACED ( 120 200 ) N "}
+    final = {**nets, ROOT: "( ff Q ) ( u A ) ( protection A ) + USE SIGNAL "}
+    before = cells, nets, "floorplan and supplies"
+    after = placed, final, before[2]
+    assert check_diode_def(before, after, added)["unchanged_other_nets"] == 1
+    with pytest.raises(ValueError, match="root or diode terminal"):
+        check_diode_def(before, (placed, nets, before[2]), added)
+    with pytest.raises(ValueError, match="placement, connectivity"):
+        check_diode_def(before, ({**placed, "u": placed["protection"]}, final, before[2]), added)
+
+
+def test_both_native_summaries_and_every_measured_gate_control_the_antenna_verdict():
+    header = f"Net: {ROOT}\n"
+    sections = []
+    for n in range(70, 77):
+        sections.append(f"  Pin:   nssoc_por_buf_{n:04d}/A (sg13g2_buf_4)\n    Layer: Metal2\n"
+                        "      Cumulative area ratio:   60.00\n      Required ratio:  200.00 (Cumulative area)\n")
+    clean = header + "".join(sections)
+    log = "[INFO ANT-0002] Found 0 net violations.\n[INFO ANT-0001] Found 0 pin violations.\nNSSOC_POR_BAD_ROOT 0\n"
+    assert not root_antenna_result(clean, log)["violating_root_gate_pins"]
+    violated = clean.replace("60.00", "275.44", 1).replace("(Cumulative area)", "(Cumulative area) (VIOLATED)", 1)
+    assert root_antenna_result(violated, log.replace(" 0", " 1"))["violating_root_gate_pins"] == ["nssoc_por_buf_0070/A"]
+    with pytest.raises(ValueError, match="native antenna counts"):
+        root_antenna_result(violated, log)
+    with pytest.raises(ValueError, match="inconsistent Metal2"):
+        root_antenna_result(violated.replace(" (VIOLATED)", ""), log)
+    with pytest.raises(ValueError, match="seven original"):
+        root_antenna_result(header + "".join(sections[:-1]), log)
+    with pytest.raises(ValueError, match="missing Metal2"):
+        root_antenna_result(clean.replace("Layer: Metal2", "Layer: Metal3", 1), log)
+
+
+def test_passive_diode_additions_cannot_hide_lost_endpoints_or_finite_delays():
+    original = {"sram/D": {"min": 1.5, "max": -0.3}}
+    additions = {pin: {"min": None, "max": None} for pin in DIODES}
+    new = {**original, **additions}
+    assert align_passive_inputs(original, new, DIODES) == new
+    with pytest.raises(ValueError, match="endpoint inventory"):
+        align_passive_inputs(original, {**additions, "wrong/D": original["sram/D"]}, DIODES)
+    with pytest.raises(ValueError, match="acquired a timing check"):
+        align_passive_inputs(original, {**new, min(DIODES): {"min": -0.1, "max": None}}, DIODES)
+
+
+def test_antenna_load_must_be_a_single_input_without_timing_arcs(tmp_path):
+    path = tmp_path / "cell.lib"
+    model = (
+        'capacitive_load_unit (1, pf);\ncell (sg13g2_antennanp) {\n  pin (A) {\n'
+        '    direction : "input";\n    capacitance : 0.001;\n  }\n}\n'
+    )
+    path.write_text(model)
+    assert diode_capacitance(path) == 0.001
+    for wrong in [model.replace("input", "output"), model.replace("  }", "    timing () { }\n  }"),
+                  model.replace("1, pf", "1, ff"), model.replace("0.001", "0")]:
+        path.write_text(wrong)
+        with pytest.raises(ValueError):
+            diode_capacitance(path)

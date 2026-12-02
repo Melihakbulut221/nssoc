@@ -31,9 +31,28 @@ The two arms produced byte-identical full reports for the remaining slow path. T
 
 The control passed the native guide antenna check on all 690 inputs of the original net. In the candidate, all 77 POR nets and 766 input pins were matched to individual native reports. One new Metal2 violation remains on `rst_por_sync_n` at `nssoc_por_buf_0074/A`: the cumulative area ratio is 275.44 against the limit of 200.00. The other 76 nets had no reported violations. The first bounded process completed 32 nets, and a second process checked just the remaining 45. The timing improvement therefore has an open physical regression at this stage.
 
+### Local protection on the buffered reset root
+
+Two separate copies of the buffered checkpoint used the IHP `sg13g2_antennanp` cell. The one-diode control cleared buffer 74 but produced a violation at buffer 73. Placing a second diode near buffer 73 cleared the seven root gate inputs. The native legalizer preserved all 81,020 existing cells. Only the root gained signal terminals. All 81,029 other DEF net records and all 757,558 ordered native guide records on the other guided nets were preserved. The [antenna and timing receipt](../evidence/packet-por-antenna-20261202.json) records the input and output identities, per-pin ratios and separate endpoint comparisons.
+
+| Root Metal2 cumulative ratio / native limit | Buffer 73 input | Buffer 74 input | Root gates in violation |
+|---|---:|---:|---:|
+| One diode near buffer 74 | 363.43 / 200.00 | 1.98 / 200.00 | 1 of 7 |
+| Two diodes near buffers 73 and 74 | 363.50 / 40,308.00 | 1.98 / 200.00 | 0 of 7 |
+
+The higher limit at buffer 73 follows the original SG13G2 Metal2 rule. Its diffusion-dependent curve evaluates to 40,308 for the 2.0154 µm² diffusion area of the attached diode. At buffer 74 OpenROAD still applied 200. The technology LEF, standard-cell LEF and PVT libraries were identical in both experiments.
+
+The protected layout also underwent a fresh native antenna check of the complete POR tree. The checker constructed temporary wires from the actual guides once and checked each of the 77 nets individually. All 766 gate inputs passed. On the unprotected buffered control, this method reproduced all 77 earlier individual reports byte for byte and rejected buffer 74. In the two-diode copy, the other 76 reports were byte-identical and the root report matched its independent single-net run. These temporary wires are the antenna checker's guide approximation. [Pinned native wire construction](https://github.com/The-OpenROAD-Project/OpenROAD/blob/dcf36133a369abc8f3c5e5738cd4d82e4903c0e0/src/ant/src/WireBuilder.cc#L35) · [Native checker](https://github.com/The-OpenROAD-Project/OpenROAD/blob/dcf36133a369abc8f3c5e5738cd4d82e4903c0e0/src/ant/src/AntennaChecker.cc#L1185)
+
+With fresh guide parasitics, the two-diode design retained the same worst setup and hold slacks as the buffered design at all three corners. In the slow corner, SRAM bank b3 `A_DIN[63]` moved from −0.030253 to +0.008229 ns. Against the unbuffered control, 874 slow, 812 typical and 415 fast setup endpoints recovered. No new setup or hold endpoint became negative. The comparison accounted for every one of the 22,065 original endpoint identities and both new diode pins. Each pinned diode model has one capacitive input and zero timing arcs. OpenSTA listed both inputs with no finite setup or hold and retained its original single unconstrained functional-endpoint warning. The parasitics on the other 80,911 buffered-design nets remained byte-identical.
+
+The remaining slow maximum path in the matched unbuffered and buffered reports includes 31.658545 ns of cell increments, 3.509889 ns of net increments and 0.181460 ns at the input port after the external delay. The final O21AI and inverter in the Ethernet SRAM enable path contributed 7.016816 and 8.066913 ns at loads of 0.625657 and 0.585351 pF, respectively.
+
 ## Native detailed-routing preflight
 
 The stock detailed router completed pin access and track assignment on the control. Optimization iteration 0 took 44 minutes 18 seconds and reported 55,383 markers, including 29,105 shorts. It proceeded to iteration 1. The matched candidate is queued behind this control using the same four threads, seed 42, 64-iteration limit and eight configured antenna-repair iterations. An intermediate router marker count does not certify final connectivity or layout-deck DRC.
+
+Iteration 1 reported 26,691 markers in the native summary. Its text report contains only 18,565 individual records. The summary counts 18,127 shorts across metal and cut layers, while the file contains 10,000 `Short` records and one `Cut Short`. The file names the original POR root in 16 shorts and seven spacing markers, all on Metal2. These are lower bounds on visible markers. The pinned writer groups markers by category, and OpenDB stops creating marker records after the category limit of 10,000. [Router writer](https://github.com/The-OpenROAD-Project/OpenROAD/blob/dcf36133a369abc8f3c5e5738cd4d82e4903c0e0/src/drt/src/TritonRoute.cpp#L1401) · [Default category limit](https://github.com/The-OpenROAD-Project/OpenROAD/blob/dcf36133a369abc8f3c5e5738cd4d82e4903c0e0/src/odb/src/db/dbMarkerCategory.cpp#L70) · [Enforcement](https://github.com/The-OpenROAD-Project/OpenROAD/blob/dcf36133a369abc8f3c5e5738cd4d82e4903c0e0/src/odb/src/db/dbMarker.cpp#L815)
 
 A separate read of all 4,800 connected signal pins on the 20 real SRAMs found 1,044 pins whose metal shapes intersect neither the horizontal nor the vertical routing tracks. They comprise 728 dual-port and 316 single-port pins. All 1,000 pin names printed by the native DRT-0418 warning matched this inventory. OpenROAD then reached its warning print limit.
 
@@ -56,6 +75,24 @@ python "$script" screen "${args[@]}" --arm control
 python "$script" screen "${args[@]}" --arm candidate
 python "$script" compare "${args[@]}"
 make test PYTEST_ARGS='sw/tests/test_pcie_por_guides.py sw/tests/test_pcie_placed_reset_tree.py sw/tests/test_pcie_soc_constraints.py'
+```
+
+The single-diode negative control uses `antenna --diode-pins 74` with the same arguments. It writes the measured root report and exits unsuccessfully on buffer 73. Run the two-diode branch and its timing comparison with the commands below.
+
+```bash
+python "$script" antenna --diode-pins 73,74 "${args[@]}"
+python "$script" screen --arm protected "${args[@]}"
+python "$script" compare-protection "${args[@]}"
+```
+
+To recheck all 77 guide reports on the protected checkpoint, set the four variables below and use the pinned OpenROAD binary with its Python bindings.
+
+```bash
+export NSSOC_POR_ODB="$POR_OUT/antenna-73-74/fixed/routed.odb"
+export NSSOC_POR_SHA256=14ab54b9e70f7f9a243f5c2f9c060a77b3ad510738f43707331c05f84a0968d0
+export NSSOC_POR_ROOT_REPORT="$POR_OUT/antenna-73-74/check/root.rpt"
+export NSSOC_POR_ANT_OUT="$POR_OUT/protected-tree-antenna"
+"$OPENROAD" -no_init -python -exit scripts/pcie_timing/check_por_antenna_tree.py
 ```
 
 The comparison writes every newly failing and newly passing endpoint with both slacks into `guide-timing.json`. It checks the native counts, applied constraints, all non-target SPEF blocks and unchanged annotation coverage. The guide measurements do not establish detailed-route timing, antenna closure, DRC, LVS, physical PCIe operation or foundry acceptance.

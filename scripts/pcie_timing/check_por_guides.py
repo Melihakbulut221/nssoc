@@ -14,6 +14,7 @@ from pathlib import Path
 ROOT = "rst_por_sync_n"
 BRANCHES = {f"nssoc_por_net_{i:04d}" for i in range(1, 77)}
 CONTROL = "6e7ec033329a8bd3446edf849ea57abaa0437bf8c0ab7f81b7be3c1d176de12d"
+BUFFERED = "f2ec219afada0d19c84fa69af43845a89682eb7c1deb595aceec1b8172c1c1a5"
 
 
 def guide_records(net):
@@ -26,12 +27,13 @@ def guide_records(net):
     return records
 
 
-def compare(control, incremental, candidate, records=guide_records):
-    if ROOT not in control or BRANCHES & control.keys():
+def compare(control, incremental, candidate, records=guide_records, *, root_only=False):
+    expected_branches = BRANCHES if root_only else set()
+    if ROOT not in control or BRANCHES & control.keys() != expected_branches:
         raise ValueError("unexpected control POR inventory")
     if incremental.keys() != control.keys() | BRANCHES or candidate.keys() != incremental.keys():
         raise ValueError("candidate or incremental net inventory differs")
-    targets = BRANCHES | {ROOT}
+    targets = {ROOT} if root_only else BRANCHES | {ROOT}
     unchanged = hashlib.sha256()
     altered_intermediate = 0
     retained_records = 0
@@ -66,7 +68,8 @@ def main():
     for path in paths:
         with path.open("rb") as source:
             hashes.append(hashlib.file_digest(source, "sha256").hexdigest())
-    if hashes[0] != CONTROL or len(set(hashes)) != 3:
+    scope = os.environ.get("NSSOC_POR_SCOPE", "tree")
+    if scope not in {"tree", "root"} or hashes[0] != (BUFFERED if scope == "root" else CONTROL) or len(set(hashes)) != 3:
         raise ValueError("expected the frozen control and two distinct candidate ODBs")
     databases = []
     nets = []
@@ -75,7 +78,7 @@ def main():
         databases.append(db)
         odb.read_db(db, str(path))
         nets.append({n.getName(): n for n in db.getChip().getBlock().getNets()})
-    report = compare(*nets)
+    report = compare(*nets, root_only=scope == "root")
     report["odb_sha256"] = dict(zip(("control", "incremental", "candidate"), hashes))
     with Path(os.environ["NSSOC_POR_REPORT"]).open("x") as stream:
         json.dump(report, stream, indent=2)

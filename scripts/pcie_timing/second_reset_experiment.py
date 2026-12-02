@@ -268,7 +268,7 @@ def transitions(first, second, delay):
     return {"newly_failing_ns": changes(new - old), "newly_passing_ns": changes(old - new)}
 
 
-def read_report(directory, tag, propagated):
+def read_report(directory, tag, propagated, *, passive_inputs=frozenset()):
     log = (directory / (tag + ".log")).read_text()
     rx = re.compile(r"^(?:Error:|\[ERROR|Warning:)", re.M)
     if (OPENSTA not in log or log.splitlines().count("NSSOC_COMPLETE") != 1 or
@@ -276,7 +276,9 @@ def read_report(directory, tag, propagated):
         raise ValueError(f"STA completion/warnings changed in {tag}")
     rows = read_census(directory / (tag + ".tsv"))
     count = re.findall(r"^ENDPOINT_CENSUS (\d+) min (\d+) max (\d+)$", log, re.M)
-    if len(count) != 1 or int(count[0][0]) != len(rows) or len(rows) != (22065 if propagated else 21242):
+    baseline_count = 22065 if propagated else 21242
+    if (len(count) != 1 or int(count[0][0]) != len(rows) or len(rows) != baseline_count + len(passive_inputs)
+            or any(rows.get(pin) != {"min": None, "max": None} for pin in passive_inputs)):
         raise ValueError(f"incomplete endpoint inventory in {tag}")
     metrics = {}
     for i, delay in enumerate(("min", "max"), 1):

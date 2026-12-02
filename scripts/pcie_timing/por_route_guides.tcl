@@ -18,14 +18,17 @@ proc nssoc_reset::signal_terminals {net} {
     return [lsort $result]
 }
 
-proc nssoc_reset::copy_por_guides {incremental_odb} {
+proc nssoc_reset::copy_por_guides {incremental_odb {scope tree}} {
+    if {$scope ni {root tree}} {error "unknown POR guide scope $scope"}
     set db [odb::dbDatabase_create]
     odb::read_db $db $incremental_odb
     set from_block [[$db getChip] getBlock]
     set into_block [ord::get_db_block]
     set tech [ord::get_db_tech]
     set targets {rst_por_sync_n}
-    for {set i 1} {$i <= 76} {incr i} {lappend targets [format nssoc_por_net_%04d $i]}
+    if {$scope eq "tree"} {
+        for {set i 1} {$i <= 76} {incr i} {lappend targets [format nssoc_por_net_%04d $i]}
+    }
     set total 0
     foreach name $targets {
         set from [$from_block findNet $name]
