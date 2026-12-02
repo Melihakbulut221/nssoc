@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 Hasan Melih Akbulut
 # SPDX-License-Identifier: Apache-2.0
-"""Reproduce confirmed Via1 or Via2 geometry views of the PCIe-on control.
+"""Reproduce verified via-rule geometry views of the PCIe-on control.
 
 Only the three named rules apply to each view. Use the original GDS for other
 checks. The output hashes bind the cell-by-cell geometry and hierarchy checks
@@ -18,7 +18,12 @@ import tempfile
 from check_ihp_drc import digest
 
 
-LAYERS = {1: {(8, 0), (19, 0)}, 2: {(10, 0), (29, 0)}}
+LAYERS = {
+    1: {(8, 0), (19, 0)},
+    2: {(10, 0), (29, 0)},
+    3: {(30, 0), (49, 0)},
+    4: {(50, 0), (66, 0)},
+}
 EXTENT_AND_SEAL = {(39, 0), (39, 4), (189, 0), (189, 4)}
 VIEWS = {
     # Initial detailed route.
@@ -29,6 +34,12 @@ VIEWS = {
     # Detailed route after the second antenna-repair pass and stock supply reconnection.
     "1139be70fa2ffb0b3598da50f80bc456f51bc836b277097adf21ad4122d19059": {
         2: "d750b51e8e20fbbeed5dcbf05e4d0afbcbb0034ac3bd36addb063b44a3cde439",
+    },
+    # Final detailed route after the third antenna repair and supply reconnection.
+    "cae8caccec4b29f89514b415a9cc65661d0d4573d8bfb87630e0b6ff5e91f3fe": {
+        2: "f3b5229717c98fa47122e9fb6b39d22b7948196a4248a102a7e731e51e89df73",
+        3: "b12018620e4780e530338b31c1c914212b2e48483468fb882b73f2fe23610645",
+        4: "085e9cb334dd86228a0f81631d2c142314829db1324c60a5af944e7d869dee2a",
     },
 }
 # GDSII BOUNDARY, PATH, TEXT, NODE and BOX have distinct type records.

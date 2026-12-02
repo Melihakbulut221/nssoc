@@ -23,7 +23,7 @@ def shape(layer, datatype, kind=0x08):
 
 
 def library(level):
-    cut, bottom = {1: (19, 8), 2: (29, 10)}[level]
+    cut, bottom = {1: (19, 8), 2: (29, 10), 3: (49, 30), 4: (66, 50)}[level]
     master = record(5) + record(6, b"CH", 6)
     top = record(5) + record(6, b"TOP\x00", 6)
     ref = record(10) + record(18, b"CH", 6) + record(26, b"\x80\x00", 1) + record(0x11)
@@ -33,7 +33,7 @@ def library(level):
     return master + keep + shape(cut, 1) + shape(1, 0) + tail, master + keep + tail
 
 
-@pytest.mark.parametrize("level", [1, 2])
+@pytest.mark.parametrize("level", [1, 2, 3, 4])
 def test_filters_only_drawing_elements_and_preserves_transforms_and_hierarchy(level):
     source, expected = library(level)
     output = BytesIO()
