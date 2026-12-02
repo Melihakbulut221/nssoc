@@ -40,7 +40,7 @@ def mutate(source, out, before, after):
     return out
 
 
-def check_ports(source, out, failure=None):
+def check_ports(source, out, failure=None, witness_name=BOUNDARY_TEST):
     compiler = Path(shutil.which("iverilog") or ROOT / "hw/soc/tools/oss-cad-suite/bin/iverilog")
     tools, _, _ = prepare_runtime(compiler.parent, out / "bin")
     result_file = out / "results.xml"
@@ -49,20 +49,22 @@ def check_ports(source, out, failure=None):
     command = ["make", "-f", str(BENCH), f"VERILOG_SOURCES={source}",
                f"SIM_BUILD={out / 'sim'}", f"COCOTB_RESULTS_FILE={result_file}"]
     if failure:
-        command.append("COCOTB_TEST_FILTER=" + BOUNDARY_TEST)
+        command.append("COCOTB_TEST_FILTER=" + witness_name)
     with (out / "simulation.log").open("w") as log:
         proc = subprocess.run(command, cwd=out, env=tool_environment(tools),
                               stdout=log, stderr=subprocess.STDOUT, timeout=180)
     assert [pin(p) for p in inputs] == pins
     passed, failed, skipped = count_results([result_file])
     witness, = [case for case in ET.parse(result_file).getroot().iter("testcase")
-                if case.get("name") == BOUNDARY_TEST]
+                if case.get("name") == witness_name]
     assert witness.find("skipped") is None and witness.find("error") is None
     if failure:
         assert proc.returncode != 0 and (passed, failed) == (0, 1)
         assert witness.find("failure").get("error_msg", "").splitlines()[0] == failure
     else:
-        assert proc.returncode == 0 and passed >= 6 and (failed, skipped) == (0, 0)
+        assert proc.returncode == 0 and (passed, failed, skipped) == (7, 0, 0)
+        assert any(case.get("name") == "held_requests_across_init_pipeline"
+                   for case in ET.parse(result_file).getroot().iter("testcase"))
 
 
 def test_historical_parallel_credit_and_live_ports(tmp_path):
@@ -123,3 +125,13 @@ def test_credit_accounting_equivalence(tmp_path, fault):
     assert "unproven $equiv" in (tmp_path / "proof/proof.log").read_text()
     current_fault = mutate(LIVE, tmp_path / "live-fault.v", *current)
     check_ports(current_fault, tmp_path, failure)
+
+
+@pytest.mark.parametrize(("before", "after", "failure"), [
+    ("verdict<=all_seen && confirmed && local_init_done_i", "verdict<=all_seen && local_init_done_i",
+     "UNCONFIRMED reserve_ready expected 0 got 1"),
+    ("dc_n[c*12+:12]=dc_plus[c];", "dc_n[c*12+:12]=dc[c];", "data_consumed_o"),
+])
+def test_held_credit_fault(tmp_path, before, after, failure):
+    mutant = mutate(LIVE, tmp_path / "credit-fault.v", before, after)
+    check_ports(mutant, tmp_path, failure, witness_name="held_requests_across_init_pipeline")

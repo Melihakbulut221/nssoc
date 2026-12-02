@@ -199,10 +199,12 @@ module soc_pcie_buffered_flow_packets #(
     wire arb_dllp=chosen ? flow_dllp : 1'b1;
     wire arb_replay=chosen && flow_replay;
     wire arb_ready;
-    soc_pcie_stream_skid #(.W(12)) boundary_slice(
+    wire flow_first_replay,tx_first_replay;
+    wire tlp_eop_taken=tx_valid_o && tx_ready_i && tx_eop_o && !tx_dllp_o;
+    soc_pcie_stream_skid #(.W(13)) boundary_slice(
         .clk_i(clk_i),.rst_ni(up_arb),.clear_i(1'b0),
-        .s_data_i({arb_data,arb_sop,arb_eop,arb_dllp,arb_replay}),.s_valid_i(arb_valid),.s_ready_o(arb_ready),
-        .m_data_o({tx_data_o,tx_sop_o,tx_eop_o,tx_dllp_o,tx_replay_o}),.m_valid_o(tx_valid_o),.m_ready_i(tx_ready_i));
+        .s_data_i({arb_data,arb_sop,arb_eop,arb_dllp,arb_replay,arb_replay && flow_first_replay}),.s_valid_i(arb_valid),.s_ready_o(arb_ready),
+        .m_data_o({tx_data_o,tx_sop_o,tx_eop_o,tx_dllp_o,tx_replay_o,tx_first_replay}),.m_valid_o(tx_valid_o),.m_ready_i(tx_ready_i));
     assign flow_ready=up_arb && chosen && arb_ready;
     assign advert_ready=up_arb && !chosen && arb_ready;
     always @(posedge clk_i or negedge up_arb) begin
@@ -223,7 +225,10 @@ module soc_pcie_buffered_flow_packets #(
     assign retrain_request_o=flow_retrain || rx_recovery_o;
     soc_pcie_flow_packets #(.VENDOR_ID(VENDOR_ID),.DEVICE_ID(DEVICE_ID),.APB_TIMEOUT(APB_TIMEOUT),
         .MAX_TLP_DWORDS(MAX_TLP_DWORDS),.REPLAY_DEPTH(REPLAY_DEPTH),
-        .REPLAY_TIMEOUT_CYCLES(REPLAY_TIMEOUT_CYCLES),.MAX_REPLAYS(MAX_REPLAYS)) flow(
+        .REPLAY_TIMEOUT_CYCLES(REPLAY_TIMEOUT_CYCLES),.MAX_REPLAYS(MAX_REPLAYS),.EXTERNAL_TX_EOP(1)) flow(
+        .original_eop_i(tlp_eop_taken && !tx_replay_o),
+        .first_replay_eop_i(tlp_eop_taken && tx_replay_o && tx_first_replay),
+        .tx_first_replay_o(flow_first_replay),
         .clk_i(clk_i),
         .rst_ni(up_flow),
         .link_up_i(up_flow),

@@ -84,8 +84,8 @@ from cocotb_results import count_results  # noqa: E402
         ),
         (
             "soc_pcie_replay_tx",
-            "retries<=0;timer<=0;timer_running<=12'(sent_count)!=ack_delta_q;",
-            "retries<=0;timer_running<=12'(sent_count)!=ack_delta_q;",
+            "retries<=0;timer<=0;timer_running<=12'(sent_count)!=ack_delta_q || original_eop_i;",
+            "retries<=0;timer_running<=12'(sent_count)!=ack_delta_q || original_eop_i;",
             "timeout_duplicate",
         ),
         (

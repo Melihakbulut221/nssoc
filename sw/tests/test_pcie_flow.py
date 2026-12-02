@@ -44,6 +44,8 @@ def test_native_credit_port_checks_reject_real_faults(tmp_path, before, after, w
         'modulo_counters_random_credit_return_and_stalls',
         'corrupt_credit_events_never_grant_or_reset_limits',
         'same_cycle_update_debit_exhausts_exactly_once',
+        'coincident_debit_validity_boundaries',
+        'held_requests_across_init_pipeline',
     }
     cases = ET.parse(out / 'results.xml').findall('.//testcase')
     assert {case.get('name') for case in cases} == expected_cases

@@ -65,7 +65,7 @@ class Driver:
             self.inf[cls][k] or self.limit[cls][k] - self.used[cls][k] >= fee[k]
             for k in range(2)))
         assert int(d.initialized_o.value) == initialized
-        assert int(d.reserve_ready_o.value) == ready
+        assert int(d.reserve_ready_o.value) == ready, f"{context} reserve_ready expected {int(ready)} got {int(d.reserve_ready_o.value)}"
         error = False
         if reset or not link:
             held = self.last_request
@@ -326,3 +326,42 @@ async def coincident_debit_validity_boundaries(dut):
         assert await driver.tick(request=request, context=label), "Expected a real reservation handshake"
         assert driver.used[requester] == [1, 1]
         assert driver.limit[0] == list(capacity if rejected else event)
+
+
+@cocotb.test()
+async def held_requests_across_init_pipeline(dut):
+    """Continuously request finite credits through capture, application and reset."""
+    driver = Driver(dut)
+    posted = (0, 5, False)  # one header, two 16-byte data credits
+    await driver.tick(reset=True)
+    for cls, pair in enumerate(((2, 4), (1, 1), (1, 2))):
+        assert not await driver.tick(fc=(0, cls, *pair), request=posted, context="INIT1")
+    # The P pool has just been applied on the third edge even though the
+    # later NP/Cpl events and the peer's InitFC2 confirmation are outstanding.
+    assert driver.limit == [[2, 4], [0, 0], [0, 0]]
+    for _ in range(6):
+        assert not await driver.tick(request=posted, context="UNCONFIRMED")
+    assert driver.limit == [[2, 4], [1, 1], [1, 2]] and driver.used == [[0, 0]] * 3
+    ready = [await driver.tick(fc=(1, 0, 2, 4), request=posted, context="INIT2")]
+    for _ in range(9):
+        ready.append(await driver.tick(request=posted, context="INIT2"))
+    assert [i for i, grant in enumerate(ready) if grant] == [4, 6]
+    assert driver.used == [[2, 4], [0, 0], [0, 0]]
+    # Posted is exhausted. Both application delay and a real subsequent grant
+    # matter; a correct terminal credit limit could otherwise hide an early debit.
+    ready = [await driver.tick(fc=(2, 0, 3, 6), request=posted, context="UPDATE")]
+    for _ in range(8):
+        ready.append(await driver.tick(request=posted, context="UPDATE"))
+    assert [i for i, grant in enumerate(ready) if grant] == [4]
+    for cls, dw in ((1, 1), (2, 5)):
+        grants = [await driver.tick(request=(cls, dw, False), context="OTHER_POOL") for _ in range(8)]
+        assert sum(grants) == 1
+    assert driver.used == [[3, 6], [1, 1], [1, 2]]
+    # Reset with an uncommitted advertised increase; it must never initialize
+    # or fund the next epoch, even while the request remains asserted.
+    await driver.tick(fc=(2, 0, 4, 8), request=posted)
+    await driver.tick(reset=True, request=posted)
+    for _ in range(5):
+        assert not await driver.tick(request=posted, context="RESET")
+    assert driver.limit == driver.used == [[0, 0]] * 3
+    dut._log.info("finite H/D used P=3/6 NP=1/1 Cpl=1/2; InitFC2 grants +4,+6; UpdateFC grant +4; reset 0/0")

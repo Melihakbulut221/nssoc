@@ -5,6 +5,7 @@
 import json
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 
 import pytest
@@ -12,6 +13,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 from check_pcie_chip_timing_equivalence import REFERENCES, pin, run
+from cocotb_icarus_runtime import prepare_runtime
 from check_pcie_rx_cycle import rx_drop_counterexample, rx_drop_witness
 from check_pcie_rx_read_cut import historical_banked_rx, run as check_read_cut
 
@@ -42,6 +44,11 @@ def test_actual_sequential_equivalence(tmp_path, kind, parameters):
     yosys = Path(shutil.which("yosys") or ROOT / "hw/soc/tools/oss-cad-suite/bin/yosys")
     assert yosys.is_file(), "Actual Yosys required; no skipped proof"
     candidate = None
+    if kind == "replay":
+        # One reset-reachable unequal port sample disproves unrestricted
+        # cycle equality. Agreement here still requires the full Yosys proof.
+        traces = replay_startup_traces(tmp_path, parameters)
+        assert traces["gold"] == traces["live"], f"REPLAY_STARTUP_CYCLE_MISMATCH {traces}"
     if kind == "rx":
         # Nonidentical implementations. The unrestricted four-step -undef proof
         # and arbitrary-memory read check still have to pass at both geometries.
@@ -85,3 +92,63 @@ def test_rx_counterexample_controls(tmp_path, suppress_drop):
         missing_output = "\n".join(line for line in model.splitlines() if "\\gold_drop" not in line)
         with pytest.raises(ValueError, match="Incomplete public SAT waveform"):
             rx_drop_witness(missing_output)
+
+
+def replay_startup_traces(tmp_path, parameters):
+    filename, reference_sha, _, live = REFERENCES["replay"]
+    directory = ROOT / "sw/tests/fixtures/pcie_chip_timing"
+    witness = directory / "startup-ack-witness.v"
+    assert pin(witness) == "bb0ef92a61cf7cb8192311a2ce93588bca62b7d7633dc7d00b46d17e0d68aeaa"
+    assert pin(directory / filename) == reference_sha
+    compiler = Path(shutil.which("iverilog") or ROOT / "hw/soc/tools/oss-cad-suite/bin/iverilog")
+    tools, _, _ = prepare_runtime(compiler.parent, tmp_path / "bin")
+    params = [f"-Preplay_ack_witness.{key}={value}" for key, value in parameters.items()]
+    traces = {}
+    for name, replay in (("gold", directory / filename), ("live", ROOT / "hw/soc/rtl" / live)):
+        binary = tmp_path / (name + ".vvp")
+        subprocess.run([tools / "iverilog", "-g2012", "-s", "replay_ack_witness", *params,
+                        "-o", binary, ROOT / "hw/soc/rtl/pcie/soc_pcie_crc32_byte.v",
+                        replay, witness], check=True, timeout=30)
+        trace = subprocess.check_output([tools / "vvp", binary], text=True, timeout=30)
+        (tmp_path / (name + ".log")).write_text(trace)
+        samples = [line.split() for line in trace.splitlines() if line.startswith("ACK ")]
+        assert [sample[1] for sample in samples] == ["reset", "idle", "offered", "next"]
+        assert all(len(sample) == 4 and set(sample[2:]) <= {"0", "1"} for sample in samples)
+        traces[name] = [tuple(map(int, sample[2:])) for sample in samples]
+    return traces
+
+
+@pytest.mark.parametrize("params", [{}, {"DEPTH": 3, "MAX_BYTES": 22, "TIMEOUT_CYCLES": 2}])
+def test_replay_startup_ack_witness(tmp_path, params):
+    traces = replay_startup_traces(tmp_path, params)
+    assert traces == {"gold": [(0, 0), (1, 0), (1, 0), (1, 0)],
+                      "live": [(0, 0), (0, 0), (0, 0), (1, 0)]}
+
+
+@pytest.mark.parametrize(("params", "wrong_output"), [
+    ({}, False),
+    ({"DEPTH": 3, "MAX_BYTES": 22, "TIMEOUT_CYCLES": 2}, False),
+    ({"DEPTH": 3, "MAX_BYTES": 22, "TIMEOUT_CYCLES": 2}, True),
+])
+def test_historical_replay_equivalence(tmp_path, params, wrong_output):
+    source = ROOT / "sw/tests/fixtures/pcie_chip_timing/pre-residue-replay-20261017.v"
+    assert pin(source) == "a745b57c0eec0e03d687d034f847e25233fc85ccbb242eca51b754656dff78dc"
+    if wrong_output:
+        text = source.read_text()
+        assert text.count("assign outstanding_o=sent_count;") == 1
+        source = tmp_path / "wrong-visible-count.v"
+        source.write_text(text.replace("assign outstanding_o=sent_count;",
+                                       "assign outstanding_o=sent_count ^ 5'd1;"))
+    yosys = Path(shutil.which("yosys") or ROOT / "hw/soc/tools/oss-cad-suite/bin/yosys")
+    result = run("replay", source, tmp_path / "proof", yosys, params)
+    assert result["inputs_unchanged"]
+    (proven, unproven), = result["counts"]
+    assert int(proven) > 0
+    if wrong_output:
+        assert result["returncode"] == 1 and result["status"] == "FAIL" and int(unproven) == 1
+        _, separator, status = (tmp_path / "proof/proof.log").read_text().partition("Executing EQUIV_STATUS pass.")
+        assert separator
+        unresolved, = [line for line in status.splitlines() if "Unproven $equiv " in line]
+        assert r"\outstanding_o_gold [0] \outstanding_o_gate [0]" in unresolved
+    else:
+        assert result["status"] == "PASS" and int(unproven) == 0
