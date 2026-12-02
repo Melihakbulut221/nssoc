@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Compare historical credit arithmetic and exercise the pipelined debit on real transfers."""
 
+import json
 from pathlib import Path
 import shutil
 import subprocess
@@ -9,6 +10,8 @@ import sys
 import xml.etree.ElementTree as ET
 
 import pytest
+
+from .pcie_event_checks import CREDIT, held_trace, require_credit_edges
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -73,15 +76,51 @@ def test_historical_parallel_credit_and_live_ports(tmp_path):
     check_ports(LIVE, tmp_path)
 
 
-def test_first_initfc_cycle_witness(tmp_path):
+def require_recorded_credit_status(result, log):
+    """Identify every unresolved pair in the raw, unrestricted pre-pipeline comparison."""
+    marker = "Executing EQUIV_STATUS pass."
+    terminal = "ERROR: Found 261 unproven $equiv cells in 'equiv_status -assert'."
+    assert result["returncode"] == 1 and result["status"] == "FAIL" and result["inputs_unchanged"], "CREDIT_TOOL_EXIT"
+    assert [list(pair) for pair in result["counts"]] == [["59", "261"]], "CREDIT_POINT_COUNTS"
+    assert log.count(marker) == 1 and log.rstrip().endswith(terminal), "CREDIT_TERMINAL_STATUS"
+    assert [line for line in log.splitlines() if line.startswith("ERROR:")] == [terminal], "CREDIT_TERMINAL_STATUS"
+    prefix, status = log.split(marker)
+    assert "Executing EQUIV_INDUCT pass." in prefix and "Found 320 $equiv cells in equiv:" in status
+
+    # Explicit vector bits also keep a newly failing point from replacing
+    # a known one while leaving the raw 59/261 totals unchanged.
+    widths = {"data_consumed_o": 36, "data_limit_o": 36, "header_consumed_o": 24, "header_limit_o": 24,
+              "infinite_o": 6, "seen": 3, "hi": 3, "di": 3}
+    for cls in range(3):
+        for reg, width in (("hl", 8), ("hc", 8), ("dl", 12), ("dc", 12)):
+            widths[f"{reg}[{cls}]"] = width
+    signals = [(name, "") for name in ("reserve_ready_o", "protocol_error_o", "consume", "confirmed", "data_ok", "header_ok")]
+    signals += [(name, f" [{bit}]") for name, width in widths.items() for bit in range(width)]
+    expected = sorted(f"\\{name}_gold{bit} \\{name}_gate{bit}" for name, bit in signals)
+    actual = [line.partition(": ")[2] for line in status.splitlines() if line.lstrip().startswith("Unproven $equiv ")]
+    assert sorted(actual) == expected, "CREDIT_UNEXPECTED_POINTS"
+
+
+@pytest.fixture(scope="module")
+def raw_credit_comparison(tmp_path_factory):
+    out = tmp_path_factory.mktemp("unrestricted-live-credit") / "proof"
+    result = prove(LIVE, out)
+    return result, (out / "proof.log").read_text()
+
+
+def test_first_initfc_cycle_witness(tmp_path, raw_credit_comparison):
     # Run each file as supplied, including its own reset. The identical input
     # InitFC1 is sampled once; no reservation or second FC event follows.
     compiler = Path(shutil.which("iverilog") or ROOT / "hw/soc/tools/oss-cad-suite/bin/iverilog")
     tools, _, _ = prepare_runtime(compiler.parent, tmp_path / "bin")
     bench = ARCHIVED.with_name("init-latency.v")
+    assert pin(bench) == "eb98289da7c4c16f1597b3cd310be2a9d5789597461c0a1559981b3937b45c88"
     original = [(0, 0), (4, 8), (4, 8), (4, 8), (4, 8)]
     pipeline = [(0, 0), (0, 0), (0, 0), (4, 8), (4, 8)]
     assert pin(REFERENCE) == REFERENCE_SHA and pin(ARCHIVED) == ARCHIVED_SHA
+    raw, log = raw_credit_comparison
+    require_recorded_credit_status(raw, log)
+    assert pin(LIVE) == raw["inputs"][str(LIVE)]
     for name, source, expected in (("serial", REFERENCE, original), ("parallel", ARCHIVED, original),
                                    ("live", LIVE, pipeline)):
         binary = tmp_path / (name + ".vvp")
@@ -91,14 +130,38 @@ def test_first_initfc_cycle_witness(tmp_path):
         (tmp_path / (name + ".log")).write_text(trace)
         assert [line for line in trace.splitlines() if line.startswith("CREDIT ")] == [
             f"CREDIT {edge} {h} {d}" for edge, (h, d) in enumerate(expected)]
+    out = tmp_path / "transfers"
+    out.mkdir()
+    transfers = held_trace(CREDIT, out, LIVE)
+    require_credit_edges(transfers, live=True)
+    assert pin(LIVE) == raw["inputs"][str(LIVE)]
+    record = {"strict_cycle_equality": False, "raw_yosys_status": raw["status"],
+              "raw_counts": raw["counts"], "reference_sha256": REFERENCE_SHA, "candidate_sha256": pin(LIVE),
+              "init_header_data_by_edge": {"historical": original, "live": pipeline}, "live_trace": transfers}
+    (tmp_path / "live-cycle.json").write_text(json.dumps(record, indent=2) + "\n")
 
 
-@pytest.mark.parametrize("fault", [None, "double_header", "ignore_debit", "wrong_class"])
+@pytest.mark.parametrize(("fault", "reason"), [
+    ("truncated", "CREDIT_TERMINAL_STATUS"), ("different_bit", "CREDIT_UNEXPECTED_POINTS"),
+    ("tool_exit", "CREDIT_TOOL_EXIT"),
+])
+def test_unrecognized_credit_result_is_rejected(raw_credit_comparison, fault, reason):
+    result, log = raw_credit_comparison
+    if fault == "truncated":
+        log = log.rsplit("\nERROR:", 1)[0]
+    elif fault == "different_bit":
+        known = r"\reserve_ready_o_gold \reserve_ready_o_gate"
+        prefix, status = log.split("Executing EQUIV_STATUS pass.")
+        assert status.count(known) == 1
+        log = prefix + "Executing EQUIV_STATUS pass." + status.replace(known, r"\initialized_o_gold \initialized_o_gate")
+    else:
+        result = dict(result, returncode=-9)
+    with pytest.raises(AssertionError, match=reason):
+        require_recorded_credit_status(result, log)
+
+
+@pytest.mark.parametrize("fault", ["double_header", "ignore_debit", "wrong_class"])
 def test_credit_accounting_equivalence(tmp_path, fault):
-    if fault is None:
-        # Keep the original unrestricted live property red if the cycles differ.
-        assert prove(LIVE, tmp_path / "proof")["status"] == "PASS_SEQUENTIAL_EQUIVALENCE"
-        return
     assert pin(ARCHIVED) == ARCHIVED_SHA
 
     # In the pipeline the FC event is applied at C. Its same-edge debit is

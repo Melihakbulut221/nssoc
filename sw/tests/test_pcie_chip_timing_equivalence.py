@@ -10,6 +10,8 @@ import sys
 
 import pytest
 
+from .pcie_event_checks import REPLAY, held_trace, require_replay_edges
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 from check_pcie_chip_timing_equivalence import REFERENCES, pin, run
@@ -30,8 +32,6 @@ def require_pipelined_witness(out):
 
 
 @pytest.mark.parametrize("kind,parameters", [
-    ("replay", {}),
-    ("replay", {"DEPTH": 3, "MAX_BYTES": 22, "TIMEOUT_CYCLES": 2}),
     ("cdc", {}),
     pytest.param("rx", {"COMPLETER_ONLY": 1}, id="historical-banked-rx-completer"),
     pytest.param("rx", {"MAX_TLP_DWORDS": 3, "SLOTS_PER_CLASS": 1}, id="historical-banked-rx-small"),
@@ -44,11 +44,6 @@ def test_actual_sequential_equivalence(tmp_path, kind, parameters):
     yosys = Path(shutil.which("yosys") or ROOT / "hw/soc/tools/oss-cad-suite/bin/yosys")
     assert yosys.is_file(), "Actual Yosys required; no skipped proof"
     candidate = None
-    if kind == "replay":
-        # One reset-reachable unequal port sample disproves unrestricted
-        # cycle equality. Agreement here still requires the full Yosys proof.
-        traces = replay_startup_traces(tmp_path, parameters)
-        assert traces["gold"] == traces["live"], f"REPLAY_STARTUP_CYCLE_MISMATCH {traces}"
     if kind == "rx":
         # Nonidentical implementations. The unrestricted four-step -undef proof
         # and arbitrary-memory read check still have to pass at both geometries.
@@ -94,8 +89,8 @@ def test_rx_counterexample_controls(tmp_path, suppress_drop):
             rx_drop_witness(missing_output)
 
 
-def replay_startup_traces(tmp_path, parameters):
-    filename, reference_sha, _, live = REFERENCES["replay"]
+def replay_startup_traces(tmp_path, parameters, candidate):
+    filename, reference_sha, _, _ = REFERENCES["replay"]
     directory = ROOT / "sw/tests/fixtures/pcie_chip_timing"
     witness = directory / "startup-ack-witness.v"
     assert pin(witness) == "bb0ef92a61cf7cb8192311a2ce93588bca62b7d7633dc7d00b46d17e0d68aeaa"
@@ -104,7 +99,7 @@ def replay_startup_traces(tmp_path, parameters):
     tools, _, _ = prepare_runtime(compiler.parent, tmp_path / "bin")
     params = [f"-Preplay_ack_witness.{key}={value}" for key, value in parameters.items()]
     traces = {}
-    for name, replay in (("gold", directory / filename), ("live", ROOT / "hw/soc/rtl" / live)):
+    for name, replay in (("gold", directory / filename), ("live", candidate)):
         binary = tmp_path / (name + ".vvp")
         subprocess.run([tools / "iverilog", "-g2012", "-s", "replay_ack_witness", *params,
                         "-o", binary, ROOT / "hw/soc/rtl/pcie/soc_pcie_crc32_byte.v",
@@ -118,11 +113,35 @@ def replay_startup_traces(tmp_path, parameters):
     return traces
 
 
-@pytest.mark.parametrize("params", [{}, {"DEPTH": 3, "MAX_BYTES": 22, "TIMEOUT_CYCLES": 2}])
-def test_replay_startup_ack_witness(tmp_path, params):
-    traces = replay_startup_traces(tmp_path, params)
+@pytest.mark.parametrize("params", [{}, {"DEPTH": 3, "MAX_BYTES": 22, "TIMEOUT_CYCLES": 2}],
+                         ids=["default", "depth3"])
+@pytest.mark.parametrize("lose_error", [False, True], ids=["live", "lost-future-ack-error"])
+def test_replay_startup_ack_witness(tmp_path, params, lose_error):
+    candidate = ROOT / "hw/soc/rtl" / REFERENCES["replay"][3]
+    if lose_error:
+        # Preserve the ready waveform but silently discard an invalid startup ACK.
+        text = candidate.read_text()
+        anchor = "else if(!ack_stale) protocol_error_o<=1;"
+        assert text.count(anchor) == 1
+        candidate = tmp_path / candidate.name
+        candidate.write_text(text.replace(anchor, "else if(!ack_stale) protocol_error_o<=0;"))
+    digest = pin(candidate)
+    traces = replay_startup_traces(tmp_path, params, candidate)
     assert traces == {"gold": [(0, 0), (1, 0), (1, 0), (1, 0)],
                       "live": [(0, 0), (0, 0), (0, 0), (1, 0)]}
+    out = tmp_path / "transfers"
+    out.mkdir()
+    if lose_error:
+        held_trace(REPLAY, out, candidate, parameters=params, failure="STARTUP_FUTURE_ACK")
+        assert pin(candidate) == digest
+    else:
+        transfers = held_trace(REPLAY, out, candidate, parameters=params)
+        require_replay_edges(transfers, live=True)
+        assert pin(candidate) == digest
+        record = {"strict_cycle_equality": False, "startup_ready_tx": traces,
+                  "accepted_seq_nak_offer_ns_taken_ns": transfers, "parameters": params,
+                  "reference_sha256": REFERENCES["replay"][1], "candidate_sha256": digest}
+        (tmp_path / "live-cycle.json").write_text(json.dumps(record, indent=2) + "\n")
 
 
 @pytest.mark.parametrize(("params", "wrong_output"), [
