@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Hasan Melih Akbulut
 # SPDX-License-Identifier: Apache-2.0
-# Single-net pre-CTS experiment on the October packet-async archival map.
+# Single-net experiment on the October packet-async archival map.
 # The caller loads a placed, unrouted ODB. All other instance locations stay fixed.
 namespace eval nssoc_reset {}
 
@@ -24,6 +24,9 @@ proc nssoc_reset::place_tree {{branch system}} {
         }
         pcie {
             set spec [list u_pcie.advertiser.rst_ni [list {$abc$1639699$auto$blifparse.cc:397:parse_blif$1653364} X] 1344 nssoc_pcie_reset 151 2]
+        }
+        por {
+            set spec [list rst_por_sync_n [list {$auto$ff.cc:337:slice$1183684} Q] 690 nssoc_por 76 7]
         }
         default {error "unknown reset branch: $branch"}
     }

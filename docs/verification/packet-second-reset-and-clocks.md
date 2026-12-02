@@ -7,6 +7,8 @@ Adding 151 non-inverting buffers to the downstream PCIe reset improved the worst
 
 ## Comparison conditions
 
+The [synchronized power-on reset experiment](packet-synchronized-por.md) continues from the clocked and powered second-repair checkpoint, with independent checks on the unchanged routing guides.
+
 Both arms retain the original mapping, the first 486 reset buffers, three standard-cell and six SRAM timing libraries, four primary clocks and one generated clock, all I/O and CDC constraints, and the 0.95/1.05 timing derates. The second branch is `u_pcie.advertiser.rst_ni`. Its original driver is the `sg13g2_buf_1` at `$abc$1639699$auto$blifparse.cc:397:parse_blif$1653364/X`. It drives 1,335 flop reset pins and nine logic inputs. The new three-level tree uses 135 leaf buffers, 14 intermediate buffers and two at the root. Each buffer drives at most ten loads.
 
 Before CTS, the native placement check passed. The DEF comparison recovered each original sink exactly once, with every one of the 78,273 pre-existing cell records and 79,105 unaffected net records unchanged. Only the target among the 78,981 previously present placement SPEF net blocks changed. All 639 checked reset nets in the second design had positive capacitance. The target's estimated wire capacitance fell from 3.490620 to 0.145198 pF at placement and from 3.934440 to 0.137978 pF with global guides. Icarus exercised all 151 new buffer outputs at 0, 1 and X as well as a high-impedance input to the source buffer. Replacing a single branch buffer with an IHP inverter produced the expected mismatch on the first low stimulus.
