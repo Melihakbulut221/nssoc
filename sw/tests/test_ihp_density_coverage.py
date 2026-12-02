@@ -85,3 +85,49 @@ def test_invalid_report_is_rejected(sample, defect):
         ET.SubElement(item, "category").text = "'bogus'"
         ET.SubElement(item, "cell").text = "chip"
     with pytest.raises(ValueError): check(sample)
+
+
+def packet_report(sample, *, omit=None):
+    report, _, root = sample
+    for name in sorted(density.WINDOWS - {omit}):
+        ET.SubElement(ET.SubElement(root.find("categories"), "category"), "name").text = name
+    ET.ElementTree(root).write(report)
+
+
+def test_packet_deck_has_nineteen_mandatory_categories_in_a_clean_report(sample):
+    packet_report(sample)
+    report, log, root = sample
+    result = density.validate_density_coverage(report, log, "chip", 0, deck_sha256=density.PACKET_DECK_SHA256)
+    assert (result["status"], result["category_count"], result["executed_rule_count"]) == ("PASS", 19, 37)
+    with pytest.raises(ValueError, match="Empty conditional"):
+        density.validate_density_coverage(report, log, "chip", 0)
+    item = ET.SubElement(root.find("items"), "item")
+    ET.SubElement(item, "category").text = "'M5Fil.h'"
+    ET.SubElement(item, "cell").text = "chip"
+    ET.ElementTree(root).write(report)
+    result = density.validate_density_coverage(report, log, "chip", 0, deck_sha256=density.PACKET_DECK_SHA256)
+    assert (result["status"], result["markers"]) == ("FAIL", 1)
+
+
+@pytest.mark.parametrize("name", sorted(density.WINDOWS))
+def test_packet_report_rejects_each_missing_window_even_if_the_log_announces_it(sample, name):
+    packet_report(sample, omit=name)
+    report, log, _ = sample
+    with pytest.raises(ValueError, match="Missing required"):
+        density.validate_density_coverage(report, log, "chip", 0, deck_sha256=density.PACKET_DECK_SHA256)
+
+
+@pytest.mark.parametrize(("name", "message"), [("M5.j", "Empty conditional"), ("DEN.BND.1", "unknown")])
+def test_packet_report_rejects_empty_globals_and_unsupported_boundary_categories(sample, name, message):
+    packet_report(sample)
+    report, log, root = sample
+    ET.SubElement(ET.SubElement(root.find("categories"), "category"), "name").text = name
+    ET.ElementTree(root).write(report)
+    with pytest.raises(ValueError, match=message):
+        density.validate_density_coverage(report, log, "chip", 0, deck_sha256=density.PACKET_DECK_SHA256)
+
+
+def test_unrecognized_density_deck_cannot_select_a_report_contract(sample):
+    report, log, _ = sample
+    with pytest.raises(ValueError, match="Unknown density deck"):
+        density.validate_density_coverage(report, log, "chip", 0, deck_sha256="0" * 64)
