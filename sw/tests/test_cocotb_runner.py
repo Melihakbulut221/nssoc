@@ -35,6 +35,27 @@ def test_invalid_results_are_rejected(tmp_path, xml):
         results.count_results([path])
 
 
+def test_declared_modules_require_actual_passing_simulator_cases(tmp_path):
+    path = tmp_path / "results.xml"
+    baseline = '<testcase classname="credit" sim_time_ns="10"/><testcase classname="ack" sim_time_ns="20"/>'
+    path.write_text(f"<testsuite>{baseline}</testsuite>")
+    assert results.require_modules(tmp_path, ["credit", "ack"]) == {"credit": 1, "ack": 1}
+
+    for evidence in (
+        '<testcase classname="other" sim_time_ns="20"/>',
+        '<testcase classname="ack"/>',
+        '<testcase classname="ack" sim_time_ns="0"/>',
+        '<testcase classname="ack" sim_time_ns="nan"/>',
+        '<testcase classname="ack" sim_time_ns="inf"/>',
+        '<testcase classname="ack" sim_time_ns="20"><skipped/></testcase>',
+        '<testcase classname="ack" sim_time_ns="20"><failure/></testcase>',
+        '<testcase classname="ack" sim_time_ns="20"><error/></testcase>',
+    ):
+        path.write_text(f'<testsuite><testcase classname="credit" sim_time_ns="10"/>{evidence}</testsuite>')
+        with pytest.raises(ValueError, match="positive sim_time_ns for ack"):
+            results.require_modules(tmp_path, ["credit", "ack"])
+
+
 def test_running_suite_diagnostic_survives_interruption(tmp_path):
     scripts = tmp_path / 'scripts'
     scripts.mkdir()

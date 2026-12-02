@@ -2,20 +2,21 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # The host scoreboards compare separate DUT images and check mutant failures.
-# Each module has a same-named pytest driver that launches its real simulators.
-COCOTB_TEST_MODULES = test_pcie_rx_transaction_contract test_pcie_fc_refresh
+# The two host drivers also launch the ACK and held-handshake benches.
+COCOTB_TEST_MODULES = test_pcie_rx_transaction_contract test_pcie_fc_refresh test_pcie_ack_edge test_pcie_ack_service test_pcie_held_events
 BENCH := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 ROOT := $(abspath $(BENCH)/../../../..)
 CONTRACT_PY ?= $(if $(wildcard $(ROOT)/hw/.venv/bin/python),$(ROOT)/hw/.venv/bin/python,python3)
 RESULTS := $(BENCH)/results_pcie_rx_contracts.xml
-DRIVERS := $(addprefix sw/tests/,$(addsuffix .py,$(COCOTB_TEST_MODULES)))
+DRIVERS := sw/tests/test_pcie_rx_transaction_contract.py sw/tests/test_pcie_fc_refresh.py
 
 .PHONY: sim clean
 sim:
 	@mkdir -p "$(ROOT)/hw/soc/out/cocotb"
 	@work=$$(mktemp -d "$(ROOT)/hw/soc/out/cocotb/pcie-rx-contracts.XXXXXX") && \
 		$(MAKE) --no-print-directory -C "$(ROOT)" test PY="$(CONTRACT_PY)" \
-			PYTEST_ARGS="$(DRIVERS) --basetemp=$$work/cases --junitxml=$(RESULTS)"
+			PYTEST_ARGS="$(DRIVERS) --basetemp=$$work/cases --junitxml=$(RESULTS)" && \
+		"$(CONTRACT_PY)" "$(ROOT)/scripts/cocotb_results.py" "$$work/cases" --require-modules $(COCOTB_TEST_MODULES)
 
 clean:
 	$(RM) "$(RESULTS)"
