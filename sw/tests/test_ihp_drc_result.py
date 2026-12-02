@@ -29,6 +29,17 @@ MARKER = '''<item><category>'M1.a'</category><cell>chip</cell>
 <visited>true</visited><waived>true</waived></item>'''
 
 
+@pytest.mark.parametrize("broken_items", [
+    f"<items/><items>{MARKER}</items>",
+    f"<items><items>{MARKER}</items></items>",
+    f"<items/><other>{MARKER}</other>",
+])
+def test_marker_outside_one_flat_collection_is_error(tmp_path, broken_items):
+    (tmp_path / "drc.lyrdb").write_text(report().replace("<items></items>", broken_items))
+    (tmp_path / "run.log").write_text("DRC finished\n")
+    assert drc.record_result(tmp_path, "chip", 0, {})["status"] == "ERROR"
+
+
 @pytest.mark.parametrize("returncode,markers,status", [
     (0, "", "PASS"), (0, MARKER * 2, "FAIL"), (1, "", "ERROR"),
     (-15, "", "ERROR"), (1, MARKER, "ERROR"),

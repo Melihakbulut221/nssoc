@@ -10,7 +10,11 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import sys
 import xml.etree.ElementTree as ET
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "hw/soc/flow"))
+from check_ihp_drc import marker_items
 
 
 def digest(path):
@@ -40,14 +44,13 @@ def check(manifest, rows, directory, report_directory):
             raise ValueError(f"failed worker or provenance mismatch: {table}")
         reports.add(report)
         root = ET.parse(report).getroot()
-        if (root.tag != "report-database" or root.findtext("top-cell") != identity["top"]
-                or root.find("items") is None):
+        if root.tag != "report-database" or root.findtext("top-cell") != identity["top"]:
             raise ValueError(f"incomplete report: {table}")
         categories = {node.text for node in root.findall(".//categories/category/name")}
         required = tables[table]
         if not isinstance(required, list) or not required or not set(required) <= categories:
             raise ValueError(f"missing planned categories: {table}")
-        counts[table] = len(root.findall("items/item"))
+        counts[table] = len(marker_items(root))
     if counts.keys() != tables.keys():
         raise ValueError(f"missing tables: {sorted(tables.keys() - counts.keys())}")
     return counts
