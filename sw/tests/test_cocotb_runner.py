@@ -3,6 +3,7 @@
 """A partial simulator run must not produce a green verification result."""
 
 import importlib.util
+import json
 import os
 from pathlib import Path
 import shutil
@@ -54,6 +55,35 @@ def test_declared_modules_require_actual_passing_simulator_cases(tmp_path):
         path.write_text(f'<testsuite><testcase classname="credit" sim_time_ns="10"/>{evidence}</testsuite>')
         with pytest.raises(ValueError, match="positive sim_time_ns for ack"):
             results.require_modules(tmp_path, ["credit", "ack"])
+
+
+def test_gen12_binding_rejects_changed_simulator_results_parser(tmp_path):
+    method = Path("scripts/pcie-gen12-record-cdc-root-integration-methods.json")
+    protected = json.loads((ROOT / method).read_text())["protected"]
+    (tmp_path / "scripts").mkdir()
+    for name in (".github", "docs", "hw", "sw"):
+        (tmp_path / name).symlink_to(ROOT / name, target_is_directory=True)
+    for path in [method, *(Path(p) for p in protected if p.startswith("scripts/"))]:
+        shutil.copyfile(ROOT / path, tmp_path / path)
+
+    # Exercise only the source-binding guard in a disposable CI environment fixture.
+    env = {**os.environ, "GITHUB_ACTIONS": "true", "GITHUB_REPOSITORY": "Melihakbulut221/nssoc",
+           "RUNNER_TEMP": str(tmp_path)}
+    checker = tmp_path / "scripts/check_pcie_gen12_record_cdc_root.py"
+    modules = ("test_soc_pcie_gen12_record_cdc_v1", "test_soc_pcie_gen12_recovered_records_v1")
+    for module in modules:
+        subprocess.run([sys.executable, checker, "--bind-module", module], env=env, check=True)
+
+    parser = tmp_path / "scripts/cocotb_results.py"
+    original = parser.read_bytes()
+    check = b"math.isfinite(elapsed) and elapsed > 0"
+    assert original.count(check) == 1
+    parser.write_bytes(original.replace(check, b"elapsed >= 0"))
+    for module in modules:
+        refused = subprocess.run([sys.executable, checker, "--bind-module", module],
+                                 env=env, capture_output=True, text=True)
+        assert refused.returncode == 1
+        assert refused.stderr.splitlines()[-1] == "AssertionError: Integration source pin: scripts/cocotb_results.py"
 
 
 def test_running_suite_diagnostic_survives_interruption(tmp_path):
