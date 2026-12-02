@@ -3,6 +3,10 @@
 """Cloud-only TX transport proof against published tables and serial bit queue."""
 import hashlib,json,os,random,subprocess
 from pathlib import Path
+if __package__:
+    from . import generate_litex_8b10b as reference
+else:
+    import generate_litex_8b10b as reference
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'hw/soc/out/cloud-pcie-gen12-tx-raw32'
 RTL=ROOT/'hw/soc/rtl/pcie/soc_pcie_gen12_tx_raw32.v'
@@ -25,7 +29,7 @@ def proof():
  assert native['native_run']==r['run']and native['native_source']==r['head']and native['native_attempt']==1
  assert native['original_result']['status']=='PASS_GEN12_SINGLE_LANE_CODEC_TABLE_EXHAUSTIVE_STATE_SYNTHESIS_AND9_FAULTS'
  assert native['artifact']['all_recorded_member_hashes_verified']and len(native['original_result']['negative_controls'])==9
- for p,h in r['sources'].items():assert sha(ROOT/p)==h==native['protected_sources'][p],p
+ for p,h in r['sources'].items():assert reference.historical_codec_digest(ROOT,p)==h==native['protected_sources'][p],p
  def api(tail):return json.loads(subprocess.check_output(['gh','api','repos/Melihakbulut221/nssoc/'+tail],text=True))
  run=api('actions/runs/'+str(r['run']))
  assert run['head_sha']==r['head']and run['run_attempt']==1 and run['path']==r['workflow']
@@ -42,7 +46,7 @@ def rd_after(bits,rd):
   elif part.count('1')<len(part)//2 or part in ('111000','1100'):rd=0
  return rd
 def table():
- t=json.loads((ROOT/'sw/tests/data/pcie_gen12_ieee8023z_codes.json').read_text());enc={}
+ t=reference.load_table(ROOT);enc={}
  assert len(t['rows'])==268
  for row in t['rows']:
   for rd,key in enumerate(('minus','plus')):

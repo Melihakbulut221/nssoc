@@ -3,10 +3,13 @@
 """Cloud-only native RTL verification against independent published code tables."""
 import hashlib,json,os,random,re,subprocess,sys,urllib.request
 from pathlib import Path
+if __package__:
+    from . import generate_litex_8b10b as reference
+else:
+    import generate_litex_8b10b as reference
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'hw/soc/out/cloud-pcie-gen12-codec'
 MANIFEST=ROOT/'scripts/pcie-gen12-codec-methods.json'
-TABLE=ROOT/'sw/tests/data/pcie_gen12_ieee8023z_codes.json'
 MARKER='PASS_GEN12_CODEC_1024_ENCODE_2048_DECODE_2048_CHAIN_4096_LANE'
 RTL=[
  'hw/soc/rtl/pcie/vendor/benz_8b10b_encode.v',
@@ -15,6 +18,17 @@ RTL=[
  'hw/soc/rtl/pcie/soc_pcie_gen12_8b10b_decode.v',
  'hw/soc/rtl/pcie/soc_pcie_gen12_codec_lane.v']
 TB='sw/tests/rtl/tb_pcie_gen12_codec.v'
+FAULTS = [
+    ('tx_bit_order',RTL[2],'10\'b0 : encoded','10\'b0 : {encoded[0],encoded[1],encoded[2],encoded[3],encoded[4],encoded[5],encoded[6],encoded[7],encoded[8],encoded[9]}'),
+    ('tx_invalid_K',RTL[2],'assign k_error_o=k_i && !legal_k;','assign k_error_o=1\'b0;'),
+    ('tx_RD_constant',RTL[2],'assign rd_o=k_error_o ? rd_i : next_rd;','assign rd_o=rd_i;'),
+    ('rx_code_error_hidden',RTL[3],'assign code_error_o=bad_code;','assign code_error_o=1\'b0;'),
+    ('rx_disparity_hidden',RTL[3],'assign disparity_error_o=!bad_code && bad_disparity;','assign disparity_error_o=1\'b0;'),
+    ('rx_RD_invalid_hold',RTL[3],"assign rd_o=(ones4>3'd2","assign rd_o=bad_code ? rd_i : (ones4>3'd2"),
+    ('rx_alternate7_reject',RTL[3],'assign code_error_o=bad_code;',"assign code_error_o=bad_code || code_i==10'b1110110001;"),
+    ('lane_enable_ignored',RTL[4],'if(tx_enable_i && !tx_bad) begin','if(!tx_bad) begin'),
+    ('lane_reset_positive',RTL[4],'tx_code_o<=0;tx_rd_o<=0;','tx_code_o<=0;tx_rd_o<=1;')]
+
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def check():
  d=json.loads(MANIFEST.read_text())
@@ -143,7 +157,7 @@ def main():
  def save():(OUT/'result.json').write_text(json.dumps(result,indent=2)+'\n')
  save()
  try:
-  table=json.loads(TABLE.read_text());result['primary_oracle']=primary(table);result['coverage']=write_vectors(table)
+  table=reference.load_table(ROOT);result['litex_csv_sha256']=reference.CSV_SHA256;result['primary_oracle']=primary(table);result['coverage']=write_vectors(table)
   paths=[ROOT/p for p in RTL]
   good,p=simulate(paths,'icarus');assert good,p.stdout[-6000:]+p.stderr[-6000:]
   result['icarus']='PASS_INDEPENDENT_TABLE_AND_STATE_TESTS'
@@ -158,18 +172,8 @@ def main():
    assert all(not v.get('attributes',{}).get('blackbox')for v in net['modules'].values())
    synth[top]=dict(cells=len(cells),yosys_check_assert=True,netlist_sha256=sha(target))
   result['synthesis']=synth
-  faults=[
-   ('tx_bit_order',RTL[2],'10\'b0 : encoded','10\'b0 : {encoded[0],encoded[1],encoded[2],encoded[3],encoded[4],encoded[5],encoded[6],encoded[7],encoded[8],encoded[9]}'),
-   ('tx_invalid_K',RTL[2],'assign k_error_o=k_i && !legal_k;','assign k_error_o=1\'b0;'),
-   ('tx_RD_constant',RTL[2],'assign rd_o=k_error_o ? rd_i : next_rd;','assign rd_o=rd_i;'),
-   ('rx_code_error_hidden',RTL[3],'assign code_error_o=bad_code;','assign code_error_o=1\'b0;'),
-   ('rx_disparity_hidden',RTL[3],'assign disparity_error_o=!bad_code && bad_disparity;','assign disparity_error_o=1\'b0;'),
-   ('rx_RD_invalid_hold',RTL[3],"assign rd_o=(ones4>3'd2","assign rd_o=bad_code ? rd_i : (ones4>3'd2"),
-   ('rx_alternate7_reject',RTL[3],'assign code_error_o=bad_code;',"assign code_error_o=bad_code || code_i==10'b1110110001;"),
-   ('lane_enable_ignored',RTL[4],'if(tx_enable_i && !tx_bad) begin','if(!tx_bad) begin'),
-   ('lane_reset_positive',RTL[4],'tx_code_o<=0;tx_rd_o<=0;','tx_code_o<=0;tx_rd_o<=1;')]
   results=[]
-  for name,path,before,after in faults:
+  for name,path,before,after in FAULTS:
    source=(ROOT/path).read_text();assert source.count(before)==1,(name,before)
    changed=OUT/(name+'.v');changed.write_text(source.replace(before,after))
    variant=[changed if p==ROOT/path else p for p in paths]

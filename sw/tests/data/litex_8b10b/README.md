@@ -25,9 +25,20 @@ python scripts/generate_litex_8b10b.py --format legacy-json > "$out/legacy.json"
 sha256sum "$out/symbols.csv" "$out/legacy.json"
 ```
 
-The CSV has 536 measurements and SHA-256 `cab344ca67ce23b559e82fed227a142e87d8db8c3fae7e6fa4c361d7c31ba5b6`. The optional JSON export reproduces the 27,611-byte historical input identified by `e7c1ced79890c6cbef114045370bb110a00a21e863b4f802680ea12adc0ab438`. Its citation fields identify the PDF fetched and authenticated by the sealed historical checker. This repository records the independent CSV's derivation and licence separately from the original transcription.
+The CSV has 536 measurements and SHA-256 `cab344ca67ce23b559e82fed227a142e87d8db8c3fae7e6fa4c361d7c31ba5b6`. The codec, raw32 TX/RX and CDC stimulus read this authenticated CSV offline. The hosted codec also checks it against the historical PDF. The original Git trees and published receipts retain their source identities.
 
-With Icarus Verilog and VVP on PATH, the normal test entry runs the external oracle against both historical tables, the complete native codec stimulus, and deliberate data and RTL faults.
+For offline replay of the original archived codec checker, export its captured sources to a temporary directory. Only this isolated replay needs the historical serialization. The export is built from the authenticated CSV and retains the citation fields expected by the original code. Its 27,611 bytes have SHA-256 `e7c1ced79890c6cbef114045370bb110a00a21e863b4f802680ea12adc0ab438`. The main test tree and source package contain the CSV.
+
+```sh
+archive=hw/soc/pcie-evidence/20261025-gen12-record-qualified-source
+view=$(mktemp -d)
+git archive "HEAD:$archive" | tar -x -C "$view"
+mkdir -p "$view/sw/tests/data"
+python scripts/generate_litex_8b10b.py --from-csv sw/tests/data/litex_8b10b/symbols.csv --format legacy-json > "$view/sw/tests/data/pcie_gen12_ieee8023z_codes.json"
+(cd "$view/scripts" && python -B -c 'import check_pcie_gen12_codec as c; print(len(c.check()["protected"]))')
+```
+
+With Icarus Verilog and VVP on PATH, the normal test entry checks the 536 symbols and ending disparities, four complete historical stimulus digests, raw32 mappings and the archived verifier. It compiles the unmodified RTL and each of eleven deliberate RTL faults, and checks the specific scoreboard failure for each fault.
 
 ```sh
 make test PYTEST_ARGS=sw/tests/test_pcie_gen12_litex_oracle.py

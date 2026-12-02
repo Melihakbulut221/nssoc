@@ -5,6 +5,7 @@
 import argparse
 import csv
 import hashlib
+import io
 import json
 from pathlib import Path
 import sys
@@ -12,6 +13,41 @@ import sys
 
 ENCODER_SHA256 = "33f9bb83b727b4cae61c7857f40d433409b9d24912a700c106504f4822dbde2f"
 FIELDS = ("k", "byte", "rd_in", "abcdeifghj", "rd_out")
+
+
+CSV_PATH = Path("sw/tests/data/litex_8b10b/symbols.csv")
+CSV_SHA256 = "cab344ca67ce23b559e82fed227a142e87d8db8c3fae7e6fa4c361d7c31ba5b6"
+ARCHIVE = Path("hw/soc/pcie-evidence/20261025-gen12-record-qualified-source")
+HISTORICAL_TABLE = "sw/tests/data/pcie_gen12_ieee8023z_codes.json"
+
+
+def read_samples(path):
+    """Read only the authenticated, independently generated encoder observations."""
+    raw = path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != CSV_SHA256:
+        raise ValueError(f"LiteX sample digest mismatch for {path}")
+    reader = csv.DictReader(io.StringIO(raw.decode("ascii")))
+    if tuple(reader.fieldnames) != FIELDS:
+        raise ValueError("Unexpected LiteX sample columns")
+    return [(int(r["k"]), int(r["byte"]), int(r["rd_in"]), r["abcdeifghj"], int(r["rd_out"]))
+            for r in reader]
+
+
+def load_table(root):
+    return legacy_table(read_samples(root / CSV_PATH))
+
+
+def historical_codec_digest(root, relative):
+    """Verify historical receipt inputs separately from the current method's source pins."""
+    if relative == HISTORICAL_TABLE:
+        # No tracked copy or fetch. The historical checker hashed this serialization.
+        raw = (json.dumps(load_table(root), indent=2) + "\n").encode()
+    elif relative in ("scripts/check_pcie_gen12_codec.py", ".github/workflows/pcie-gen12-codec-cloud.yml"):
+        # Original, unmodified controller and workflow captured alongside the receipt.
+        raw = (root / ARCHIVE / relative).read_bytes()
+    else:
+        raw = (root / relative).read_bytes()
+    return hashlib.sha256(raw).hexdigest()
 
 
 def simulate():
@@ -73,8 +109,10 @@ def legacy_table(samples):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--format", choices=("csv", "legacy-json"), default="csv")
+    parser.add_argument("--from-csv", type=Path, metavar="PATH",
+                        help="use the pinned independent samples for offline replay")
     args = parser.parse_args()
-    samples = simulate()
+    samples = read_samples(args.from_csv) if args.from_csv is not None else simulate()
     if args.format == "legacy-json":
         print(json.dumps(legacy_table(samples), indent=2))
     else:

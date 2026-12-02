@@ -3,6 +3,10 @@
 """Cloud-only raw32-to-byte proof using global serial coordinates and table codes."""
 import hashlib,json,os,random,subprocess
 from pathlib import Path
+if __package__:
+    from . import generate_litex_8b10b as reference
+else:
+    import generate_litex_8b10b as reference
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'hw/soc/out/cloud-pcie-gen12-raw32-rx'
 RTL=ROOT/'hw/soc/rtl/pcie/soc_pcie_gen12_raw32_rx.v'
@@ -38,7 +42,7 @@ def validate_receipt(item,binding):
   assert r['status']=='PASS_GEN12_SINGLE_LANE_CODEC_TABLE_EXHAUSTIVE_STATE_SYNTHESIS_AND9_FAULTS'
   assert len(r['negative_controls'])==9 and all(x['rejected']for x in r['negative_controls'])
   assert r['coverage']['decode_cases']==2048 and r['coverage']['all_codes_both_disparities']
-  for path,h in saved['protected_sources'].items():assert sha(ROOT/path)==h,path
+  for path,h in saved['protected_sources'].items():assert reference.historical_codec_digest(ROOT,path)==h,path
   assert saved['full_PHY_accepted']is False
  return item['receipt_sha256']
 def proof():
@@ -47,7 +51,7 @@ def proof():
  receipt=json.loads((ROOT/'scripts/pcie-gen12-raw32-rx-prerequisites.json').read_text())
  assert receipt['state']=='BOUND_TO_TWO_COMPLETED_NATIVE_PROOFS'
  assert len(receipt['runs'])==2 and {r['role']for r in receipt['runs']}=={'codec','aligner'}
- for p,h in receipt['sources'].items():assert sha(ROOT/p)==h,p
+ for p,h in receipt['sources'].items():assert reference.historical_codec_digest(ROOT,p)==h,p
  live=[]
  for item in receipt['runs']:
   receipt_sha=validate_receipt(item,receipt)
@@ -71,7 +75,7 @@ def rx_rd(code,rd):
   elif sub.count('1')<len(sub)//2 or sub in ('111000','1100'):rd=0
  return rd
 def table():
- t=json.loads((ROOT/'sw/tests/data/pcie_gen12_ieee8023z_codes.json').read_text())
+ t=reference.load_table(ROOT)
  legal={};allowed=set()
  assert len(t['rows'])==268
  for row in t['rows']:

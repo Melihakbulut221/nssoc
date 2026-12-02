@@ -4,16 +4,22 @@
 import csv
 import hashlib
 import json
+import re
+import shutil
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 
 from scripts import check_pcie_gen12_codec as codec
 from scripts import generate_litex_8b10b as oracle
+from scripts import check_pcie_gen12_raw32_rx as receiver
+from scripts import check_pcie_gen12_tx_raw32 as transmitter
 
 
 FIXTURE = Path(__file__).parent / "data/litex_8b10b/symbols.csv"
-ARCHIVE = codec.ROOT / "hw/soc/pcie-evidence/20261025-gen12-record-qualified-source"
+ARCHIVE = codec.ROOT / oracle.ARCHIVE
 CONTROLS = {28 + 32 * y for y in range(8)} | {247, 251, 253, 254}
 
 
@@ -56,15 +62,63 @@ def test_generated_legacy_view_satisfies_exact_historical_pin():
     )
 
 
-@pytest.mark.parametrize("root", [codec.ROOT, ARCHIVE], ids=["live", "frozen"])
-def test_independent_words_and_next_disparities(root):
+def test_independent_words_and_next_disparities():
     samples = read_encoder_samples()
-    # Includes the registered output disparity from LiteX, independently of the word.
-    assert hashlib.sha256(FIXTURE.read_bytes()).hexdigest() == (
-        "cab344ca67ce23b559e82fed227a142e87d8db8c3fae7e6fa4c361d7c31ba5b6"
-    )
-    table = json.loads((root / codec.TABLE.relative_to(codec.ROOT)).read_text())
+    assert hashlib.sha256(FIXTURE.read_bytes()).hexdigest() == oracle.CSV_SHA256
+    table = oracle.load_table(codec.ROOT)
     compare_samples(samples, table)
+    tx = transmitter.table()
+    legal, allowed = receiver.table()
+    for (k, byte, rd), (word, ending_rd) in samples.items():
+        assert tx[rd, k, byte] == ([int(bit) for bit in word], ending_rd)
+        code = int(word[::-1], 2)
+        assert (rd, code) in allowed and legal[code] == (byte, k)
+
+
+def test_archive_checker_replays_without_a_distributed_table(tmp_path):
+    # Execute the archived controller and its original manifest, both byte-exact.
+    rel = Path(oracle.HISTORICAL_TABLE)
+    assert all(not (base / rel).exists() for base in (codec.ROOT, ARCHIVE))
+    manifest = Path("scripts/pcie-gen12-codec-methods.json")
+    protected = json.loads((ARCHIVE / manifest).read_text())["protected"]
+    assert len(protected) == 14
+    for name in [manifest, *map(Path, protected)]:
+        dest = tmp_path / name
+        dest.parent.mkdir(exist_ok=True, parents=True)
+        if name != rel:
+            shutil.copyfile(ARCHIVE / name, dest)
+    fixture = tmp_path / rel
+    fixture.write_text(json.dumps(oracle.load_table(codec.ROOT), indent=2) + "\n")
+    controller = tmp_path / "scripts/check_pcie_gen12_codec.py"
+    cmd = [sys.executable, "-IB", "-c", "import runpy,sys; runpy.run_path(sys.argv[1])['check']()",
+           str(controller)]
+    subprocess.run(cmd, cwd=tmp_path, check=True)
+    fixture.write_bytes(fixture.read_bytes().replace(b"1001110100", b"1001110101", 1))
+    failed = subprocess.run(cmd, cwd=tmp_path, capture_output=True, text=True)
+    assert failed.returncode == 1
+    assert failed.stderr.splitlines()[-1] == f"AssertionError: {rel}"
+
+
+def test_corrupt_independent_fixture_rejected(tmp_path):
+    corrupt = tmp_path / "symbols.csv"
+    raw = FIXTURE.read_bytes()
+    corrupt.write_bytes(raw.replace(b"1001110100", b"1001110101", 1))
+    with pytest.raises(ValueError, match="LiteX sample digest mismatch"):
+        oracle.read_samples(corrupt)
+
+
+def test_historical_receipt_checks_real_sources_and_generated_disparity_input(tmp_path):
+    live = codec.ROOT
+    old = json.loads((live / "scripts/pcie-gen12-tx-raw32-prerequisite.json").read_text())["sources"]
+    assert len(old) == 14
+    for path, digest in old.items():
+        assert oracle.historical_codec_digest(live, path) == digest
+
+    name = "scripts/check_pcie_gen12_codec.py"
+    archived = tmp_path / oracle.ARCHIVE / name
+    archived.parent.mkdir(parents=True)
+    archived.write_bytes((ARCHIVE / name).read_bytes() + b"# mutation\n")
+    assert oracle.historical_codec_digest(tmp_path, name) != old[name]
 
 
 @pytest.mark.parametrize(("fault", "error"), [
@@ -93,26 +147,46 @@ def test_independent_oracle_rejects_fault(fault, error):
     elif fault == "accept_illegal_control":
         samples[1, 0, 0] = samples[0, 0, 0]
     with pytest.raises(AssertionError, match=error):
-        compare_samples(samples, json.loads(codec.TABLE.read_text()))
+        compare_samples(samples, oracle.load_table(codec.ROOT))
 
 
 def test_exhaustive_native_vector_streams(tmp_path, monkeypatch):
     samples = read_encoder_samples()
-    streams = {}
-    for name, table in [("litex", table_from_samples(samples)),
-                        ("frozen", json.loads(codec.TABLE.read_text()))]:
-        out = tmp_path / name
-        out.mkdir()
-        monkeypatch.setattr(codec, "OUT", out)
-        coverage = codec.write_vectors(table)
-        assert [coverage[k] for k in ("encode_cases", "decode_cases", "four_symbol_chain_cases",
-                                      "lane_cycles")] == [1024, 2048, 2048, 4096]
-        streams[name] = {part: (out / f"{part}.mem").read_bytes()
-                         for part in ("encode", "decode", "chain", "lane")}
-    assert streams["litex"] == streams["frozen"]
+    monkeypatch.setattr(codec, "OUT", tmp_path)
+    coverage = codec.write_vectors(table_from_samples(samples))
+    assert [coverage[k] for k in ("encode_cases", "decode_cases", "four_symbol_chain_cases",
+                                  "lane_cycles")] == [1024, 2048, 2048, 4096]
+    # Hashes measured on 28427bd05 with the original serialized table.
+    expected = {
+        "encode": "db2a0b5085cc9ea929aa77d83769a5e3fd74f8c9ace18b80ab779cf0351ffbec",
+        "decode": "c7a854a5b11347022c7bd7108f38f5999357c89ce50e17160cdaaec83b96f1b0",
+        "chain": "96f2bb84a531c3df1b186d3697bae86cdf87b5aa86aa4bdd4c68ad2cf6745c64",
+        "lane": "7772756e78e72aac034e7eb9ba6bd77660754f9b016b5b09a62b6c35e823b831",
+    }
+    assert {name: hashlib.sha256((tmp_path / f"{name}.mem").read_bytes()).hexdigest()
+            for name in expected} == expected
 
 
-@pytest.mark.parametrize("mutation", ["unmodified", "reject_k27_7", "drop_k28_5_flag"])
+# The original nine controls must still reach their own scoreboard failure.
+ORIGINAL_FAILURES = {
+    "tx_bit_order": "ENC vector 0 ",
+    "tx_invalid_K": "ENC vector 256 ",
+    "tx_RD_constant": "ENC vector 3 ",
+    "rx_code_error_hidden": "DEC vector 0 ",
+    "rx_disparity_hidden": "DEC vector 75 ",
+    "rx_RD_invalid_hold": "DEC vector 335 ",
+    "rx_alternate7_reject": "DEC vector 945 ",
+    "lane_enable_ignored": "TX lane vector 5",
+    "lane_reset_positive": "Asynchronous TX reset vector 0",
+}
+
+
+def test_registered_fault_set_is_complete():
+    names = [entry[0] for entry in codec.FAULTS]
+    assert len(names) == len(ORIGINAL_FAILURES) and set(names) == set(ORIGINAL_FAILURES)
+
+
+@pytest.mark.parametrize("mutation", ["unmodified", "reject_k27_7", "drop_k28_5_flag", *ORIGINAL_FAILURES])
 def test_native_codec_against_independent_encoder(mutation, tmp_path, monkeypatch):
     samples = read_encoder_samples()
     monkeypatch.setattr(codec, "OUT", tmp_path)
@@ -129,6 +203,10 @@ def test_native_codec_against_independent_encoder(mutation, tmp_path, monkeypatc
         # Both words decode as K28.5 even under a mismatched input disparity.
         first = min(int(samples[1, 188, rd][0][::-1], 2) for rd in (0, 1))
         expected = f"DEC vector {first} code {first:010b} RD 0 "
+    elif mutation in ORIGINAL_FAILURES:
+        _, name, before, after = next(row for row in codec.FAULTS if row[0] == mutation)
+        index = codec.RTL.index(name)
+        expected = ORIGINAL_FAILURES[mutation]
     if mutation != "unmodified":
         original = paths[index].read_text()
         assert original.count(before) == 1
@@ -144,4 +222,6 @@ def test_native_codec_against_independent_encoder(mutation, tmp_path, monkeypatc
         assert passed, sim.stdout + sim.stderr
     else:
         assert sim.returncode == 1 and not passed and codec.MARKER not in sim.stdout
-        assert f"{codec.TB}:" in sim.stdout and expected in sim.stdout, sim.stdout
+        fatal = [line for line in sim.stdout.splitlines() if "FATAL:" in line]
+        assert len(fatal) == 1 and f"{codec.TB}:" in fatal[0], sim.stdout
+        assert re.search(re.escape(expected.rstrip()) + r"(?:\s|$)", fatal[0]), sim.stdout
