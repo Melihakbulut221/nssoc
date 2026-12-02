@@ -1,14 +1,15 @@
 # SPDX-FileCopyrightText: 2026 Hasan Melih Akbulut
 # SPDX-License-Identifier: Apache-2.0
 # Run in an output directory from placed_reset_experiment.py. The environment
-# selects control or tree, the installed PDK/LibreLane scripts and corrected STA.
+# selects control, tree or second, the installed PDK/LibreLane scripts and corrected STA.
 proc reset_guide_hash {path expected} {
     if {[lindex [exec sha256sum -- $path] 0] ne $expected} {error "unexpected input bytes: $path"}
 }
 if {[catch {
     set layout $::env(NSSOC_RESET_LAYOUT)
     set checkpoints [dict create control 836b907917d23e51965cc80d2f54ec183d87a06fd7875ee4295d94b8a7208f4d \
-        tree 6f44b0eaae8a35ce1373b0544ced2c113e2693730b18746ed7d16b4cef4026d5]
+        tree 6f44b0eaae8a35ce1373b0544ced2c113e2693730b18746ed7d16b4cef4026d5 \
+        second bde0d98c89440fd79f22f4019442df5d0bfcc5960397a868e02ddc3b822386a1]
     reset_guide_hash $layout.odb [dict get $checkpoints $layout]
     reset_guide_hash prepared/physical.sdc c8a87f538c19e248519bd07ae4821b4a23b0b3a5039c5ecee5c414554b8e0dfb
     set ::env(_TCL_ENV_IN) $::env(PDK_ROOT)/$::env(PDK)/libs.tech/librelane/config.tcl
@@ -42,7 +43,9 @@ if {[catch {
         set input [open $tag.tcl r]
         set script [read $input]
         close $input
-        foreach {old new} [list "read_spef $layout.spef" "read_spef $out/global.spef" \
+        set read_placement "read_spef {$layout.spef}"
+        if {[string first "$read_placement\n" $script] < 0} {set read_placement "read_spef $layout.spef"}
+        foreach {old new} [list $read_placement "read_spef $out/global.spef" \
                                 "write_sdc $tag.sdc" "write_sdc $out/$tag.sdc"] {
             set at [string first "$old\n" $script]
             if {$at < 0 || $at != [string last "$old\n" $script]} {error "stage command changed: $old"}

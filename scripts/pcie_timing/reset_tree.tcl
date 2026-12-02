@@ -17,9 +17,19 @@ proc nssoc_reset::groups {nodes count} {
                    [groups [lrange $ordered $split end] [expr {$count-$left}]]]
 }
 
-proc nssoc_reset::place_tree {} {
+proc nssoc_reset::place_tree {{branch system}} {
+    switch -exact -- $branch {
+        system {
+            set spec [list rst_sys_n [list {$auto$ff.cc:337:slice$1183688} Q] 4364 nssoc_reset 486 5]
+        }
+        pcie {
+            set spec [list u_pcie.advertiser.rst_ni [list {$abc$1639699$auto$blifparse.cc:397:parse_blif$1653364} X] 1344 nssoc_pcie_reset 151 2]
+        }
+        default {error "unknown reset branch: $branch"}
+    }
+    lassign $spec root_name expected_driver expected_loads prefix expected_buffers expected_fanout
     set block [ord::get_db_block]
-    set root [$block findNet rst_sys_n]
+    set root [$block findNet $root_name]
     set master [[ord::get_db] findMaster sg13g2_buf_4]
     if {$root eq "NULL" || $master eq "NULL" || [$root getWire] ne "NULL" ||
         [llength [$root getBTerms]] != 0} {error "expected unrouted internal reset and buffer master"}
@@ -34,8 +44,9 @@ proc nssoc_reset::place_tree {} {
             lappend nodes [list {*}[$inst getLocation] $name $pin]
         } else {error "unexpected reset terminal $name"}
     }
-    if {$drivers ne [list [list {$auto$ff.cc:337:slice$1183688} Q]] ||
-        [llength $nodes] != 4364} {error "original reset driver or sink inventory differs"}
+    if {$drivers ne [list $expected_driver] || [llength $nodes] != $expected_loads} {
+        error "original reset driver or sink inventory differs for $root_name"
+    }
     set nodes [lsort -index 2 $nodes]
     set fixed {}
     foreach inst [$block getInsts] {
@@ -51,8 +62,8 @@ proc nssoc_reset::place_tree {} {
         foreach cluster [groups $nodes [expr {([llength $nodes]+9)/10}]] {
             set count [llength $cluster]
             if {$count < 2 || $count > 10} {error "unexpected branch fanout $count"}
-            set name [format nssoc_reset_buf_%04d [incr number]]
-            set wire [format nssoc_reset_net_%04d $number]
+            set name [format %s_buf_%04d $prefix [incr number]]
+            set wire [format %s_net_%04d $prefix $number]
             if {[$block findInst $name] ne "NULL" || [$block findNet $wire] ne "NULL"} {error "name collision $name"}
             set inst [odb::dbInst_create $block $master $name]
             set net [odb::dbNet_create $block $wire]
@@ -77,7 +88,7 @@ proc nssoc_reset::place_tree {} {
         }
         set nodes $next
     }
-    if {$number != 486 || [llength $nodes] != 5} {error "tree size changed"}
+    if {$number != $expected_buffers || [llength $nodes] != $expected_fanout} {error "tree size changed"}
     detailed_placement
     foreach inst $fixed {$inst setPlacementStatus PLACED}
     check_placement -verbose

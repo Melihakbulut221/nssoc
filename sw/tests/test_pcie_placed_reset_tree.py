@@ -95,3 +95,100 @@ def test_estimated_spef_requires_original_units_and_each_added_net(tmp_path):
         spef.write_text(broken)
         with pytest.raises(ValueError):
             reset_wire_caps(spef, 1)
+
+
+@pytest.mark.parametrize("mutation", ["none", "prior_tree", "substitute_gate_input"])
+def test_downstream_reset_preserves_prior_tree_and_gate_inputs(mutation):
+    from check_reset_tree import PCIE_DRIVER, PCIE_ROOT
+
+    before, after = designs()
+    old = "nssoc_reset"
+    new = "nssoc_pcie_reset"
+    for cells, nets, _ in (before, after):
+        cells[PCIE_DRIVER[0]] = cells.pop(DRIVER[0])
+        nets[PCIE_ROOT] = nets.pop(ROOT).replace(DRIVER[0] + " Q", PCIE_DRIVER[0] + " X")
+        for name in list(cells):
+            if name.startswith(old):
+                cells[name.replace(old, new)] = cells.pop(name)
+        for name, row in list(nets.items()):
+            nets.pop(name)
+            nets[name.replace(old, new)] = row.replace(old, new).replace("first RESET_B", "first B")
+        nets["nssoc_reset_net_0001"] = "( oldbuf X ) ( oldflop RESET_B ) + USE SIGNAL "
+    if mutation == "prior_tree":
+        after[1]["nssoc_reset_net_0001"] = after[1]["nssoc_reset_net_0001"].replace("oldflop", "first")
+    if mutation == "substitute_gate_input":
+        key = new + "_net_0001"
+        after[1][key] = after[1][key].replace("first B", "first A")
+    args = dict(expected_loads=2, expected_buffers=1, root=PCIE_ROOT, driver=PCIE_DRIVER, prefix=new)
+    if mutation == "none":
+        assert verify(before, after, **args)["original_sinks"] == 2
+    else:
+        with pytest.raises(ValueError, match="unrelated net|sinks or buffer branches"):
+            verify(before, after, **args)
+
+
+def test_native_endpoint_crossings_preserve_identities_and_constraints(tmp_path):
+    from second_reset_experiment import read_census, transitions
+
+    path = tmp_path / "pins.tsv"
+    header = "endpoint\tmin_seconds\tmax_seconds\n"
+    path.write_text(header + "aa/D\t-1e-9\t1e-9\nbb/D\t2e-9\tUNCONSTRAINED\n")
+    first = read_census(path)
+    path.write_text(header + "bb/D\t-2e-9\tUNCONSTRAINED\naa/D\t1e-9\t1e-9\n")
+    second = read_census(path)
+    assert transitions(first, second, "min") == {"newly_failing_ns": {"bb/D": [2., -2.]},
+                                                 "newly_passing_ns": {"aa/D": [-1., 1.]}}
+    assert transitions(first, second, "max") == {"newly_failing_ns": {}, "newly_passing_ns": {}}
+    with pytest.raises(ValueError, match="identity changed"):
+        transitions(first, {"other/D": second["aa/D"], "bb/D": second["bb/D"]}, "min")
+    second["aa/D"]["max"] = None
+    with pytest.raises(ValueError, match="constraint coverage"):
+        transitions(first, second, "max")
+    for invalid in ("aa/D\t0\t1e-9\naa/D\t0\t1e-9\n", "aa/D\tnan\t0\n"):
+        path.write_text(header + invalid)
+        with pytest.raises(ValueError):
+            read_census(path)
+
+
+@pytest.mark.parametrize("mutation", ["none", "orphan", "invert", "swap_root", "dummy_output"])
+def test_cts_restores_all_real_clock_terminals(mutation):
+    from check_reset_tree import verify_clock_tree
+
+    cells = {"regA": "sg13g2_dfrbpq_1 + PLACED", "regB": "sg13g2_dfrbpq_1 + PLACED"}
+    nets = {"clkA": "( PIN clkA ) ( regA CLK )", "clkB": "( PIN clkB ) ( regB CLK )",
+            "signal": "( regA Q ) ( regB D )"}
+    placed = {**cells, "clkbuf_A": "sg13g2_buf_8 + PLACED", "clkbuf_B": "sg13g2_buf_16 + PLACED",
+              "clkload0": "sg13g2_inv_2 + PLACED"}
+    wired = {**nets, "clkA": "( PIN clkA ) ( clkbuf_A A )", "clkB": "( PIN clkB ) ( clkbuf_B A )",
+             "leafA": "( clkbuf_A X ) ( regA CLK ) ( clkload0 A )", "leafB": "( clkbuf_B X ) ( regB CLK )"}
+    if mutation == "orphan":
+        wired["leafA"] = wired["leafA"].replace("( regA CLK )", "")
+    if mutation == "invert":
+        placed["clkbuf_A"] = "sg13g2_inv_8 + PLACED"
+    if mutation == "swap_root":
+        wired["clkA"], wired["clkB"] = wired["clkA"].replace("clkbuf_A", "clkbuf_B"), wired["clkB"].replace("clkbuf_B", "clkbuf_A")
+    if mutation == "dummy_output":
+        wired["signal"] += " ( clkload0 Y )"
+    if mutation == "none":
+        result = verify_clock_tree((cells, nets, ""), (placed, wired, ""), {"clkA", "clkB"})
+        assert (result["subnets"], result["input_only_loads"]) == (2, 1)
+    else:
+        with pytest.raises(ValueError, match="original pin connection|unexpected clock master"):
+            verify_clock_tree((cells, nets, ""), (placed, wired, ""), {"clkA", "clkB"})
+
+
+def test_guide_comparison_preserves_shape_multiplicity(tmp_path):
+    from second_reset_experiment import net_signatures
+
+    guide = tmp_path / "router.guide"
+    def signatures(shapes):
+        guide.write_text("reset\n(\n" + "".join(shape + "\n" for shape in shapes) + ")\n")
+        return net_signatures(guide, guides=True)
+    a, b = "0 0 10 15 Metal2", "1 3 11 18 Metal3"
+    assert signatures([a, b, a]) == signatures([b, a, a])
+    assert signatures([a, b, a]) != signatures([a, b])
+    with pytest.raises(ValueError, match="invalid guide rectangle"):
+        signatures(["1 1 0 2 Metal2"])
+    guide.write_text("*D_NET rst .1\n*CAP\n")
+    with pytest.raises(ValueError, match="unfinished SPEF"):
+        net_signatures(guide, guides=False)

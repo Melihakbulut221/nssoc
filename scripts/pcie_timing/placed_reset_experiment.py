@@ -121,9 +121,10 @@ def floorplan(config, preparation, netlist, lefs):
     return lines
 
 
-def reset_wire_caps(spef, branches):
+def reset_wire_caps(spef, branches, pcie_branches=0):
     expected = {"rst_sys_n", "u_pcie.advertiser.rst_ni"}
     expected.update(f"nssoc_reset_net_{i:04d}" for i in range(1, branches + 1))
+    expected.update(f"nssoc_pcie_reset_net_{i:04d}" for i in range(1, pcie_branches + 1))
     found = {}
     units = []
     with spef.open() as stream:
@@ -141,6 +142,28 @@ def reset_wire_caps(spef, branches):
         raise ValueError("reset SPEF coverage differs from DEF")
     return {"covered_nets": len(found), "root_pf": found["rst_sys_n"],
             "downstream_pf": found["u_pcie.advertiser.rst_ni"]}
+
+
+def timing_commands(setup, tag, verilog, parasitics, sdc="prepared/physical.sdc", *,
+                    propagated=False, endpoint_file=None):
+    commands = setup + [f"read_verilog {tcl(verilog)}", "link_design soc_top",
+                        f"set ::env(OPENLANE_SDC_IDEAL_CLOCKS) {int(not propagated)}", f"source {tcl(sdc)}"]
+    if parasitics:
+        commands += [f"read_spef {tcl(parasitics)}", "report_parasitic_annotation -report_unannotated"]
+    commands += ["report_clock_properties [all_clocks]", f"write_sdc {tag}.sdc", "check_setup -verbose",
+                 "report_worst_slack -max -digits 8", "report_worst_slack -min -digits 8",
+                 'foreach delay {max min} {puts "VIOLATIONS $delay [sta::endpoint_violation_count $delay]"}',
+                 "report_checks -sort_by_slack -path_delay max -group_path_count 1 -format end -digits 8",
+                 "report_checks -sort_by_slack -path_delay min -group_path_count 1 -format end -digits 8",
+                 "set start [get_pins -quiet {$auto$ff.cc:337:slice$1183688/CLK}]",
+                 "set end [get_pins -quiet {$auto$ff.cc:337:slice$1149778/RESET_B}]",
+                 'if {[llength $start]!=1 || [llength $end]!=1} {error "unbound recovery witness"}']
+    if endpoint_file is not None:
+        commands += [f"source {tcl(HERE / 'reset_endpoint_slacks.tcl')}",
+                     f"nssoc_reset_endpoint_slacks {tcl(endpoint_file)}"]
+    commands += ["puts FIXED_WITNESS", "report_checks -from $start -to $end -path_delay max -format full_clock_expanded"
+                 " -fields {fanout cap slew input_pin net} -digits 8 -no_line_splits"]
+    return commands
 
 
 def measure(args):
@@ -199,20 +222,7 @@ def measure(args):
                 ("unplaced", netlist, None), ("original", netlist, "control.spef"),
                 ("control", "control.sta.v", "control.spef"), ("tree", "tree.sta.v", "tree.spef")]:
             tag = f"{layout}-{corner}"
-            commands = setup + [f"read_verilog {tcl(verilog)}", "link_design soc_top",
-                                "set ::env(OPENLANE_SDC_IDEAL_CLOCKS) 1", "source prepared/physical.sdc"]
-            if parasitics:
-                commands += [f"read_spef {parasitics}", "report_parasitic_annotation -report_unannotated"]
-            commands += ["report_clock_properties [all_clocks]", f"write_sdc {tag}.sdc", "check_setup -verbose",
-                         "report_worst_slack -max -digits 8", "report_worst_slack -min -digits 8",
-                         'foreach delay {max min} {puts "VIOLATIONS $delay [sta::endpoint_violation_count $delay]"}',
-                         "report_checks -sort_by_slack -path_delay max -group_path_count 1 -format end -digits 8",
-                         "report_checks -sort_by_slack -path_delay min -group_path_count 1 -format end -digits 8",
-                         "set start [get_pins -quiet {$auto$ff.cc:337:slice$1183688/CLK}]",
-                         "set end [get_pins -quiet {$auto$ff.cc:337:slice$1149778/RESET_B}]",
-                         'if {[llength $start]!=1 || [llength $end]!=1} {error "unbound recovery witness"}',
-                         "puts FIXED_WITNESS", "report_checks -from $start -to $end -path_delay max -format full_clock_expanded"
-                         " -fields {fanout cap slew input_pin net} -digits 8 -no_line_splits"]
+            commands = timing_commands(setup, tag, verilog, parasitics)
             log = run_native(out, tag, [args.sta, "-no_init", "-exit"], commands, 240, "OpenSTA 2.7.0 857316ff00")
             warnings = re.findall(r"^Warning: .*", log, re.M)
             if warnings != ["Warning: There is 1 unconstrained endpoint."] or (

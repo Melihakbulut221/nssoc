@@ -1,0 +1,736 @@
+{
+  "scope": "October 8 archived soc_top, PCIe enabled, asynchronous packet profile; experiments on placed and global-routing estimates",
+  "source_revision": "3e3bb70ba62b213a6d12df094e164e4baf87bf45",
+  "tools": {
+    "openroad": "dcf36133a369abc8f3c5e5738cd4d82e4903c0e0",
+    "librelane": "3.0.5",
+    "opensta": "857316ff00 (calibrated per-load slew correction)",
+    "pdk": "c4b8b4e5e7a05f375cca3815d51b3a37721fbf5c",
+    "sta_executable_sha256": "ed8dd2743ea0025096524cb35813d6b5cf89c1bf92944b51f174faa7afa21548"
+  },
+  "original_mapping_sha256": "61a6a533683609e5d090d559cdc4f0e85ea54f3df0e491c42c2232f5fa6df764",
+  "sdc_sha256": "c8a87f538c19e248519bd07ae4821b4a23b0b3a5039c5ecee5c414554b8e0dfb",
+  "first_placed_odb_sha256": "6f44b0eaae8a35ce1373b0544ced2c113e2693730b18746ed7d16b4cef4026d5",
+  "second_placed": {
+    "odb": "bde0d98c89440fd79f22f4019442df5d0bfcc5960397a868e02ddc3b822386a1",
+    "def": "f5f46b516847f56cfba780b543dcf06653d53ae0dd8adcdb1a5f78f7ee6ed185",
+    "v": "784e215600c257c5cb799770cca87b5eab7938dc79f6aeba9d56af9a4bd151b6",
+    "sta.v": "ac7025ff3f4d7bfedd757991f08c46dd8a33868b25ee4a09a64046d3a30eb2cb",
+    "spef": "c75e3d4a8b965787e1410d99b45785c4e6203330966eb990320096b345d4109d"
+  },
+  "placement_scope": {
+    "original_cells_unchanged": 78273,
+    "other_nets_unchanged": 79105,
+    "buffers": 151,
+    "sinks_by_buffer_depth": {
+      "3": 1344
+    },
+    "original_sinks": 1344,
+    "root_fanout": 2,
+    "maximum_branch_fanout": 10
+  },
+  "original_sink_types": {
+    "RESET_B": 1335,
+    "B": 9
+  },
+  "model_control": {
+    "cell_model_sha256": "28343754a828972d614c15b7db27892e92a8c16e49fc06ed69d858a659942ed4",
+    "model": "sg13g2_buf_4",
+    "inputs": [
+      "0",
+      "1",
+      "X",
+      "Z at source buffer input"
+    ],
+    "outputs_checked": 151,
+    "positive": "ALL THREE LEVELS MATCHED",
+    "negative": "mismatch nssoc_pcie_reset_net_0001 drive 0",
+    "replaced_master": "sg13g2_inv_1"
+  },
+  "stages": {
+    "place": {
+      "stage": "place",
+      "reset_wire_capacitance": {
+        "first": {
+          "covered_nets": 488,
+          "root_pf": 0.514401,
+          "downstream_pf": 3.49062
+        },
+        "second": {
+          "covered_nets": 639,
+          "root_pf": 0.514401,
+          "downstream_pf": 0.145198
+        }
+      },
+      "interconnect_delta": {
+        "spef": {
+          "original": 78981,
+          "candidate": 79132,
+          "other_changed": 0,
+          "changed_primary_clocks": []
+        }
+      },
+      "endpoints": 21242,
+      "applied_sdc_sha256": "c507a8aa346277ff16b0f32a841dfe19c818395cafe21a4e5816a78e611b38dd",
+      "inputs": {
+        "first": {
+          "tree.sta.v": "8f2bd48b0c8ce0ec014e94ea4d7369acd646a985d3bfcf9b772dec8a0ad803df",
+          "tree.spef": "402fbf837b6c45a9db60b281f4b9d2873d521f79b2cebe3bb24bc534b61af7b7",
+          "first-slow.tsv": "40286760b29fa9e3e9f3ed9a21fd976726699c4df227881a4c6ab2828383e88f",
+          "first-typical.tsv": "d82a15d17a01c25337d82f27fb28b16d268257b515af0054656db16f540f7543",
+          "first-fast.tsv": "53750fa74f5146192293bad4940ac011c5cf3e5d760370955bc452e3e52298b2"
+        },
+        "second": {
+          "second.sta.v": "ac7025ff3f4d7bfedd757991f08c46dd8a33868b25ee4a09a64046d3a30eb2cb",
+          "second.spef": "c75e3d4a8b965787e1410d99b45785c4e6203330966eb990320096b345d4109d",
+          "second-slow.tsv": "b5450e8d4d255a797818d1b8770e7b0f019d901abd35811320ec7db98b45b322",
+          "second-typical.tsv": "b50862284bac99b2c568baab04fb50dfd1691c4547cfa2b6c82a701156d1e8cc",
+          "second-fast.tsv": "4e084aa44af9c4d483ac026b03108c4eb92522fb0c4d623bf7f11f76197715d6"
+        }
+      },
+      "corners": {
+        "slow": {
+          "min": {
+            "first": {
+              "worst_ns": 0.03089917,
+              "endpoint": "eth_txd_o[5]",
+              "violations": 0
+            },
+            "second": {
+              "worst_ns": 0.03089917,
+              "endpoint": "eth_txd_o[5]",
+              "violations": 0
+            },
+            "newly_failing_ns": {},
+            "newly_passing_ns": {}
+          },
+          "max": {
+            "first": {
+              "worst_ns": -70.14002991,
+              "endpoint": "$auto$ff.cc:337:slice$1159555/RESET_B",
+              "violations": 12935
+            },
+            "second": {
+              "worst_ns": -39.14326859,
+              "endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_DIN[7]",
+              "violations": 12935
+            },
+            "newly_failing_ns": {},
+            "newly_passing_ns": {}
+          }
+        },
+        "typical": {
+          "min": {
+            "first": {
+              "worst_ns": -0.24360853,
+              "endpoint": "eth_txd_o[5]",
+              "violations": 113
+            },
+            "second": {
+              "worst_ns": -0.24360853,
+              "endpoint": "eth_txd_o[5]",
+              "violations": 113
+            },
+            "newly_failing_ns": {},
+            "newly_passing_ns": {}
+          },
+          "max": {
+            "first": {
+              "worst_ns": -44.42790222,
+              "endpoint": "$auto$ff.cc:337:slice$1159555/RESET_B",
+              "violations": 10722
+            },
+            "second": {
+              "worst_ns": -18.13981819,
+              "endpoint": "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[0].u_mem/A_REN",
+              "violations": 10722
+            },
+            "newly_failing_ns": {},
+            "newly_passing_ns": {}
+          }
+        },
+        "fast": {
+          "min": {
+            "first": {
+              "worst_ns": -0.39166173,
+              "endpoint": "eth_txd_o[5]",
+              "violations": 7043
+            },
+            "second": {
+              "worst_ns": -0.39166173,
+              "endpoint": "eth_txd_o[5]",
+              "violations": 7043
+            },
+            "newly_failing_ns": {},
+            "newly_passing_ns": {}
+          },
+          "max": {
+            "first": {
+              "worst_ns": -28.4545536,
+              "endpoint": "$auto$ff.cc:337:slice$1159555/RESET_B",
+              "violations": 7987
+            },
+            "second": {
+              "worst_ns": -10.90678406,
+              "endpoint": "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[0].u_mem/A_REN",
+              "violations": 7987
+            },
+            "newly_failing_ns": {},
+            "newly_passing_ns": {}
+          }
+        }
+      }
+    },
+    "guide": {
+      "stage": "guide",
+      "reset_wire_capacitance": {
+        "first": {
+          "covered_nets": 488,
+          "root_pf": 0.437482,
+          "downstream_pf": 3.93444
+        },
+        "second": {
+          "covered_nets": 639,
+          "root_pf": 0.437482,
+          "downstream_pf": 0.137978
+        }
+      },
+      "interconnect_delta": {
+        "spef": {
+          "original": 78988,
+          "candidate": 79139,
+          "other_changed": 791,
+          "changed_primary_clocks": [
+            "clk_i",
+            "pcie_clk_i",
+            "eth_rx_clk_i"
+          ]
+        },
+        "guides": {
+          "original": 78988,
+          "candidate": 79139,
+          "other_changed": 782,
+          "changed_primary_clocks": [
+            "clk_i",
+            "pcie_clk_i",
+            "eth_rx_clk_i"
+          ]
+        }
+      },
+      "endpoints": 21242,
+      "applied_sdc_sha256": "c507a8aa346277ff16b0f32a841dfe19c818395cafe21a4e5816a78e611b38dd",
+      "inputs": {
+        "first": {
+          "tree.sta.v": "8f2bd48b0c8ce0ec014e94ea4d7369acd646a985d3bfcf9b772dec8a0ad803df",
+          "global.spef": "af5ca6cc27232ccc44ae538a86198ed3b37003c3298e22fd44fc997584291d13",
+          "first-slow.tsv": "5de9d0565156a6922f381251bd3fbd869c7e9ef1c16c6f5b3ba668dd7fb9ba90",
+          "first-typical.tsv": "2ce7a8c4f921801b1dfb6eb53205dbea71bedc5182259d34ebd7c9e96df17532",
+          "first-fast.tsv": "4c81d5a6f3c71c3a77e644aa7fe8e397a828822757a033dbbe5906b4380c2263"
+        },
+        "second": {
+          "second.sta.v": "ac7025ff3f4d7bfedd757991f08c46dd8a33868b25ee4a09a64046d3a30eb2cb",
+          "global.spef": "59ab4d6d15631fee410e59c90c1050cf7f5b274efaa3a1e1ea51d47156d34c12",
+          "second-slow.tsv": "2d612437774fadd50acbe0c3ddb83e56807e5bc8c0fa61d0c41ae75b16e1d1a2",
+          "second-typical.tsv": "18626ddc971b63f9e46d10640a1cbbe76df7936a116d9a64b6b9b36a715618ad",
+          "second-fast.tsv": "84f4e4d006cdbad01a53bb4745d2d3379b08fed97af232c8b0bd6d525ecb51fd"
+        }
+      },
+      "corners": {
+        "slow": {
+          "min": {
+            "first": {
+              "worst_ns": -0.08389034,
+              "endpoint": "eth_txd_o[3]",
+              "violations": 5
+            },
+            "second": {
+              "worst_ns": -0.08389034,
+              "endpoint": "eth_txd_o[3]",
+              "violations": 5
+            },
+            "newly_failing_ns": {},
+            "newly_passing_ns": {}
+          },
+          "max": {
+            "first": {
+              "worst_ns": -70.51696777,
+              "endpoint": "$auto$ff.cc:337:slice$1160004/RESET_B",
+              "violations": 13038
+            },
+            "second": {
+              "worst_ns": -39.27103043,
+              "endpoint": "u_ram.g_ram_2048x64_ecc.u_b3/A_DIN[58]",
+              "violations": 13042
+            },
+            "newly_failing_ns": {
+              "u_eth.u_mac.rx_fifo.fifo_inst.u_sram.g_bank[4].u_mem/B_ADDR[0]": [
+                0.87811358,
+                -0.21813573
+              ],
+              "u_eth.u_mac.rx_fifo.fifo_inst.u_sram.g_bank[5].u_mem/B_ADDR[0]": [
+                0.8860308,
+                -0.20895286
+              ],
+              "u_eth.u_mac.rx_fifo.fifo_inst.u_sram.g_bank[6].u_mem/B_ADDR[0]": [
+                0.84827878,
+                -0.44598192
+              ],
+              "u_eth.u_mac.rx_fifo.fifo_inst.u_sram.g_bank[7].u_mem/B_ADDR[0]": [
+                0.84407059,
+                -0.4510694
+              ]
+            },
+            "newly_passing_ns": {}
+          }
+        },
+        "typical": {
+          "min": {
+            "first": {
+              "worst_ns": -0.32046235,
+              "endpoint": "eth_txd_o[3]",
+              "violations": 110
+            },
+            "second": {
+              "worst_ns": -0.32046235,
+              "endpoint": "eth_txd_o[3]",
+              "violations": 110
+            },
+            "newly_failing_ns": {},
+            "newly_passing_ns": {}
+          },
+          "max": {
+            "first": {
+              "worst_ns": -45.17356491,
+              "endpoint": "$auto$ff.cc:337:slice$1160004/RESET_B",
+              "violations": 10752
+            },
+            "second": {
+              "worst_ns": -21.89908409,
+              "endpoint": "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[0].u_mem/A_REN",
+              "violations": 10752
+            },
+            "newly_failing_ns": {},
+            "newly_passing_ns": {}
+          }
+        },
+        "fast": {
+          "min": {
+            "first": {
+              "worst_ns": -0.44932482,
+              "endpoint": "eth_txd_o[3]",
+              "violations": 6551
+            },
+            "second": {
+              "worst_ns": -0.44932482,
+              "endpoint": "eth_txd_o[3]",
+              "violations": 6552
+            },
+            "newly_failing_ns": {
+              "$auto$ff.cc:337:slice$1158194/D": [
+                0.00209438,
+                -0.00012715
+              ]
+            },
+            "newly_passing_ns": {}
+          },
+          "max": {
+            "first": {
+              "worst_ns": -29.43117523,
+              "endpoint": "$auto$ff.cc:337:slice$1160004/RESET_B",
+              "violations": 8428
+            },
+            "second": {
+              "worst_ns": -13.12707424,
+              "endpoint": "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[0].u_mem/A_REN",
+              "violations": 8435
+            },
+            "newly_failing_ns": {
+              "u_eth.u_mac.rx_fifo.fifo_inst.u_sram.g_bank[0].u_mem/A_ADDR[3]": [
+                0.01356204,
+                -0.33840353
+              ],
+              "u_eth.u_mac.rx_fifo.fifo_inst.u_sram.g_bank[1].u_mem/A_ADDR[3]": [
+                0.02020384,
+                -0.33178793
+              ],
+              "u_eth.u_mac.rx_fifo.fifo_inst.u_sram.g_bank[2].u_mem/A_ADDR[4]": [
+                0.18045609,
+                -0.1082352
+              ],
+              "u_eth.u_mac.rx_fifo.fifo_inst.u_sram.g_bank[3].u_mem/A_ADDR[4]": [
+                0.18939694,
+                -0.09830625
+              ],
+              "u_eth.u_mac.rx_fifo.fifo_inst.u_sram.g_bank[4].u_mem/A_ADDR[0]": [
+                0.15205259,
+                -0.10607337
+              ],
+              "u_eth.u_mac.rx_fifo.fifo_inst.u_sram.g_bank[4].u_mem/A_ADDR[4]": [
+                0.04065326,
+                -0.26447289
+              ],
+              "u_eth.u_mac.rx_fifo.fifo_inst.u_sram.g_bank[5].u_mem/A_ADDR[0]": [
+                0.16050539,
+                -0.09748335
+              ],
+              "u_eth.u_mac.rx_fifo.fifo_inst.u_sram.g_bank[5].u_mem/A_ADDR[4]": [
+                0.03530731,
+                -0.27030156
+              ],
+              "u_eth.u_mac.rx_fifo.fifo_inst.u_sram.g_bank[6].u_mem/A_ADDR[0]": [
+                0.14732482,
+                -0.08900747
+              ],
+              "u_eth.u_mac.rx_fifo.fifo_inst.u_sram.g_bank[7].u_mem/A_ADDR[0]": [
+                0.14193224,
+                -0.09443157
+              ]
+            },
+            "newly_passing_ns": {
+              "u_eth.u_mac.rx_fifo.fifo_inst.u_sram.g_bank[0].u_mem/A_ADDR[5]": [
+                -0.39919357,
+                0.11129853
+              ],
+              "u_eth.u_mac.rx_fifo.fifo_inst.u_sram.g_bank[1].u_mem/A_ADDR[5]": [
+                -0.39135362,
+                0.11920687
+              ],
+              "u_eth.u_mac.rx_fifo.fifo_inst.u_sram.g_bank[2].u_mem/A_ADDR[6]": [
+                -0.00997558,
+                0.11526824
+              ]
+            }
+          }
+        }
+      }
+    },
+    "cts-place": {
+      "stage": "cts-place",
+      "reset_wire_capacitance": {
+        "first": {
+          "covered_nets": 488,
+          "root_pf": 0.514561,
+          "downstream_pf": 3.51102
+        },
+        "second": {
+          "covered_nets": 639,
+          "root_pf": 0.514561,
+          "downstream_pf": 0.14483
+        }
+      },
+      "interconnect_delta": {},
+      "endpoints": 22065,
+      "applied_sdc_sha256": "67b0257852ea15f9f1518f6e4a5814803ff05f99157ff2cdae2f17e24d8669e5",
+      "inputs": {
+        "first": {
+          "post.sta.v": "aa0f16cd5d2668454dbe04e8844292c3b635981ce3372dafb8d8bcdc107e07e4",
+          "post.spef": "0af8fd9ea694b33304a52b7e39b6200333af163c45c4706b5a6bcfbf545fa047",
+          "first-slow.tsv": "89070dd2728a562473a7738b970d5a49eb82ee67ecf75861384b216985f2ae00",
+          "first-typical.tsv": "5c6fc7f1f535ad2ce53e28a8480e87ede56e819fa5e6189537aa497308846cac",
+          "first-fast.tsv": "ade176e3fda630dda211adf525ca1147474cacb6e77128ac4e9c5169b30440d4"
+        },
+        "second": {
+          "post.sta.v": "fd9033775b103c3fa2134a38e7b5b4ee9e6c50da3513082459b5c990eb223fff",
+          "post.spef": "92fff8fcbbee1a82ba84fa8b0574268024f9ef15029e89e67e3458140a0e02e3",
+          "second-slow.tsv": "0cf6add17d198d22589dea2c77c10c3525ef7e093e1f98666bf659edac52afa4",
+          "second-typical.tsv": "76c6d3d4830e143c07f79c0a8a5a078b632f896e3fd7f94a9e5494975fa91e76",
+          "second-fast.tsv": "6fa3ada490808c7c15cbaf2210532c996b0ce5eb3e2b69cad307807694733b62"
+        }
+      },
+      "corners": {
+        "slow": {
+          "min": {
+            "first": {
+              "worst_ns": -1.37931776,
+              "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+              "violations": 582
+            },
+            "second": {
+              "worst_ns": -1.37931776,
+              "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+              "violations": 582
+            },
+            "newly_failing_ns": {},
+            "newly_passing_ns": {}
+          },
+          "max": {
+            "first": {
+              "worst_ns": -71.77276611,
+              "endpoint": "$auto$ff.cc:337:slice$1159552/RESET_B",
+              "violations": 12921
+            },
+            "second": {
+              "worst_ns": -40.42569351,
+              "endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_DIN[7]",
+              "violations": 12921
+            },
+            "newly_failing_ns": {},
+            "newly_passing_ns": {}
+          }
+        },
+        "typical": {
+          "min": {
+            "first": {
+              "worst_ns": -0.92223245,
+              "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+              "violations": 742
+            },
+            "second": {
+              "worst_ns": -0.92223257,
+              "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+              "violations": 742
+            },
+            "newly_failing_ns": {},
+            "newly_passing_ns": {}
+          },
+          "max": {
+            "first": {
+              "worst_ns": -45.38563919,
+              "endpoint": "$auto$ff.cc:337:slice$1159552/RESET_B",
+              "violations": 10717
+            },
+            "second": {
+              "worst_ns": -17.75984192,
+              "endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_DIN[7]",
+              "violations": 10717
+            },
+            "newly_failing_ns": {},
+            "newly_passing_ns": {}
+          }
+        },
+        "fast": {
+          "min": {
+            "first": {
+              "worst_ns": -0.64800018,
+              "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+              "violations": 8626
+            },
+            "second": {
+              "worst_ns": -0.6480003,
+              "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+              "violations": 8625
+            },
+            "newly_failing_ns": {},
+            "newly_passing_ns": {
+              "$auto$ff.cc:337:slice$1157928/D": [
+                -0.00093431,
+                0.00119604
+              ]
+            }
+          },
+          "max": {
+            "first": {
+              "worst_ns": -29.06610489,
+              "endpoint": "$auto$ff.cc:337:slice$1159552/RESET_B",
+              "violations": 7934
+            },
+            "second": {
+              "worst_ns": -10.09209824,
+              "endpoint": "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[0].u_mem/A_REN",
+              "violations": 7934
+            },
+            "newly_failing_ns": {},
+            "newly_passing_ns": {}
+          }
+        }
+      }
+    }
+  },
+  "fixed_slow_recovery": {
+    "first-place": {
+      "arrival_ns": 62.97674179,
+      "cell_ns": 59.01711919,
+      "wire_ns": 3.95962463,
+      "slack_ns": -70.07206726
+    },
+    "first-guide": {
+      "arrival_ns": 62.68568802,
+      "cell_ns": 56.99396687,
+      "wire_ns": 5.69171983,
+      "slack_ns": -69.8886795
+    },
+    "first-cts-place": {
+      "arrival_ns": 66.0881424,
+      "slack_ns": -71.71821594
+    },
+    "second-place": {
+      "arrival_ns": 18.82679939,
+      "cell_ns": 18.21159061,
+      "wire_ns": 0.6152099,
+      "slack_ns": -15.29607105
+    },
+    "second-guide": {
+      "arrival_ns": 17.75618744,
+      "cell_ns": 16.90908172,
+      "wire_ns": 0.84710617,
+      "slack_ns": -14.22680378
+    },
+    "second-cts-place": {
+      "arrival_ns": 21.88692474,
+      "slack_ns": -16.85755157
+    }
+  },
+  "post_cts": {
+    "first": {
+      "files": {
+        "post.odb": "5f60f49b204a353bf169091f9e1378756a318868735351451c8f496339d726e2",
+        "post.def": "cfefd8d9c829b69954b595a750be53b05a818db4d8c91ff23aca57242159b967",
+        "post.sta.v": "aa0f16cd5d2668454dbe04e8844292c3b635981ce3372dafb8d8bcdc107e07e4",
+        "post.spef": "0af8fd9ea694b33304a52b7e39b6200333af163c45c4706b5a6bcfbf545fa047"
+      },
+      "connectivity": {
+        "original_nets": 79106,
+        "original_instances": 78273,
+        "subnets": 1697,
+        "input_only_loads": 823,
+        "original_cell_records_changed": 33699,
+        "original_clock_terminals": {
+          "clk_bus": 56,
+          "clk_i": 2548,
+          "clk_npu": 2111,
+          "eth_rx_clk_i": 253,
+          "eth_tx_clk_i": 199,
+          "pcie_clk_i": 4832,
+          "u_ibex.clk": 2324
+        }
+      },
+      "native_resources": {
+        "exit": 0,
+        "seconds": 131.0492921390014,
+        "peak_rss_kib": 1432588
+      },
+      "native_cts": {
+        "Clock Roots": 10,
+        "Buffers Inserted": 1679,
+        "Clock Subnets": 1679,
+        "Sinks": 12315
+      }
+    },
+    "second": {
+      "files": {
+        "post.odb": "f9d71d41985f08839c9a5e22ffabbd85094c5dcec1cc35d229ab63115a6b81fb",
+        "post.def": "96d9eee00b691fb00be5ed6739746905dde97f87b7e24204e7b94ced1459d052",
+        "post.sta.v": "fd9033775b103c3fa2134a38e7b5b4ee9e6c50da3513082459b5c990eb223fff",
+        "post.spef": "92fff8fcbbee1a82ba84fa8b0574268024f9ef15029e89e67e3458140a0e02e3"
+      },
+      "connectivity": {
+        "original_nets": 79257,
+        "original_instances": 78424,
+        "subnets": 1697,
+        "input_only_loads": 823,
+        "original_cell_records_changed": 33721,
+        "original_clock_terminals": {
+          "clk_bus": 56,
+          "clk_i": 2548,
+          "clk_npu": 2111,
+          "eth_rx_clk_i": 253,
+          "eth_tx_clk_i": 199,
+          "pcie_clk_i": 4832,
+          "u_ibex.clk": 2324
+        }
+      },
+      "native_resources": {
+        "exit": 0,
+        "seconds": 122.77632968199941,
+        "peak_rss_kib": 1433776
+      },
+      "native_cts": {
+        "Clock Roots": 10,
+        "Buffers Inserted": 1679,
+        "Clock Subnets": 1679,
+        "Sinks": 12315
+      }
+    }
+  },
+  "annotation": {
+    "place": {
+      "unannotated_drivers": 122,
+      "partially_unannotated_drivers": 2
+    },
+    "guide": {
+      "unannotated_drivers": 115,
+      "partially_unannotated_drivers": 0
+    },
+    "cts-place": {
+      "unannotated_drivers": 938,
+      "partially_unannotated_drivers": 2,
+      "input_only_dummy_outputs": 823
+    },
+    "unconstrained_d": "$auto$ff.cc:337:slice$1183685/D",
+    "finite_min_endpoints": 21076,
+    "finite_max_endpoints": 21121
+  },
+  "candidate_grid": {
+    "post_cts_input_odb_sha256": "f9d71d41985f08839c9a5e22ffabbd85094c5dcec1cc35d229ab63115a6b81fb",
+    "power_odb_sha256": "4666ce70d6b01a1ed44ff34674b6319303b6e273479cfced8b8deec3a74b38cb",
+    "post_power_guide_odb_sha256": "6e7ec033329a8bd3446edf849ea57abaa0437bf8c0ab7f81b7be3c1d176de12d",
+    "guide_file_sha256": "5c0b73d788c1e106433edf7fa198d132d8d30c44bb3ef2ee5a65990c59030c31",
+    "connected_shapes_by_net": [
+      "VPWR",
+      "VGND"
+    ],
+    "macros": 20,
+    "connected_macro_supply_terminals": 60,
+    "missing_local_vias_Metal4_to_TopMetal1": {
+      "VPWR": 18,
+      "VGND": 10
+    },
+    "guide_nets": 80836,
+    "guide_wirelength_um": 9620265,
+    "global_overflow": {
+      "horizontal": 0,
+      "vertical": 0
+    },
+    "arm": "second only",
+    "stage_order": "separate copy: legal clocked placement, project PDN, global routes",
+    "antenna_full": {
+      "status": "timed_out",
+      "elapsed_limit_seconds": 780,
+      "native_counts": null,
+      "last_native_stage": "%OL_CREATE_REPORT antenna.rpt",
+      "oom_kill_delta": 0
+    },
+    "antenna_root": {
+      "net": "u_pcie.advertiser.rst_ni",
+      "net_violations": 0,
+      "pin_violations": 0,
+      "tested_pins": [
+        "nssoc_pcie_reset_buf_0150/A",
+        "nssoc_pcie_reset_buf_0151/A"
+      ],
+      "native_report_sha256": "f28a7a483eb6c75e59dee1bb903d248ed59295c94a03e4f1b97f54afba691946"
+    }
+  },
+  "residual_paths": {
+    "slow": {
+      "start": "$auto$ff.cc:337:slice$1183684/Q",
+      "net": "rst_por_sync_n",
+      "end": "u_ram.g_ram_2048x64_ecc.u_b2/A_DIN[7]",
+      "launch_capture": "clk_i -> clk_i",
+      "native_fanout": 690,
+      "effective_load_pf": 5.55075884,
+      "clock_to_q_ns": 23.22868919,
+      "same_launch_among_five_worst": 5
+    },
+    "fast": {
+      "start": "pcie_rx_eop_i",
+      "end": "$auto$ff.cc:337:slice$1174201/D",
+      "launch_capture": "pcie_clk_i -> pcie_clk_i"
+    }
+  },
+  "normal_make_test": {
+    "tests": 39,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "reproduction": {
+    "second_placed": "bde0d98c89440fd79f22f4019442df5d0bfcc5960397a868e02ddc3b822386a1",
+    "first_cts": "5f60f49b204a353bf169091f9e1378756a318868735351451c8f496339d726e2",
+    "second_cts": "f9d71d41985f08839c9a5e22ffabbd85094c5dcec1cc35d229ab63115a6b81fb",
+    "first_cts_parasitics": "0af8fd9ea694b33304a52b7e39b6200333af163c45c4706b5a6bcfbf545fa047",
+    "second_cts_parasitics": "92fff8fcbbee1a82ba84fa8b0574268024f9ef15029e89e67e3458140a0e02e3",
+    "power": "4666ce70d6b01a1ed44ff34674b6319303b6e273479cfced8b8deec3a74b38cb",
+    "powered_global_guides": "6e7ec033329a8bd3446edf849ea57abaa0437bf8c0ab7f81b7be3c1d176de12d"
+  }
+}
