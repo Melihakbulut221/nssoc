@@ -3,6 +3,7 @@
 """A capacitive load can be listed in the SPEF while its resistor path is open."""
 import hashlib
 import importlib.util
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -106,3 +107,90 @@ def test_invalid_or_unsupported_input(tmp_path, old, new):
 def test_identity_and_inventory(tmp_path, wrong):
     with pytest.raises(ValueError):
         run(tmp_path / "other.spef", SPEF, **wrong)
+
+
+ROUTED_DEF = r'''DESIGN soc_top ;
+NETS 4 ;
+- rx_data[2] ( PIN input_pin )
+  ( bank\[5\] DIN[2] ) + USE SIGNAL
+  + ROUTED Metal2 ( 0 0 ) ( * 200 ) ;
+- other ( PIN out_pin ) ( second Q ) + USE SIGNAL
+  + FIXED Metal1 ( 100 0 ) ( * 200 ) ;
+- unused ( spare Z ) + USE SIGNAL ;
+- stub + USE SIGNAL ;
+END NETS
+END DESIGN
+'''
+
+SECOND_NET = '''*D_NET other 0.10
+*CONN
+*P out_pin O
+*I second:Q O
+*RES
+1 second:Q out_pin 1.0
+*END
+'''
+
+
+def def_args(tmp_path, text=ROUTED_DEF):
+    path = tmp_path / "layout.def"
+    path.write_text(text)
+    return {"def_path": path, "def_sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+
+
+def test_equal_count_wrong_pin_membership_fails_even_when_every_resistor_is_connected(tmp_path):
+    path = tmp_path / "chip.spef"
+    original = SPEF + SECOND_NET
+    kwargs = def_args(tmp_path)
+    result = run(path, original, expected_nets=2, **kwargs)
+    assert result["physical_def"] == {"sha256": kwargs["def_sha256"], "nets": 4,
+                                      "routed_nets": 2, "routed_terminals": 4}
+    assert result["disconnected_nets"] == result["terminal_mismatches"] == {}
+
+    # Swap instance terminals on two nets, moving each resistor endpoint with it.
+    # Both networks still conduct, and neither the net count nor the pin count changes.
+    swap = original.replace("*2:DIN[2]", "SWAP").replace("second:Q", "*2:DIN[2]").replace("SWAP", "second:Q")
+    result = run(path, swap, expected_nets=2, **kwargs)
+    assert result["declared_terminals"] == 4 and result["disconnected_nets"] == {}
+    assert result["terminal_mismatches"] == {
+        "rx_data[2]": {"missing": ["bank[5]:DIN[2]"], "unexpected": ["second:Q"]},
+        "other": {"missing": ["second:Q"], "unexpected": ["bank[5]:DIN[2]"]},
+    }
+    args = [sys.executable, str(SCRIPT), str(path), "--top", "soc_top", "--expect-nets", "2",
+            "--sha256", result["sha256"], "--def-file", str(kwargs["def_path"]),
+            "--def-sha256", kwargs["def_sha256"]]
+    completed = subprocess.run(args, capture_output=True, text=True)
+    assert completed.returncode == 1
+    assert json.loads(completed.stdout) == result
+
+
+def test_renamed_net_with_same_terminals_or_literal_port_colon(tmp_path):
+    result = run(tmp_path / "rename.spef", (SPEF + SECOND_NET).replace("*D_NET other", "*D_NET renamed"),
+                 expected_nets=2, **def_args(tmp_path))
+    assert set(result["terminal_mismatches"]) == {"other", "renamed"}
+    port = r"bank\[5\]\:DIN[2]"
+    result = run(tmp_path / "literal.spef", (SPEF + SECOND_NET).replace("input_pin", port),
+                 expected_nets=2, **def_args(tmp_path, ROUTED_DEF.replace("input_pin", port)))
+    assert result["terminal_mismatches"] == {} and result["physical_def"]["routed_terminals"] == 4
+
+
+@pytest.mark.parametrize("old,new", [
+    ("NETS 4 ;", "NETS 5 ;"), ("END NETS", ""), ("DESIGN soc_top", "DESIGN unrelated"),
+    ("+ ROUTED Metal2 ( 0 0 ) ( * 200 )", ""), ("- other", "- rx_data[2]"),
+    ("( spare Z )", "( spare Z ) ( spare Z )"),
+    ("- stub + USE SIGNAL ;", "- stub + USE SIGNAL ( extra Z ) ;"),
+])
+def test_bad_def_cannot_satisfy_physical_inventory(tmp_path, old, new):
+    with pytest.raises(ValueError):
+        run(tmp_path / "reject.spef", SPEF + SECOND_NET, expected_nets=2,
+            **def_args(tmp_path, ROUTED_DEF.replace(old, new)))
+
+
+def test_def_and_spef_source_contract(tmp_path):
+    kwargs = def_args(tmp_path)
+    for invalid in ({"def_path": kwargs["def_path"]}, {"def_sha256": kwargs["def_sha256"]},
+                    {**kwargs, "def_sha256": "0" * 64}):
+        with pytest.raises(ValueError):
+            run(tmp_path / "pinning.spef", SPEF + SECOND_NET, expected_nets=2, **invalid)
+    with pytest.raises(ValueError, match="disagrees with"):
+        run(tmp_path / "port_kind.spef", SPEF.replace("*P input_pin I", "*I input_pin I"))
