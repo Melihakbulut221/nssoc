@@ -78,11 +78,14 @@ failed_names=""
 
 run() {   # run <name> <command...>
     local name=$1; shift
-    printf '  %-46s ' "$name"
+    # A runner may disconnect before the child exits. Emit a complete line
+    # that identifies the invocation in the checked-out revision.
+    printf '  start %s (scripts/ci_local.sh:%d)\n' "$name" "${BASH_LINENO[0]}"
     if out=$("$@" 2>&1); then
-        echo "ok"; pass=$((pass+1))
+        printf '  %-46s ok\n' "$name"; pass=$((pass+1))
     else
-        echo "FAIL"; fail=$((fail+1)); failed_names="$failed_names $name"
+        printf '  %-46s FAIL (exit %d)\n' "$name" "$?"
+        fail=$((fail+1)); failed_names="$failed_names $name"
         printf '%s\n' "$out" | tail -12 | sed 's/^/      /'
     fi
 }
