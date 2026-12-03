@@ -41,6 +41,26 @@ end
 report = RBA::LayoutVsSchematic.new
 report.read($db)
 raise 'Missing extracted or reference netlist' unless report.netlist && report.reference
+port_groups = nil
+named_ports = []
+label_layers = []
+if !$port_map.to_s.empty?
+  contract = JSON.parse(File.read($port_map))
+  raise 'Wrong port-map top' unless contract.fetch('top') == $top
+  named_ports = contract.fetch('original_ports')
+  groups = contract.fetch('groups')
+  unless groups.all? { |g| !g.empty? && g == g.sort && g.none? { |p| p.empty? || p.include?(',') } } &&
+         !named_ports.empty? && named_ports.uniq.size == named_ports.size && groups.flatten.sort == named_ports.sort
+    raise 'Invalid named port partition'
+  end
+  port_groups = groups.to_h { |g| [g.join(','), g] }
+  # Metal1..5 and TopMetal1..2 pin texts in the pinned SG13G2 extraction deck.
+  label_layers = report.layer_indexes.select do |idx|
+    li = report.internal_layout.get_info(idx)
+    li.datatype == 25 && [8, 10, 30, 50, 67, 126, 134].include?(li.layer)
+  end
+  raise 'Missing IHP pin text layers in native extraction' if label_layers.empty?
+end
 counts = Hash.new(0)
 matched_top = 0
 report.xref.each_circuit_pair do |pair|
@@ -51,6 +71,18 @@ report.xref.each_circuit_pair do |pair|
       report.xref.each_pin_pair(pair) do |pins|
         raise 'Unmatched top port' unless pins.first && pins.second && pins.status.to_s == 'Match'
         raise 'Top port name mismatch' unless pins.first.name.casecmp?(pins.second.name)
+        name = pins.first.name
+        raise 'Compound top pin requires a source-verified LVS_PORT_MAP' if name.include?(',') && !port_groups
+        if port_groups
+          group = port_groups.delete(name)
+          raise "Unexpected or duplicated named top pin #{name}" unless group
+          net = pair.first.net_for_pin(pins.first.id)
+          raise "Unconnected named top port #{name}" unless net
+          labels = label_layers.flat_map { |idx| report.texts_of_net(net, idx, false).each.map(&:string) }.uniq
+          unless (labels & named_ports).sort == group && labels.none? { |s| s.include?(',') && !(s.split(',') & named_ports).empty? }
+            raise "Literal pin texts on the extracted conductor differ for #{name}"
+          end
+        end
       end
       matched_top += 1
     end
@@ -66,3 +98,7 @@ puts JSON.generate(top: $top, layout_roots: layout_roots, reference_roots: refer
   raise 'Missing or ambiguous expected top circuit' unless roots.size == 1 && roots.first.casecmp?($top)
 end
 raise 'Incomplete or nonmatching circuit comparison' unless counts.keys == ['Match'] && matched_top == 1
+if port_groups
+  raise 'Original named port inventory incomplete' unless port_groups.empty?
+  puts JSON.generate(verified_external_port_names: named_ports.size)
+end

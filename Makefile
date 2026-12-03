@@ -120,9 +120,20 @@ soc-memory-parity:
 .PHONY: check-native-lvs
 check-native-lvs: export LVS_DB := $(value LVS_DB)
 check-native-lvs: export LVS_TOP := $(value LVS_TOP)
+check-native-lvs: export LVS_PORT_MAP := $(value LVS_PORT_MAP)
+check-native-lvs: export LVS_PORT_VERILOG := $(value LVS_PORT_VERILOG)
+check-native-lvs: export LVS_ORIGINAL_CDL := $(value LVS_ORIGINAL_CDL)
+check-native-lvs: export LVS_COMPARISON_CDL := $(value LVS_COMPARISON_CDL)
+check-native-lvs: export LVS_SUPPLY_PORTS := $(value LVS_SUPPLY_PORTS)
 check-native-lvs:
 	@test -n "$$LVS_DB" && test -n "$$LVS_TOP" || { echo 'Set LVS_DB and LVS_TOP' >&2; exit 2; }
-	klayout -b -r "$(ROOT)/hw/soc/flow/check_native_lvs.rb" -rd "db=$$LVS_DB" -rd "top=$$LVS_TOP"
+	@if [ -n "$$LVS_PORT_MAP" ]; then \
+		set -f; set --; for pin in $$LVS_SUPPLY_PORTS; do set -- "$$@" --supply "$$pin"; done; \
+		$(PY) "$(ROOT)/hw/soc/flow/prepare_lvs_port_groups.py" --check --top "$$LVS_TOP" \
+		    --verilog "$$LVS_PORT_VERILOG" --original-cdl "$$LVS_ORIGINAL_CDL" \
+		    --comparison-cdl "$$LVS_COMPARISON_CDL" --port-map "$$LVS_PORT_MAP" "$$@"; \
+	fi
+	klayout -b -r "$(ROOT)/hw/soc/flow/check_native_lvs.rb" -rd "db=$$LVS_DB" -rd "top=$$LVS_TOP" -rd "port_map=$$LVS_PORT_MAP"
 
 # BUNDLE contains measurement.json, soc_top.{def,odb,gds}, and routes.def.
 .PHONY: check-seven-net-bundle
