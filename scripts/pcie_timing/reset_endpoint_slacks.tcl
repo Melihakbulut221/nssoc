@@ -7,6 +7,7 @@ proc nssoc_reset_endpoint_slacks {path} {
     nssoc_hold_assert_units [sta::unit_scale time]
     set expected [sta::endpoint_path_count]
     set counts [dict create min 0 max 0]
+    set native_counts [dict create min 0 max 0]
     set names {}
     set stream [open $path {WRONLY CREAT EXCL}]
     try {
@@ -21,13 +22,22 @@ proc nssoc_reset_endpoint_slacks {path} {
             set fields [list $name]
             foreach delay {min max} {
                 set value [nssoc_hold_slack [[lindex $vertices 0] slack $delay]]
-                if {$value ne "UNCONSTRAINED" && $value < 0} {dict incr counts $delay}
+                if {$value ne "UNCONSTRAINED" && $value < 0} {
+                    dict incr counts $delay
+                    # Sta::endpointViolationCount uses delayLess(slack, 0).
+                    # Keep every strictly negative value in the TSV and name every difference.
+                    if {[sta::fuzzy_equal $value 0.0]} {
+                        puts "ENDPOINT_NATIVE_ZERO\t$delay\t$name"
+                    } else {
+                        dict incr native_counts $delay
+                    }
+                }
                 lappend fields $value
             }
             puts $stream [join $fields "\t"]
         }
         foreach delay {min max} {
-            nssoc_hold_assert_coverage $expected $names [dict get $counts $delay] [sta::endpoint_violation_count $delay]
+            nssoc_hold_assert_coverage $expected $names [dict get $native_counts $delay] [sta::endpoint_violation_count $delay]
         }
     } finally {close $stream}
     puts "ENDPOINT_CENSUS $expected $counts"

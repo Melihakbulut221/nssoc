@@ -1,0 +1,1068 @@
+{
+  "title": "PCIe-enabled packet SoC: second antenna repair, 76-buffer pair, and simultaneous three-layer floating-fill extraction coupon",
+  "source_revision": "2b2d11b516d8ff450c4b433004b9df8546a5ce57",
+  "archive": {
+    "path": "docs/evidence/pcie-second-antenna-cofill-20261203.tar.gz",
+    "sha256": "2336457b8d1e120e146070bd3c96c41a12caa2181440ae6ccc11464a4cdfb94c",
+    "bytes": 4695014,
+    "hashed_members": 207,
+    "offline_verification": "207 file digests; all six 22,065-endpoint inventories; all 88 prior crossings; 12 PEX cases; 90 project tests verified."
+  },
+  "previous_receipt": "docs/evidence/pcie-first-antenna-combined-fill-20261203.json",
+  "physical_inputs": {
+    "base_pr_head": "2b2d11b516d8ff450c4b433004b9df8546a5ce57",
+    "control": {
+      "raw_odb": "d9c5c26448a62df300e44547de1e0a2eb76c374576bd9aa1339c1aa111df8d71",
+      "odb": "8ab7d8bb8b5b5f1539bee63fca520bad4fbca610d9bf471a000d383c042a709d",
+      "def": "f0bfe94fb62d0e1ce76d3e2b6906e3000a8b752f64cdb7b715ec30bdd08b0444",
+      "sta_netlist": "44fb25b02822a279643d7f25934af9f354adac8a3e981a987eceb56638b549b5",
+      "spef": "ece786f9e4c85775b1adec992d6365ef5a8c939b1b41d3ed2fc97af4ed886326",
+      "source_sdc": "c8a87f538c19e248519bd07ae4821b4a23b0b3a5039c5ecee5c414554b8e0dfb",
+      "rcx_rules": "ffda02d57a6ecb39b02268be9511d89ef072911f17bd2dcd095f3f3cbeb5a905",
+      "pins_in_spef": 3913,
+      "libs": {
+        "slow": {
+          "sg13g2_stdcell_slow_1p08V_125C.lib": "ed1cff6e4d66d89d200e94c2213b8926a71c451218ca2df9b1157c98460e4b1d",
+          "RM_IHPSG13_1P_2048x64_c2_bm_bist_slow_1p08V_125C.lib": "19b234ed4c46cd0a9bde91fea2b916b8b05dae27b0a9a7ca538cb4702a5ba571",
+          "RM_IHPSG13_2P_256x16_c2_bm_bist_slow_1p08V_125C.lib": "f01ed86cfbc2a173abf5dd6994b24660225fde3f626fa01296878909e05942ac"
+        },
+        "typical": {
+          "sg13g2_stdcell_typ_1p20V_25C.lib": "968b0cfdcefc49a88d9a5c48874769eaad9aba3509e1240b5e14a821bb07a3c4",
+          "RM_IHPSG13_1P_2048x64_c2_bm_bist_typ_1p20V_25C.lib": "9aefb0cb245b15ced86b10401e71bf2002da31c4e1356b23bf6f4c789bee254f",
+          "RM_IHPSG13_2P_256x16_c2_bm_bist_typ_1p20V_25C.lib": "491d34328c5b4225277ccb72f1c254ba34e1f18eb1664ace80c890376cf83c23"
+        },
+        "fast": {
+          "sg13g2_stdcell_fast_1p32V_m40C.lib": "547c5fb3ef0eabe0362de7fb361ff736f6791987996b4b1af39b70deb569a72e",
+          "RM_IHPSG13_1P_2048x64_c2_bm_bist_fast_1p32V_m55C.lib": "32ad633416cb9f107b57136ea4305290510400fa065eb136e912f9616400f7f9",
+          "RM_IHPSG13_2P_256x16_c2_bm_bist_fast_1p32V_m55C.lib": "66fe1b1783f2578c8f5c4a65eaa102b8cc888c8456170503789b9e84c9b0aa01"
+        }
+      }
+    },
+    "candidate": {
+      "sdc": "c8a87f538c19e248519bd07ae4821b4a23b0b3a5039c5ecee5c414554b8e0dfb",
+      "extractor_deck": "ffda02d57a6ecb39b02268be9511d89ef072911f17bd2dcd095f3f3cbeb5a905",
+      "source": "9d1f5fc8cd1b11ddd2d4bc66b1eabe965e728f21a720e4004b9cc996f349beb9",
+      "netlist": "14bcebaa1fa8176b218a953c52d92f50639cd71ca5fbe7142737a3365c4c1a3a",
+      "spef": "8be0bc515ea7c24ea1d966d1d2cdd5f828f851aebb222352b8ad23baf8a32596",
+      "def_sha256": "830868ae1e545ddc4a21cee8a50b3d4bd6cb2a0459f12d284d2d6469b643c032",
+      "rcx_tcl": "932121962e2c1853048fe1def545d90c66f44e6c65c3b77a8990fbb7a69d531f"
+    },
+    "candidate_power": {
+      "census": {
+        "routed": {
+          "diodes": 4204,
+          "bpins": 152,
+          "bufs": 76,
+          "bbad": 0,
+          "wrong": 0,
+          "all": 170468,
+          "dpins": 8408,
+          "missing": 8408,
+          "nosignal": 0,
+          "dbad": 8408
+        },
+        "connected": {
+          "diodes": 4204,
+          "bpins": 152,
+          "bufs": 76,
+          "bbad": 0,
+          "wrong": 0,
+          "all": 170468,
+          "dpins": 8408,
+          "missing": 0,
+          "nosignal": 0,
+          "dbad": 0
+        }
+      },
+      "raw_odb": "9d1f5fc8cd1b11ddd2d4bc66b1eabe965e728f21a720e4004b9cc996f349beb9",
+      "isolated_odb": "0b34fd880f252db9a91f69f7138615197917fc1b1a7ed6383f5e5b85e6441665",
+      "raw_def": "285966d040284ce02319ff4a238e5c7a6c7413c75adc5b91023df3ec3a724030",
+      "connected_def": "830868ae1e545ddc4a21cee8a50b3d4bd6cb2a0459f12d284d2d6469b643c032",
+      "unchanged_full_component_records": 85224,
+      "unchanged_full_net_records": 81030,
+      "unchanged_supply_wires": true,
+      "rails": [
+        "VPWR",
+        "VGND"
+      ],
+      "macro_pg_pins": 60,
+      "route_complete": true,
+      "native_placement_checked": true
+    },
+    "combined_fill_gds_sha256": "2f33f8de4563522d2b7d1298ad0fc7fc4069ec281766b2bfac9fafb5ba25eec4",
+    "openroad_version": "dcf36133a369abc8f3c5e5738cd4d82e4903c0e0",
+    "opensta_version": "857316ff00",
+    "opensta_executable_sha256": "ed8dd2743ea0025096524cb35813d6b5cf89c1bf92944b51f174faa7afa21548",
+    "per_target_source_checksums": {
+      "scripts/pcie_timing/reset_endpoint_slacks.tcl": "e6ec988090bf355ffc73332a621e338a79d7be45da4a5512fc89147b18eb2b69",
+      "scripts/pcie_timing/second_reset_experiment.py": "ee53824133de6dbbb195dcec9df597012bd6908005e8aa21f41649ac4e4c4854",
+      "sw/tests/test_pcie_placed_reset_tree.py": "1820a3d08b83b6d027d5c04210983927ec389c8f1740e796a9af59e87a4c493d",
+      "hw/soc/flow/check_routed_spef_connectivity.py": "a75a020c772ab45335ff856cf933ac8261872a653dcb74c773a8ca73a18edde6"
+    }
+  },
+  "antenna_and_router": {
+    "control": {
+      "raw_odb": "d9c5c26448a62df300e44547de1e0a2eb76c374576bd9aa1339c1aa111df8d71",
+      "router_final_markers": 0,
+      "inserted_this_pass": 205,
+      "full_design_antenna_nets": 8,
+      "full_design_antenna_pins": 10
+    },
+    "candidate": {
+      "raw_odb": "9d1f5fc8cd1b11ddd2d4bc66b1eabe965e728f21a720e4004b9cc996f349beb9",
+      "router_final_markers": 0,
+      "inserted_this_pass": 2461,
+      "full_design_antenna_nets": 26,
+      "full_design_antenna_pins": 32
+    }
+  },
+  "extracted_timing_ns": {
+    "slow": {
+      "control": {
+        "min": {
+          "worst_ns": -1.23094988,
+          "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+          "violations": 518
+        },
+        "max": {
+          "worst_ns": -40.44950485,
+          "endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_DIN[7]",
+          "violations": 12942
+        }
+      },
+      "candidate": {
+        "min": {
+          "worst_ns": -1.25345671,
+          "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+          "violations": 510
+        },
+        "max": {
+          "worst_ns": -39.4043541,
+          "endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_BM[0]",
+          "violations": 12069
+        }
+      },
+      "physical_endpoints": 22065,
+      "finite_endpoints": {
+        "min": 21076,
+        "max": 21121
+      },
+      "new_crossings": {
+        "min": {
+          "newly_failing_ns": 1,
+          "newly_passing_ns": 9
+        },
+        "max": {
+          "newly_failing_ns": 22,
+          "newly_passing_ns": 895
+        }
+      },
+      "applied_sdc_sha256": "67b0257852ea15f9f1518f6e4a5814803ff05f99157ff2cdae2f17e24d8669e5",
+      "annotation_sha256": "c2ed98f5a2fa9cc36ab8486584395452705d8cc3337ae2b8d49c126535fd7243"
+    },
+    "typical": {
+      "control": {
+        "min": {
+          "worst_ns": -0.82855237,
+          "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+          "violations": 769
+        },
+        "max": {
+          "worst_ns": -19.13078499,
+          "endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_DIN[7]",
+          "violations": 10758
+        }
+      },
+      "candidate": {
+        "min": {
+          "worst_ns": -0.84150499,
+          "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+          "violations": 742,
+          "native_violations": 741,
+          "native_zero_negative_endpoints": [
+            "$auto$ff.cc:337:slice$1157113/D"
+          ]
+        },
+        "max": {
+          "worst_ns": -16.90111923,
+          "endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_BM[0]",
+          "violations": 9968
+        }
+      },
+      "physical_endpoints": 22065,
+      "finite_endpoints": {
+        "min": 21076,
+        "max": 21121
+      },
+      "new_crossings": {
+        "min": {
+          "newly_failing_ns": 12,
+          "newly_passing_ns": 39
+        },
+        "max": {
+          "newly_failing_ns": 33,
+          "newly_passing_ns": 823
+        }
+      },
+      "applied_sdc_sha256": "67b0257852ea15f9f1518f6e4a5814803ff05f99157ff2cdae2f17e24d8669e5",
+      "annotation_sha256": "c2ed98f5a2fa9cc36ab8486584395452705d8cc3337ae2b8d49c126535fd7243"
+    },
+    "fast": {
+      "control": {
+        "min": {
+          "worst_ns": -0.59922355,
+          "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+          "violations": 8607
+        },
+        "max": {
+          "worst_ns": -9.7623148,
+          "endpoint": "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[3].u_mem/A_REN",
+          "violations": 8104
+        }
+      },
+      "candidate": {
+        "min": {
+          "worst_ns": -0.60696852,
+          "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+          "violations": 8581
+        },
+        "max": {
+          "worst_ns": -10.16244698,
+          "endpoint": "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[3].u_mem/A_REN",
+          "violations": 7848
+        }
+      },
+      "physical_endpoints": 22065,
+      "finite_endpoints": {
+        "min": 21076,
+        "max": 21121
+      },
+      "new_crossings": {
+        "min": {
+          "newly_failing_ns": 84,
+          "newly_passing_ns": 110
+        },
+        "max": {
+          "newly_failing_ns": 4,
+          "newly_passing_ns": 260
+        }
+      },
+      "applied_sdc_sha256": "67b0257852ea15f9f1518f6e4a5814803ff05f99157ff2cdae2f17e24d8669e5",
+      "annotation_sha256": "c2ed98f5a2fa9cc36ab8486584395452705d8cc3337ae2b8d49c126535fd7243"
+    }
+  },
+  "first_repair_88_fast_hold_after_second_repair": {
+    "candidate_fails/control_fails": 3,
+    "candidate_fails/control_passes": 76,
+    "candidate_passes/control_passes": 9
+  },
+  "clock_changes": {
+    "pair1": {
+      "total_changed": 1158,
+      "counts_by_feature": {
+        "center": 1140,
+        "vias": 1026,
+        "rectangles": 905,
+        "length_dbu": 875
+      }
+    },
+    "pair2": {
+      "total_changed": 1152,
+      "counts_by_feature": {
+        "center": 1132,
+        "vias": 1014,
+        "rectangles": 896,
+        "length_dbu": 866
+      }
+    },
+    "control_1_to_2": {
+      "total_changed": 15,
+      "counts_by_feature": {
+        "center": 15,
+        "vias": 11,
+        "rectangles": 11,
+        "length_dbu": 12
+      }
+    },
+    "candidate_1_to_2": {
+      "total_changed": 133,
+      "counts_by_feature": {
+        "center": 132,
+        "vias": 123,
+        "rectangles": 111,
+        "length_dbu": 111
+      }
+    }
+  },
+  "clock_attribution": {
+    "original_88_paths_with_same_launch_capture_and_edge": 87,
+    "clock_skew_delta_range_ns": [
+      -0.011664090000000016,
+      0.0047603800000000085
+    ],
+    "slow_candidate_worst_same_endpoint": {
+      "control": {
+        "startpoint": "$auto$ff.cc:337:slice$1176404",
+        "endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_BM[0]",
+        "group": "clk_i",
+        "delay": "max",
+        "slack_ns": -39.62664795,
+        "arrival_ns": 47.26813889,
+        "required_ns": 7.64149046,
+        "partition": "register-clock",
+        "edge_key": [
+          [
+            "0.00000000",
+            "clk_i",
+            "rise"
+          ],
+          [
+            "20.00000000",
+            "clk_i",
+            "rise"
+          ],
+          "$auto$ff.cc:337:slice$1176404/CLK",
+          "^",
+          "u_ram.g_ram_2048x64_ecc.u_b2/A_CLK",
+          "^",
+          "^",
+          "^"
+        ],
+        "propagation_after_launch_ns": 44.23932958,
+        "required_after_capture_excluding_crpr_ns": -13.97483886,
+        "launch_latency_ns": 3.02880931,
+        "capture_latency_ns": 1.5101833300000003,
+        "raw_clock_skew_slack_ns": -1.51862598,
+        "reconvergence_slack_ns": 0.10614599,
+        "remaining_ns": -38.21416796
+      },
+      "candidate": {
+        "startpoint": "$auto$ff.cc:337:slice$1176404",
+        "endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_BM[0]",
+        "group": "clk_i",
+        "delay": "max",
+        "slack_ns": -39.4043541,
+        "arrival_ns": 47.33774567,
+        "required_ns": 7.93339109,
+        "partition": "register-clock",
+        "edge_key": [
+          [
+            "0.00000000",
+            "clk_i",
+            "rise"
+          ],
+          [
+            "20.00000000",
+            "clk_i",
+            "rise"
+          ],
+          "$auto$ff.cc:337:slice$1176404/CLK",
+          "^",
+          "u_ram.g_ram_2048x64_ecc.u_b2/A_CLK",
+          "^",
+          "^",
+          "^"
+        ],
+        "propagation_after_launch_ns": 44.30587292,
+        "required_after_capture_excluding_crpr_ns": -13.65690794,
+        "launch_latency_ns": 3.03187275,
+        "capture_latency_ns": 1.4858570100000001,
+        "raw_clock_skew_slack_ns": -1.5460157399999996,
+        "reconvergence_slack_ns": 0.10444202,
+        "remaining_ns": -37.96278038
+      },
+      "delta_slack_ns": 0.2222938499999998,
+      "delta_raw_clock_skew_slack_ns": -0.027389759999999708,
+      "delta_reconvergence_slack_ns": -0.001703969999999999,
+      "delta_remaining_ns": 0.2513875799999994
+    },
+    "fast_candidate_worst_same_endpoint": {
+      "control": {
+        "startpoint": "pcie_rx_eop_i",
+        "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+        "group": "pcie_clk_i",
+        "delay": "min",
+        "slack_ns": -0.59922355,
+        "arrival_ns": 0.31374869,
+        "required_ns": 0.91297221,
+        "partition": "input-to-register",
+        "edge_key": [
+          [
+            "0.00000000",
+            "pcie_clk_i",
+            "rise"
+          ],
+          [
+            "0.00000000",
+            "pcie_clk_i",
+            "rise"
+          ],
+          "pcie_rx_eop_i",
+          "^",
+          "$auto$ff.cc:337:slice$1174201/CLK",
+          "^",
+          "^",
+          "v"
+        ],
+        "propagation_after_launch_ns": 0.31374869,
+        "required_after_capture_excluding_crpr_ns": 0.22954439999999998,
+        "launch_latency_ns": 0.0,
+        "capture_latency_ns": 0.68342781,
+        "raw_clock_skew_slack_ns": -0.68342781,
+        "reconvergence_slack_ns": -0.0,
+        "remaining_ns": 0.08420425999999992
+      },
+      "candidate": {
+        "startpoint": "pcie_rx_eop_i",
+        "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+        "group": "pcie_clk_i",
+        "delay": "min",
+        "slack_ns": -0.60696852,
+        "arrival_ns": 0.30640137,
+        "required_ns": 0.91336983,
+        "partition": "input-to-register",
+        "edge_key": [
+          [
+            "0.00000000",
+            "pcie_clk_i",
+            "rise"
+          ],
+          [
+            "0.00000000",
+            "pcie_clk_i",
+            "rise"
+          ],
+          "pcie_rx_eop_i",
+          "^",
+          "$auto$ff.cc:337:slice$1174201/CLK",
+          "^",
+          "^",
+          "v"
+        ],
+        "propagation_after_launch_ns": 0.30640137,
+        "required_after_capture_excluding_crpr_ns": 0.22964948000000007,
+        "launch_latency_ns": 0.0,
+        "capture_latency_ns": 0.68372035,
+        "raw_clock_skew_slack_ns": -0.68372035,
+        "reconvergence_slack_ns": -0.0,
+        "remaining_ns": 0.07675182999999997
+      },
+      "delta_slack_ns": -0.007744969999999962,
+      "delta_raw_clock_skew_slack_ns": -0.0002925400000000078,
+      "delta_reconvergence_slack_ns": 0.0,
+      "delta_remaining_ns": -0.007452429999999954
+    }
+  },
+  "electrical_rule_measurements": {
+    "slow_macro_liberty_sha256": "19b234ed4c46cd0a9bde91fea2b916b8b05dae27b0a9a7ca538cb4702a5ba571",
+    "slow_stdcell_liberty_sha256": "ed1cff6e4d66d89d200e94c2213b8926a71c451218ca2df9b1157c98460e4b1d",
+    "nets": {
+      "bm": {
+        "SRAM_bus_max_transition_ns": 0.5952,
+        "driver_output_max_capacitance_pF": 0.3,
+        "input_transition_LUT_axis_ns": [
+          0.008,
+          0.0288,
+          0.0616,
+          0.1072,
+          0.192,
+          0.3496,
+          0.5952
+        ],
+        "driver_master": "sg13g2_a21oi_1",
+        "arms": {
+          "control": {
+            "endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_BM[0]",
+            "driver_name": "$abc$1639699$auto$blifparse.cc:397:parse_blif$1657191/Y",
+            "native_driver_load_pF": 0.90346634,
+            "native_driver_limit_pF": 0.30000001,
+            "native_pin_slew_ns": 15.22322083,
+            "native_pin_limit_ns": 0.5952,
+            "slew_limit_ratio": 25.576647899865595,
+            "violating_slew_pins_on_net": 65,
+            "violating_cap_drivers_on_net": 1,
+            "fanout": 64,
+            "path_driver_slew_ns": 11.38955498,
+            "path_driver_arc_delay_ns": 8.59587288,
+            "path_last_wire_increment_ns": 0.49055162,
+            "native_library_setup_term_ns": -13.72483921
+          },
+          "candidate": {
+            "endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_BM[0]",
+            "driver_name": "$abc$1639699$auto$blifparse.cc:397:parse_blif$1657191/Y",
+            "native_driver_load_pF": 0.87761122,
+            "native_driver_limit_pF": 0.30000001,
+            "native_pin_slew_ns": 14.89876556,
+            "native_pin_limit_ns": 0.5952,
+            "slew_limit_ratio": 25.03152815860215,
+            "violating_slew_pins_on_net": 65,
+            "violating_cap_drivers_on_net": 1,
+            "fanout": 64,
+            "path_driver_slew_ns": 11.13691807,
+            "path_driver_arc_delay_ns": 8.31798267,
+            "path_last_wire_increment_ns": 0.55725735,
+            "native_library_setup_term_ns": -13.40690899
+          }
+        }
+      },
+      "din": {
+        "SRAM_bus_max_transition_ns": 0.5952,
+        "driver_output_max_capacitance_pF": 0.3,
+        "input_transition_LUT_axis_ns": [
+          0.008,
+          0.0288,
+          0.0616,
+          0.1072,
+          0.192,
+          0.3496,
+          0.5952
+        ],
+        "driver_master": "sg13g2_a221oi_1",
+        "arms": {
+          "control": {
+            "endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_DIN[7]",
+            "driver_name": "$abc$1639699$auto$blifparse.cc:397:parse_blif$1657599/Y",
+            "native_driver_load_pF": 0.49477994,
+            "native_driver_limit_pF": 0.30000001,
+            "native_pin_slew_ns": 12.59713268,
+            "native_pin_limit_ns": 0.5952,
+            "slew_limit_ratio": 21.1645374327957,
+            "violating_slew_pins_on_net": 9,
+            "violating_cap_drivers_on_net": 1,
+            "fanout": 8,
+            "path_driver_slew_ns": 9.43778801,
+            "path_driver_arc_delay_ns": 5.94194555,
+            "path_last_wire_increment_ns": 0.27154103,
+            "native_library_setup_term_ns": -11.17680645
+          },
+          "candidate": {
+            "endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_DIN[7]",
+            "driver_name": "$abc$1639699$auto$blifparse.cc:397:parse_blif$1657599/Y",
+            "native_driver_load_pF": 0.43785584,
+            "native_driver_limit_pF": 0.30000001,
+            "native_pin_slew_ns": 11.1603632,
+            "native_pin_limit_ns": 0.5952,
+            "slew_limit_ratio": 18.750610215053765,
+            "violating_slew_pins_on_net": 9,
+            "violating_cap_drivers_on_net": 1,
+            "fanout": 8,
+            "path_driver_slew_ns": 8.36163807,
+            "path_driver_arc_delay_ns": 6.3469305,
+            "path_last_wire_increment_ns": 0.23730707,
+            "native_library_setup_term_ns": -9.77962399
+          }
+        }
+      }
+    },
+    "scope": "Native extracted slow-corner rail-restored pass-2 layouts. Large signal slews are outside the pinned SRAM rise setup table; no silicon delay validation or design modification."
+  },
+  "route_connectivity": {
+    "stage_1_def_sha256": "e7fb9cae46ce2039707e87d13f8b10bbfd8f97e46667177cfff028e46e0800ef",
+    "stage_2_def_sha256": "830868ae1e545ddc4a21cee8a50b3d4bd6cb2a0459f12d284d2d6469b643c032",
+    "existing_components": 82763,
+    "original_component_records_changed": 0,
+    "previously_present_component_changes_by_master": {},
+    "original_76_buffers_with_changed_physical_record": 0,
+    "buffer_signal_terminals_preserved": 152,
+    "existing_regular_nets": 81030,
+    "previous_regular_terminal_memberships_preserved": 295129,
+    "new_diode_pin_count": 2461,
+    "net_records_with_different_route_text": 2282
+  },
+  "new_diode_branches": 66,
+  "electrical_fill_coupon": {
+    "input": {
+      "source_gds": "2f33f8de4563522d2b7d1298ad0fc7fc4069ec281766b2bfac9fafb5ba25eec4",
+      "top": "soc_top",
+      "database_um": 0.001,
+      "source_window_dbu": [
+        1681200,
+        1219950,
+        1717200,
+        1255950
+      ],
+      "boundary_crossing_shapes_excluded": {
+        "67": 30,
+        "126": 10,
+        "134": 8
+      },
+      "selected_shape_owners": {
+        "67": [
+          "NS_GDSFILL_TILE_007"
+        ],
+        "126": [
+          "NS_DIAGNOSTIC_TM1_FILL"
+        ],
+        "134": [
+          "NS_DIAGNOSTIC_TM2_FILL"
+        ]
+      },
+      "overlap_three_layers_um2": 206.0534,
+      "overlaps_pair_um2": {
+        "67_126": 206.0534,
+        "67_134": 206.0534,
+        "126_134": 400.0
+      },
+      "scope": "Only complete generated floating rectangles on datatypes 67/22, 126/22, 134/22. Product signals, vias, devices and SRAM cell geometries are absent. Diagnostic electrodes are introduced separately. No chip-port or timing inference."
+    },
+    "results": {
+      "126": {
+        "physical_islands": {
+          "67": 0,
+          "126": 4,
+          "134": 0
+        },
+        "m5_islands_in_cap_geometry": 0,
+        "coupled_floating_islands": 4,
+        "capacitors": 20,
+        "direct_AB_fF": 10.4206,
+        "effective_AB_fF": 12.271526916768906
+      },
+      "126-134": {
+        "physical_islands": {
+          "67": 0,
+          "126": 4,
+          "134": 4
+        },
+        "m5_islands_in_cap_geometry": 0,
+        "coupled_floating_islands": 8,
+        "capacitors": 41,
+        "direct_AB_fF": 10.4206,
+        "effective_AB_fF": 12.562099434509603
+      },
+      "134": {
+        "physical_islands": {
+          "67": 0,
+          "126": 0,
+          "134": 4
+        },
+        "m5_islands_in_cap_geometry": 0,
+        "coupled_floating_islands": 4,
+        "capacitors": 20,
+        "direct_AB_fF": 10.4206,
+        "effective_AB_fF": 11.051194662504884
+      },
+      "67": {
+        "physical_islands": {
+          "67": 41,
+          "126": 0,
+          "134": 0
+        },
+        "m5_islands_in_cap_geometry": 41,
+        "coupled_floating_islands": 41,
+        "capacitors": 198,
+        "direct_AB_fF": 10.4206,
+        "effective_AB_fF": 17.995333439222232
+      },
+      "67-126": {
+        "physical_islands": {
+          "67": 41,
+          "126": 4,
+          "134": 0
+        },
+        "m5_islands_in_cap_geometry": 41,
+        "coupled_floating_islands": 45,
+        "capacitors": 276,
+        "direct_AB_fF": 10.4206,
+        "effective_AB_fF": 19.098700924784822
+      },
+      "67-126-134": {
+        "physical_islands": {
+          "67": 41,
+          "126": 4,
+          "134": 4
+        },
+        "m5_islands_in_cap_geometry": 41,
+        "coupled_floating_islands": 49,
+        "capacitors": 354,
+        "direct_AB_fF": 10.4206,
+        "effective_AB_fF": 19.247707887011057
+      },
+      "67-134": {
+        "physical_islands": {
+          "67": 41,
+          "126": 0,
+          "134": 4
+        },
+        "m5_islands_in_cap_geometry": 41,
+        "coupled_floating_islands": 45,
+        "capacitors": 276,
+        "direct_AB_fF": 10.4206,
+        "effective_AB_fF": 18.354005275039473
+      },
+      "none": {
+        "physical_islands": {
+          "67": 0,
+          "126": 0,
+          "134": 0
+        },
+        "m5_islands_in_cap_geometry": 0,
+        "coupled_floating_islands": 0,
+        "capacitors": 3,
+        "direct_AB_fF": 10.4206,
+        "effective_AB_fF": 10.4206
+      },
+      "ordinary": {
+        "physical_islands": {
+          "67": 41,
+          "126": 4,
+          "134": 4
+        },
+        "m5_islands_in_cap_geometry": 41,
+        "coupled_floating_islands": 49,
+        "capacitors": 354,
+        "direct_AB_fF": 10.4206,
+        "effective_AB_fF": 19.247707887011057
+      },
+      "stock": {
+        "physical_islands": {
+          "67": 41,
+          "126": 4,
+          "134": 4
+        },
+        "m5_islands_in_cap_geometry": 0,
+        "coupled_floating_islands": 8,
+        "capacitors": 41,
+        "direct_AB_fF": 10.4206,
+        "effective_AB_fF": 12.562099434509603
+      }
+    },
+    "native_RC_port_reduction": {
+      "material": {
+        "mutual_fF": 19.2477,
+        "cap_count": 3,
+        "worst_relative_admittance_error": 6.19062e-07,
+        "at": "15.8489Meg Hz",
+        "sampled_frequencies": 32,
+        "includes_DC": true,
+        "frequency_range_Hz": [
+          1000000,
+          1000000000
+        ]
+      },
+      "ordinary": {
+        "mutual_fF": 19.2477,
+        "cap_count": 3,
+        "worst_relative_admittance_error": 6.19062e-07,
+        "at": "50.1187Meg Hz",
+        "sampled_frequencies": 32,
+        "includes_DC": true,
+        "frequency_range_Hz": [
+          1000000,
+          1000000000
+        ]
+      }
+    },
+    "fault_controls": {
+      "missing_m5_sensitivity": "physical-island capacitor pair inventory or coefficient differs",
+      "one_missing_M5_TM1_capacitor": {
+        "removed_fF": 0.995558,
+        "checker": "physical-island capacitor pair inventory or coefficient differs"
+      },
+      "grounded_floating_M5": {
+        "faulty_mutual_fF": 18.686261563797775,
+        "checker": "effective two-port capacitance differs from the independent native reduction"
+      }
+    },
+    "nonadditive_residual_fF": -1.2291471314849645
+  },
+  "tests": {
+    "verified_cases": 90,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "junit_sha256": "b8a0d4f6a66c711548638ff05cbe547992b04c20baf766a4ce00ce69b7f6ab78"
+  },
+  "hosted": {
+    "checked_utc": "2026-12-03T03:20:11.106053+00:00",
+    "pull_request": {
+      "draft": true,
+      "state": "open",
+      "head": "2b2d11b516d8ff450c4b433004b9df8546a5ce57",
+      "branch": "verify/cloud-production-review"
+    },
+    "runs": {
+      "47021683371": {
+        "head_sha": "2b2d11b516d8ff450c4b433004b9df8546a5ce57",
+        "event": "pull_request",
+        "status": "in_progress",
+        "conclusion": null,
+        "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47021683371",
+        "run_attempt": 1,
+        "jobs": [
+          {
+            "id": 143972532466,
+            "name": "formal-sweep (pilot)",
+            "status": "in_progress",
+            "conclusion": null,
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47021683371/job/143972532466",
+            "failed_steps": []
+          },
+          {
+            "id": 143972532808,
+            "name": "checks",
+            "status": "in_progress",
+            "conclusion": null,
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47021683371/job/143972532808",
+            "failed_steps": []
+          },
+          {
+            "id": 143972532892,
+            "name": "python-quality",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47021683371/job/143972532892",
+            "failed_steps": []
+          },
+          {
+            "id": 143972532904,
+            "name": "memory-parity",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47021683371/job/143972532904",
+            "failed_steps": []
+          },
+          {
+            "id": 143972532914,
+            "name": "formal-sweep (soc)",
+            "status": "in_progress",
+            "conclusion": null,
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47021683371/job/143972532914",
+            "failed_steps": []
+          },
+          {
+            "id": 143972532992,
+            "name": "formal-and-boot",
+            "status": "in_progress",
+            "conclusion": null,
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47021683371/job/143972532992",
+            "failed_steps": []
+          },
+          {
+            "id": 143972533066,
+            "name": "rtl",
+            "status": "in_progress",
+            "conclusion": null,
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47021683371/job/143972533066",
+            "failed_steps": []
+          },
+          {
+            "id": 143972534366,
+            "name": "native-boot",
+            "status": "completed",
+            "conclusion": "skipped",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47021683371/job/143972534366",
+            "failed_steps": []
+          }
+        ]
+      },
+      "47021683385": {
+        "head_sha": "2b2d11b516d8ff450c4b433004b9df8546a5ce57",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47021683385",
+        "run_attempt": 1,
+        "jobs": [
+          {
+            "id": 143964681898,
+            "name": "native-components",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47021683385/job/143964681898",
+            "failed_steps": []
+          },
+          {
+            "id": 143964682260,
+            "name": "gen3-tx-components (continuous_rx_wide)",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47021683385/job/143964682260",
+            "failed_steps": []
+          },
+          {
+            "id": 143964682437,
+            "name": "cpu-integration",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47021683385/job/143964682437",
+            "failed_steps": []
+          },
+          {
+            "id": 143964682463,
+            "name": "gen3-tx-components (tx_path_v3)",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47021683385/job/143964682463",
+            "failed_steps": []
+          },
+          {
+            "id": 143964682476,
+            "name": "gen3-tx-components (variable_tx)",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47021683385/job/143964682476",
+            "failed_steps": []
+          },
+          {
+            "id": 143964682483,
+            "name": "gen3-tx-components (tx_path_v2)",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47021683385/job/143964682483",
+            "failed_steps": []
+          },
+          {
+            "id": 143964682496,
+            "name": "gen3-tx-components (tx_path_v4)",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47021683385/job/143964682496",
+            "failed_steps": []
+          },
+          {
+            "id": 143964682587,
+            "name": "gen3-tx-components (receive_v2)",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47021683385/job/143964682587",
+            "failed_steps": []
+          },
+          {
+            "id": 143964682603,
+            "name": "gen3-tx-components (ingress)",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47021683385/job/143964682603",
+            "failed_steps": []
+          },
+          {
+            "id": 143964682608,
+            "name": "gen3-tx-components (tx_path)",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47021683385/job/143964682608",
+            "failed_steps": []
+          },
+          {
+            "id": 143964682627,
+            "name": "gen3-tx-components (receive_prefetch_v2)",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47021683385/job/143964682627",
+            "failed_steps": []
+          },
+          {
+            "id": 143964682638,
+            "name": "gen3-tx-components (receive_prefetch)",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47021683385/job/143964682638",
+            "failed_steps": []
+          },
+          {
+            "id": 143964682646,
+            "name": "gen3-tx-components (continuous_rx_integrity_v1)",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47021683385/job/143964682646",
+            "failed_steps": []
+          },
+          {
+            "id": 143964682673,
+            "name": "gen3-tx-components (continuous_rx)",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47021683385/job/143964682673",
+            "failed_steps": []
+          },
+          {
+            "id": 143964682845,
+            "name": "gen3-tx-components (framer)",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47021683385/job/143964682845",
+            "failed_steps": []
+          }
+        ]
+      },
+      "47021683366": {
+        "head_sha": "2b2d11b516d8ff450c4b433004b9df8546a5ce57",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47021683366",
+        "run_attempt": 1,
+        "jobs": [
+          {
+            "id": 143964681463,
+            "name": "block-verification",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47021683366/job/143964681463",
+            "failed_steps": []
+          }
+        ]
+      },
+      "45675488425": {
+        "head_sha": "b78184f5c7d620a2924e83a51303a06409512d69",
+        "event": "workflow_dispatch",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/45675488425",
+        "run_attempt": 1,
+        "jobs": [
+          {
+            "id": 139421794015,
+            "name": "deck",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/45675488425/job/139421794015",
+            "failed_steps": []
+          }
+        ]
+      },
+      "45680632021": {
+        "head_sha": "e9eda34dcc28e94171fada54b9716a6ad2d4ab6f",
+        "event": "workflow_dispatch",
+        "status": "completed",
+        "conclusion": "failure",
+        "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/45680632021",
+        "run_attempt": 1,
+        "jobs": [
+          {
+            "id": 139439935297,
+            "name": "deck (xor)",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/45680632021/job/139439935297",
+            "failed_steps": []
+          },
+          {
+            "id": 139439935530,
+            "name": "deck (lvs)",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/45680632021/job/139439935530",
+            "failed_steps": []
+          },
+          {
+            "id": 139439935828,
+            "name": "deck (magic-drc)",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/45680632021/job/139439935828",
+            "failed_steps": [
+              "Check authenticated physical checkpoint"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "scope": [
+    "All 22065 original endpoint identities and unchanged applied SDC at each PVT, with nominal matched extracted interconnect; a full interface of the archived PCIe-enabled RTL configuration.",
+    "The physical influence of 1152 clock-route differences, rerouted data, changing antenna loads and SRAM transition-limit violations cannot be credited solely to the 76 buffers.",
+    "The coupon contains project floating polygons over synthetic port electrodes. Filled product timing, full IHP DRC, SRAM-inclusive native top LVS, external PHY/pads, manufacturing tests and foundry acceptance remain open."
+  ]
+}

@@ -8,6 +8,7 @@ import json
 import math
 from pathlib import Path
 import re
+import struct
 
 from check_reset_tree import PCIE_ROOT, PCIE_DRIVER, read_def, verify, verify_clock_tree
 from placed_reset_experiment import (
@@ -268,6 +269,19 @@ def transitions(first, second, delay):
     return {"newly_failing_ns": changes(new - old), "newly_passing_ns": changes(old - new)}
 
 
+def reconcile_negative_endpoints(rows, log, delay, raw_count, native_counts):
+    negative = {pin: value[delay] for pin, value in rows.items()
+                if value[delay] is not None and value[delay] < 0}
+    # OpenSTA 857316ff Fuzzy.cc compares binary32 SI seconds to 1E-15F at zero.
+    zero_limit_ns = struct.unpack("f", struct.pack("f", 1e-15))[0] * 1e9
+    native_zero = {pin for pin, slack in negative.items() if abs(slack) < zero_limit_ns}
+    reported = re.findall(rf"^ENDPOINT_NATIVE_ZERO\t{delay}\t([^\t\r\n]+)$", log, re.M)
+    if (sorted(reported) != sorted(native_zero) or raw_count != len(negative)
+            or native_counts != [str(len(negative) - len(native_zero))]):
+        raise ValueError(f"negative endpoint counts or native-zero witnesses disagree for {delay}")
+    return len(negative), sorted(native_zero)
+
+
 def read_report(directory, tag, propagated, *, passive_inputs=frozenset()):
     log = (directory / (tag + ".log")).read_text()
     rx = re.compile(r"^(?:Error:|\[ERROR|Warning:)", re.M)
@@ -284,13 +298,14 @@ def read_report(directory, tag, propagated, *, passive_inputs=frozenset()):
     for i, delay in enumerate(("min", "max"), 1):
         finite = [(v[delay], n) for n, v in rows.items() if v[delay] is not None]
         wns, pin = min(finite)
-        total = sum(v < 0 for v, n in finite)
         raw_wns = re.findall(rf"^worst slack {delay} ([-.\d]+)$", log, re.M)
         raw_count = re.findall(rf"^VIOLATIONS {delay} (\d+)$", log, re.M)
-        if (len(raw_wns) != 1 or abs(wns - float(raw_wns[0])) > 1e-4 or
-            raw_count != [str(total)] or total != int(count[0][i])):
+        total, native_zero = reconcile_negative_endpoints(rows, log, delay, int(count[0][i]), raw_count)
+        if len(raw_wns) != 1 or abs(wns - float(raw_wns[0])) > 1e-4:
             raise ValueError(f"census disagrees with native {delay} for {tag}")
         metrics[delay] = {"worst_ns": float(raw_wns[0]), "endpoint": pin, "violations": total}
+        if native_zero:
+            metrics[delay].update(native_violations=int(raw_count[0]), native_zero_negative_endpoints=native_zero)
     sdc = (directory / (tag + ".sdc")).read_text().partition("current_design ")
     if not sdc[1]:
         raise ValueError("missing applied constraints")
@@ -378,7 +393,7 @@ def compare(args):
                 native = re.findall(rf"^worst slack {delay} ([-.\d]+)$", prior, re.M)
                 counts = re.findall(rf"^VIOLATIONS {delay} (\d+)$", prior, re.M)
                 if (len(native) != 1 or abs(float(native[0]) - metric["worst_ns"]) > 1e-5 or
-                        counts != [str(metric["violations"])]):
+                        counts != [str(metric.get("native_violations", metric["violations"]))]):
                     raise ValueError("first-repair timing no longer reproduces the calibrated baseline")
         if first[2] != second[2] or (applied and applied != first[2]):
             raise ValueError("applied constraints differ")

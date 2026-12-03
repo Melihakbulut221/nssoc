@@ -177,6 +177,23 @@ def test_cts_restores_all_real_clock_terminals(mutation):
             verify_clock_tree((cells, nets, ""), (placed, wired, ""), {"clkA", "clkB"})
 
 
+def test_every_raw_negative_remains_in_native_census():
+    import struct
+    from second_reset_experiment import reconcile_negative_endpoints
+
+    boundary = struct.unpack("f", struct.pack("f", 1e-15))[0] * 1e9
+    rows = {pin: {"min": value} for pin, value in (
+        ("near/D", -4.440892098500626e-7), ("boundary/D", -boundary),
+        ("negative/D", -0.25), ("zero/D", 0.0), ("unconstrained", None))}
+    witness = "ENDPOINT_NATIVE_ZERO\tmin\tnear/D\n"
+    assert reconcile_negative_endpoints(rows, witness, "min", 3, ["2"]) == (3, ["near/D"])
+    for text, raw, native in (("", 3, ["2"]), (witness * 2, 3, ["2"]),
+                              (witness.replace("near/D", "negative/D"), 3, ["2"]),
+                              (witness, 2, ["2"]), (witness, 3, ["3"])):
+        with pytest.raises(ValueError, match="negative endpoint"):
+            reconcile_negative_endpoints(rows, text, "min", raw, native)
+
+
 def test_guide_comparison_preserves_shape_multiplicity(tmp_path):
     from second_reset_experiment import net_signatures
 
