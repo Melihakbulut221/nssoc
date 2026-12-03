@@ -123,11 +123,21 @@ def test_frozen_vendor_gates_source_grant_and_owner(tmp_path, monkeypatch, mutat
         assert source.read_bytes() == original
 
 
+@pytest.mark.parametrize("rel", [
+    "hw/soc/flow/qspi_output_hold_eco.tcl",
+    "scripts/pcie_timing/por_antenna_diodes.tcl",
+    "scripts/pcie_timing/por_route_guides.tcl",
+    "scripts/pcie_timing/reset_cts_env.tcl",
+    "scripts/pcie_timing/reset_endpoint_slacks.tcl",
+    "scripts/pcie_timing/reset_global_guides.tcl",
+    "scripts/pcie_timing/reset_macro_supplies.tcl",
+    "scripts/pcie_timing/reset_physical_clocks.tcl",
+    "scripts/pcie_timing/reset_tree.tcl",
+])
 @pytest.mark.parametrize("license_id,expected", [
     ("Apache-2.0", 0), ("CERN-OHL-W-2.0", 1), ("", 1),
 ])
-def test_named_flow_driver_still_requires_its_grant(tmp_path, monkeypatch, license_id, expected):
-    rel = "hw/soc/flow/qspi_output_hold_eco.tcl"
+def test_named_flow_driver_still_requires_its_grant(tmp_path, monkeypatch, rel, license_id, expected):
     source = tmp_path / rel
     source.parent.mkdir(parents=True)
     source.write_text(f"# SPDX-License-Identifier: {license_id}\nset i 1\n")
@@ -136,5 +146,6 @@ def test_named_flow_driver_still_requires_its_grant(tmp_path, monkeypatch, licen
     monkeypatch.setattr(sys, "argv", ["spdx_check.py"])
     assert M.main() == expected
     assert M.classify("hw/soc/flow/new_hardware.tcl")[0] == "CERN-OHL-W-2.0"
+    assert M.classify("scripts/pcie_timing/new_hardware.tcl")[0] == "CERN-OHL-W-2.0"
 
 # REUSE-IgnoreEnd

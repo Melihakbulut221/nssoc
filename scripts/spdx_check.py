@@ -111,6 +111,14 @@ APACHE_DRIVERS_AND_HARNESSES = {
     "hw/soc/tb/tb_pcie_replay_ahead.v",
     "hw/soc/tb/tb_pcie_tlp_stream_word_reg.v",
     "scripts/mainchip_process_checkpoint_probe.tcl",
+    "scripts/pcie_timing/por_antenna_diodes.tcl",
+    "scripts/pcie_timing/por_route_guides.tcl",
+    "scripts/pcie_timing/reset_cts_env.tcl",
+    "scripts/pcie_timing/reset_endpoint_slacks.tcl",
+    "scripts/pcie_timing/reset_global_guides.tcl",
+    "scripts/pcie_timing/reset_macro_supplies.tcl",
+    "scripts/pcie_timing/reset_physical_clocks.tcl",
+    "scripts/pcie_timing/reset_tree.tcl",
     "sw/tests/rtl/tb_pcie_gen12_codec.v",
 }
 
