@@ -41,6 +41,13 @@ VIEWS = {
         3: "b12018620e4780e530338b31c1c914212b2e48483468fb882b73f2fe23610645",
         4: "085e9cb334dd86228a0f81631d2c142314829db1324c60a5af944e7d869dee2a",
     },
+    # Unfilled fourth-round 76-buffer control, then its isolated north SRAM mask branch.
+    "2883dcefa2b90e2ca797394633e5c45e68568ab7d946f0b06e1ba594ef49e684": {
+        2: "374fd7b89e6a874075b37422d1e054400caf2311f6470fdb6f9c43b9b1800b84",
+    },
+    "65739e2c26ce2f53529ae73ce461b027df646d783986351da5080f88fd64a120": {
+        2: "84cba029257d41e42d13d02e37774ed24e8dc8337f2b1b444f82466d5a1244d3",
+    },
 }
 # GDSII BOUNDARY, PATH, TEXT, NODE and BOX have distinct type records.
 TYPE_RECORD = {0x08: 0x0e, 0x09: 0x0e, 0x0c: 0x16, 0x15: 0x2a, 0x2d: 0x2e}

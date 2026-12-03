@@ -1,0 +1,1217 @@
+{
+  "schema": 3,
+  "profile": "PCIe-enabled soc_top, 76 reset buffers, fourth native antenna repair",
+  "source_revision": "15b8279016629350fdfcbb0dd8bf0a5f0a295a04",
+  "reference": {
+    "odb": "19c01ee925aae9604d79c63e179d9408826546f86d8b3632db96d559c692c398",
+    "definition": "2ec208cfc63775b8c0ad58c3646d21db870647c9a70cd2d4608557f13c58a859",
+    "spef": "ed9dd14c6c26785d984cccf57da43deda1004f9fd5cec929741852abc3826316",
+    "netlist": "219e9bc1bade6c4389874d2d06ccd4ed8ab799d4fb835618f224b3b8f398e348",
+    "gds": "2883dcefa2b90e2ca797394633e5c45e68568ab7d946f0b06e1ba594ef49e684",
+    "rules": "ffda02d57a6ecb39b02268be9511d89ef072911f17bd2dcd095f3f3cbeb5a905",
+    "sdc": "c8a87f538c19e248519bd07ae4821b4a23b0b3a5039c5ecee5c414554b8e0dfb",
+    "antenna_nets": 0,
+    "antenna_pins": 0,
+    "router_markers": 0,
+    "endpoints_per_corner": 22065,
+    "corners": {
+      "slow": {
+        "min": {
+          "worst_ns": -1.25344503,
+          "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+          "violations": 510
+        },
+        "max": {
+          "worst_ns": -39.48812103,
+          "endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_BM[0]",
+          "violations": 12067
+        },
+        "finite": {
+          "min": 21076,
+          "max": 21121
+        },
+        "applied_sdc_sha256": "67b0257852ea15f9f1518f6e4a5814803ff05f99157ff2cdae2f17e24d8669e5"
+      },
+      "typical": {
+        "min": {
+          "worst_ns": -0.84149754,
+          "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+          "violations": 740
+        },
+        "max": {
+          "worst_ns": -16.9526577,
+          "endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_BM[0]",
+          "violations": 9952
+        },
+        "finite": {
+          "min": 21076,
+          "max": 21121
+        },
+        "applied_sdc_sha256": "67b0257852ea15f9f1518f6e4a5814803ff05f99157ff2cdae2f17e24d8669e5"
+      },
+      "fast": {
+        "min": {
+          "worst_ns": -0.60696214,
+          "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+          "violations": 8579
+        },
+        "max": {
+          "worst_ns": -10.15270615,
+          "endpoint": "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[3].u_mem/A_REN",
+          "violations": 7844
+        },
+        "finite": {
+          "min": 21076,
+          "max": 21121
+        },
+        "applied_sdc_sha256": "67b0257852ea15f9f1518f6e4a5814803ff05f99157ff2cdae2f17e24d8669e5"
+      }
+    }
+  },
+  "mask8_child": {
+    "gds": "8716b324a7f65ef0631d5840e16aff0f7b1e2c257aa59a551bbf58f9abf119d4",
+    "adopted": false,
+    "reason": "Distinct mask[8] and mask[0] logic output pins are conductively shorted. No new STA or antenna acceptance on this child.",
+    "changed_instance": "nssoc_bm8_driver",
+    "unchanged_original_components": 85329,
+    "unchanged_signal_records": 81029,
+    "four_state_vectors": 64,
+    "wrong_wiring_detected": 37,
+    "coordinates_nm": {
+      "8": [
+        1177450,
+        819100
+      ],
+      "0": [
+        1178390,
+        819100
+      ]
+    },
+    "metal3_overlap_nm2": {
+      "Metal3": 241000,
+      "Via2_YX": 58000
+    },
+    "bounded_alternative": {
+      "search_pitch_nm": [
+        120,
+        105
+      ],
+      "tech_manufacturing_grid_nm": 5,
+      "reference": "2883dcefa2b90e2ca797394633e5c45e68568ab7d946f0b06e1ba594ef49e684",
+      "root": [
+        1177440,
+        819420
+      ],
+      "root_candidates": 34,
+      "goal_points": [
+        [
+          1182240,
+          825720
+        ]
+      ],
+      "visited_by_layer": {
+        "1": 118,
+        "2": 13
+      },
+      "window_nm": [
+        1163040,
+        806820,
+        1191840,
+        832020
+      ],
+      "candidate": null
+    }
+  },
+  "north_branch_unfilled": {
+    "separate_from_rejected_route_and_filled_layout": true,
+    "reference_odb": "19c01ee925aae9604d79c63e179d9408826546f86d8b3632db96d559c692c398",
+    "identities": {
+      "supplies.def": "38b1af71d68362d7f2641d8072811ab7fdc6d9f1f77081f104443217e5d2551e",
+      "local.odb": "8ff255bf21e77a319582e1061da1e734ec680b0204602c94290d1d799fa6c673",
+      "soc_top.sta.v": "f418e0ead71ff0c23bb8dbe01d6a33285c4c7a95d206c204d2773433942c7be3",
+      "native.v": "10f475e2dfd7b01d76d17f771e6bdbbde32791b74fddcacdcdad95c0a411724a"
+    },
+    "gds": "65739e2c26ce2f53529ae73ce461b027df646d783986351da5080f88fd64a120",
+    "spef": "9ecc35193faed73d307eec47c385d6c954f5dbd21b1af13d015f1d1da4e615c2",
+    "physical_replay": {
+      "def": {
+        "source_sha256": "2ec208cfc63775b8c0ad58c3646d21db870647c9a70cd2d4608557f13c58a859",
+        "candidate_sha256": "38b1af71d68362d7f2641d8072811ab7fdc6d9f1f77081f104443217e5d2551e",
+        "delta_sha256": "c1bd7f34f1067b5f0d1382771cf76afa68ed3d770e18be4fb03e9855a5cd2674",
+        "hunks": 24,
+        "changed_lines": 399
+      },
+      "netlist": {
+        "source_sha256": "219e9bc1bade6c4389874d2d06ccd4ed8ab799d4fb835618f224b3b8f398e348",
+        "candidate_sha256": "f418e0ead71ff0c23bb8dbe01d6a33285c4c7a95d206c204d2773433942c7be3",
+        "delta_sha256": "b1b81d864e45e5ffe661f9df509f47f75dd2988cf99051a36d44d965de84849f",
+        "hunks": 6,
+        "changed_lines": 66
+      }
+    },
+    "electrical_partition": {
+      "source_pF": 0.70242,
+      "direct_sinks": 32,
+      "buffered_sinks": 32,
+      "unchanged_unrelated_DEF_signal_records": 81029,
+      "original_components_preserved": 85329,
+      "all_lower_GDS_cell_contents_equal": 411
+    },
+    "unconnected_spef_nets": {},
+    "spef_terminal_mismatches": {},
+    "routed_spef_nets": 80913,
+    "routed_spef_terminals": 297582,
+    "PG_terminal_count": 170680,
+    "native_export_against_STA": {
+      "instances": 85330,
+      "named_logic_ports": 352,
+      "output_aliases": 10,
+      "wires": 68612,
+      "instance_ports": 293157,
+      "macro_instances": 20,
+      "per_instance_master_and_ordered_pin_values_match": true,
+      "port_declarations_and_aliases_match": true,
+      "native_digest": "10f475e2dfd7b01d76d17f771e6bdbbde32791b74fddcacdcdad95c0a411724a",
+      "sta_digest": "f418e0ead71ff0c23bb8dbe01d6a33285c4c7a95d206c204d2773433942c7be3",
+      "canonical_native_digest": "04abeb99ff3f94d1a465bee660edd60a65f8dc7e3aa4fd424b863e77c00baae9"
+    },
+    "same_window_IHP": {
+      "base": {
+        "reference": 53,
+        "categories": 43,
+        "reference_report": "6fc888620887765800b8af0482ad48d0c1bcd803323230cb5554333c424f555c",
+        "new": {
+          "markers": 53,
+          "extra": [],
+          "removed": 0,
+          "native_sha": "0af37b5c870081441e579bcaf5f71666182aab261e5da406454dd0a5053b2d33"
+        },
+        "bad": {
+          "markers": 55,
+          "extra": [
+            {
+              "category": "V2.a",
+              "cell": "soc_top",
+              "geometry": [
+                "polygon: (1152.2,800.92;1152.2,800.97;1152.25,800.97;1152.25,800.92)"
+              ],
+              "multiplicity": 2
+            }
+          ],
+          "removed": 0,
+          "native_sha": "7bde9a9dbfcf8c2d221557ec2c116402583fe9fba0195e3f0405d342aaa3337d"
+        }
+      },
+      "maximal": {
+        "reference": 271,
+        "categories": 351,
+        "reference_report": "ef45e1518f05438c26bee86b7360fc7b94284b0c21a49c34809ecad1eb18033a",
+        "new": {
+          "markers": 271,
+          "extra": [],
+          "removed": 0,
+          "native_sha": "813832bec00d954aa3a89d5567efc6a960a8ad7c38ffd303077fb3834180ed87"
+        }
+      },
+      "eligible": true
+    },
+    "complete_extent_Via2_rules": {
+      "V2.a": 0,
+      "V2.b": 0,
+      "V2.c": 0
+    },
+    "antenna": {
+      "odb": "8ff255bf21e77a319582e1061da1e734ec680b0204602c94290d1d799fa6c673",
+      "report": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "nets": 0,
+      "pins": 0,
+      "wall_s": 1797.4,
+      "rss_kib": 2132516
+    },
+    "three_corner_full_interface": {
+      "slow": {
+        "metrics": {
+          "reference": {
+            "min": {
+              "worst_ns": -1.25344503,
+              "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+              "violations": 510
+            },
+            "max": {
+              "worst_ns": -39.48812103,
+              "endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_BM[0]",
+              "violations": 12067
+            }
+          },
+          "north_branch": {
+            "min": {
+              "worst_ns": -1.25344503,
+              "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+              "violations": 510
+            },
+            "max": {
+              "worst_ns": -39.48776245,
+              "endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_BM[0]",
+              "violations": 12067
+            }
+          }
+        },
+        "applied_sdc": "67b0257852ea15f9f1518f6e4a5814803ff05f99157ff2cdae2f17e24d8669e5",
+        "annotation_log_sha": "c2ed98f5a2fa9cc36ab8486584395452705d8cc3337ae2b8d49c126535fd7243",
+        "endpoints": 22065,
+        "finite": {
+          "min": 21076,
+          "max": 21121
+        },
+        "crossings": {
+          "min": {
+            "newly_failing_ns": 0,
+            "newly_passing_ns": 0
+          },
+          "max": {
+            "newly_failing_ns": 0,
+            "newly_passing_ns": 0
+          }
+        },
+        "target": {
+          "reference": {
+            "min": 9.122369526437524,
+            "max": -39.059521839135414
+          },
+          "north_branch": {
+            "min": 3.7298923949435903,
+            "max": -22.16577854596835
+          }
+        },
+        "worst_per_16_mask_inputs_per_bank": {
+          "0": {
+            "min": {
+              "reference": 8.822341079905982,
+              "north_branch": 4.297060041125178
+            },
+            "max": {
+              "reference": -38.760813225735546,
+              "north_branch": -26.02490134506752
+            }
+          },
+          "1": {
+            "min": {
+              "reference": 8.830417286276315,
+              "north_branch": 4.298644107336713
+            },
+            "max": {
+              "reference": -38.783504408002045,
+              "north_branch": -26.042604517328982
+            }
+          },
+          "2": {
+            "min": {
+              "reference": 9.082561369666564,
+              "north_branch": 3.655394209545193
+            },
+            "max": {
+              "reference": -39.059521839135414,
+              "north_branch": -22.16577854596835
+            }
+          },
+          "3": {
+            "min": {
+              "reference": 8.986289934398428,
+              "north_branch": 3.469894371832538
+            },
+            "max": {
+              "reference": -38.962667758823955,
+              "north_branch": -21.96674131482723
+            }
+          }
+        }
+      },
+      "typical": {
+        "metrics": {
+          "reference": {
+            "min": {
+              "worst_ns": -0.84149754,
+              "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+              "violations": 740
+            },
+            "max": {
+              "worst_ns": -16.9526577,
+              "endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_BM[0]",
+              "violations": 9952
+            }
+          },
+          "north_branch": {
+            "min": {
+              "worst_ns": -0.84149754,
+              "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+              "violations": 740
+            },
+            "max": {
+              "worst_ns": -16.95245552,
+              "endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_BM[0]",
+              "violations": 9952
+            }
+          }
+        },
+        "applied_sdc": "67b0257852ea15f9f1518f6e4a5814803ff05f99157ff2cdae2f17e24d8669e5",
+        "annotation_log_sha": "c2ed98f5a2fa9cc36ab8486584395452705d8cc3337ae2b8d49c126535fd7243",
+        "endpoints": 22065,
+        "finite": {
+          "min": 21076,
+          "max": 21121
+        },
+        "crossings": {
+          "min": {
+            "newly_failing_ns": 0,
+            "newly_passing_ns": 0
+          },
+          "max": {
+            "newly_failing_ns": 0,
+            "newly_passing_ns": 0
+          }
+        },
+        "target": {
+          "reference": {
+            "min": 5.431863847604745,
+            "max": -16.673400438094177
+          },
+          "north_branch": {
+            "min": 2.443758972958676,
+            "max": -6.733552382343078
+          }
+        },
+        "worst_per_16_mask_inputs_per_bank": {
+          "0": {
+            "min": {
+              "reference": 5.110774026206855,
+              "north_branch": 2.5021826832727356
+            },
+            "max": {
+              "reference": -16.387090795433323,
+              "north_branch": -8.764072134681555
+            }
+          },
+          "1": {
+            "min": {
+              "reference": 5.114809908945972,
+              "north_branch": 2.4958324296164847
+            },
+            "max": {
+              "reference": -16.39101299133472,
+              "north_branch": -8.762059522382515
+            }
+          },
+          "2": {
+            "min": {
+              "reference": 5.386708856747191,
+              "north_branch": 2.3707911189774222
+            },
+            "max": {
+              "reference": -16.673400438094177,
+              "north_branch": -6.733552382343078
+            }
+          },
+          "3": {
+            "min": {
+              "reference": 5.27913712744521,
+              "north_branch": 2.1873693967222607
+            },
+            "max": {
+              "reference": -16.571073402360526,
+              "north_branch": -6.537078434121213
+            }
+          }
+        }
+      },
+      "fast": {
+        "metrics": {
+          "reference": {
+            "min": {
+              "worst_ns": -0.60696214,
+              "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+              "violations": 8579
+            },
+            "max": {
+              "worst_ns": -10.15270615,
+              "endpoint": "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[3].u_mem/A_REN",
+              "violations": 7844
+            }
+          },
+          "north_branch": {
+            "min": {
+              "worst_ns": -0.60696214,
+              "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+              "violations": 8579
+            },
+            "max": {
+              "worst_ns": -10.15270615,
+              "endpoint": "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[3].u_mem/A_REN",
+              "violations": 7780
+            }
+          }
+        },
+        "applied_sdc": "67b0257852ea15f9f1518f6e4a5814803ff05f99157ff2cdae2f17e24d8669e5",
+        "annotation_log_sha": "c2ed98f5a2fa9cc36ab8486584395452705d8cc3337ae2b8d49c126535fd7243",
+        "endpoints": 22065,
+        "finite": {
+          "min": 21076,
+          "max": 21121
+        },
+        "crossings": {
+          "min": {
+            "newly_failing_ns": 0,
+            "newly_passing_ns": 0
+          },
+          "max": {
+            "newly_failing_ns": 0,
+            "newly_passing_ns": 64
+          }
+        },
+        "target": {
+          "reference": {
+            "min": 3.597667497245993,
+            "max": -3.5324649871881775
+          },
+          "north_branch": {
+            "min": 1.7172873123527665,
+            "max": 2.324785697283005
+          }
+        },
+        "worst_per_16_mask_inputs_per_bank": {
+          "0": {
+            "min": {
+              "reference": 3.2566880303619428,
+              "north_branch": 1.581940356487621
+            },
+            "max": {
+              "reference": -3.242179857920746,
+              "north_branch": 1.3520295993885156
+            }
+          },
+          "1": {
+            "min": {
+              "reference": 3.2508156166954905,
+              "north_branch": 1.5625937210828056
+            },
+            "max": {
+              "reference": -3.231136247450195,
+              "north_branch": 1.3733068016108518
+            }
+          },
+          "2": {
+            "min": {
+              "reference": 3.548240812278891,
+              "north_branch": 1.6466484842325713
+            },
+            "max": {
+              "reference": -3.5324649871881775,
+              "north_branch": 2.324785697283005
+            }
+          },
+          "3": {
+            "min": {
+              "reference": 3.431088746452815,
+              "north_branch": 1.4712933094074288
+            },
+            "max": {
+              "reference": -3.422375272066347,
+              "north_branch": 2.5163906514080736
+            }
+          }
+        }
+      }
+    },
+    "adopted": false,
+    "decision": "Rejected. The added buffer input introduces a maximum-transition violation at slow and typical corners. Measured SRAM input transitions exceed the characterized setup table range.",
+    "parasitic_annotation": {
+      "complete_count": 938,
+      "partial_count": 0,
+      "driver_networks": {
+        "one_driver_no_load": 115,
+        "disconnected_pin": 823
+      },
+      "unannotated_drivers_with_receivers": 0,
+      "missing_loaded_SPEF_control": {
+        "control_spef": "ed9dd14c6c26785d984cccf57da43deda1004f9fd5cec929741852abc3826316",
+        "retained_def": "2ec208cfc63775b8c0ad58c3646d21db870647c9a70cd2d4608557f13c58a859",
+        "corrupted_copy_spef": "132e8fa034d2c7862070bd7cf5ed32ee5d7fcdcdf380d1c1ec269edb6f8bbacc",
+        "net": "u_ram.g_ram_2048x64_ecc.row_bm[0]",
+        "driver": "$abc$1639699$auto$blifparse.cc:397:parse_blif$1657191/Y",
+        "removed_D_NET_sections": 1,
+        "removed_bytes": 38764,
+        "removed_section_sha256": "06c9aee815e2daf8e4e141ec89404f63e085909019ac11b5c1f0627af8b6d272",
+        "opensta_unannotated": 939,
+        "opensta_added": [
+          "$abc$1639699$auto$blifparse.cc:397:parse_blif$1657191/Y"
+        ],
+        "opensta_removed": [],
+        "known_receivers": 64,
+        "gate_hash_and_net_count_match_the_deliberately_corrupted_copy": true,
+        "normal_spef_gate_exit": 2,
+        "independently_checked_original_DEF_terminals": 65,
+        "original_count_gate_exit": 2,
+        "original_count_gate_log": "7a8975763e1eb696cb6c84d827d13c400183f8ead9bbd84cdfa1cd88b038b9f2",
+        "gate_log": "72c178f2bfec247775d8625e7a211755ca5f878b922ef0a0ca849be3725de311",
+        "native_log": "14f67c1052e7b144c31ec4ee3e366b41cae63a7316b7243a23aefb9c15e01b66",
+        "production_inputs_intact": true
+      }
+    },
+    "complete_extent_metal": {
+      "metal1": {
+        "reference": {
+          "gds": "2883dcefa2b90e2ca797394633e5c45e68568ab7d946f0b06e1ba594ef49e684",
+          "native_rules": 6,
+          "findings": 0,
+          "report": "0c7974971fef32862ce08b7b68401dced990d644a09f36f011e41c4ce7be0e97"
+        },
+        "north": {
+          "gds": "65739e2c26ce2f53529ae73ce461b027df646d783986351da5080f88fd64a120",
+          "native_rules": 6,
+          "findings": 0,
+          "report": "0c7974971fef32862ce08b7b68401dced990d644a09f36f011e41c4ce7be0e97"
+        }
+      },
+      "metaln": {
+        "reference": {
+          "gds": "2883dcefa2b90e2ca797394633e5c45e68568ab7d946f0b06e1ba594ef49e684",
+          "native_rules": 24,
+          "findings": 0,
+          "report": "d20d97af8a35c2166e530bd2ce2b03dcb291cad171f175895f09e36cd162f6bb"
+        },
+        "north": {
+          "gds": "65739e2c26ce2f53529ae73ce461b027df646d783986351da5080f88fd64a120",
+          "native_rules": 24,
+          "findings": 0,
+          "report": "d20d97af8a35c2166e530bd2ce2b03dcb291cad171f175895f09e36cd162f6bb"
+        }
+      }
+    },
+    "three_corner_electrical": {
+      "slow": {
+        "max slew": {
+          "reference_count": 4730,
+          "north_count": 4731,
+          "new": {
+            "nssoc_bm8_driver/A": [
+              2.507400036,
+              4.742226601,
+              -2.234826565
+            ]
+          },
+          "removed": {}
+        },
+        "max capacitance": {
+          "reference_count": 816,
+          "north_count": 816,
+          "new": {},
+          "removed": {}
+        }
+      },
+      "typical": {
+        "max slew": {
+          "reference_count": 3634,
+          "north_count": 3635,
+          "new": {
+            "nssoc_bm8_driver/A": [
+              2.507400036,
+              3.137739658,
+              -0.630339563
+            ]
+          },
+          "removed": {}
+        },
+        "max capacitance": {
+          "reference_count": 816,
+          "north_count": 816,
+          "new": {},
+          "removed": {}
+        }
+      },
+      "fast": {
+        "max slew": {
+          "reference_count": 2748,
+          "north_count": 2747,
+          "new": {},
+          "removed": {
+            "$abc$1639699$auto$blifparse.cc:397:parse_blif$1657188/Y": [
+              2.507400036,
+              4.703311443,
+              -2.195911407
+            ]
+          }
+        },
+        "max capacitance": {
+          "reference_count": 822,
+          "north_count": 822,
+          "new": {},
+          "removed": {}
+        }
+      }
+    },
+    "slow_path_characterization": {
+      "macro_liberty_sha256": "19b234ed4c46cd0a9bde91fea2b916b8b05dae27b0a9a7ca538cb4702a5ba571",
+      "time_units": "ns",
+      "related_pin": "A_CLK",
+      "pin": "A_BM",
+      "setup_condition": "A_WEN & A_MEN",
+      "clock_axis_ns": [
+        0.008,
+        0.0288,
+        0.0616,
+        0.1072,
+        0.192,
+        0.3496,
+        0.5952
+      ],
+      "data_axis_ns": [
+        0.008,
+        0.0288,
+        0.0616,
+        0.1072,
+        0.192,
+        0.3496,
+        0.5952
+      ],
+      "maximum_pin_transition_ns": 0.5952,
+      "readouts": {
+        "reference": {
+          "critical_mask0": {
+            "clock_slew_ns": 0.24582221,
+            "data_slew_ns": 14.95191383,
+            "reported_constraint_ns": 13.45927715,
+            "reconstructed_constraint_ns": 13.459275616356488,
+            "data_slew_over_max_ns": 14.35671383,
+            "extrapolated": true
+          },
+          "north_mask8": {
+            "clock_slew_ns": 0.24582221,
+            "data_slew_ns": 14.67325115,
+            "reported_constraint_ns": 13.18889618,
+            "reconstructed_constraint_ns": 13.188895662594273,
+            "data_slew_over_max_ns": 14.07805115,
+            "extrapolated": true
+          },
+          "south_mask8": {
+            "clock_slew_ns": 0.31202868,
+            "data_slew_ns": 14.65307903,
+            "reported_constraint_ns": 13.15159702,
+            "reconstructed_constraint_ns": 13.151595246498397,
+            "data_slew_over_max_ns": 14.05787903,
+            "extrapolated": true
+          }
+        },
+        "north": {
+          "critical_mask0": {
+            "clock_slew_ns": 0.24582221,
+            "data_slew_ns": 14.95169735,
+            "reported_constraint_ns": 13.45906639,
+            "reconstructed_constraint_ns": 13.459065570819032,
+            "data_slew_over_max_ns": 14.35649735,
+            "extrapolated": true
+          },
+          "north_mask8": {
+            "clock_slew_ns": 0.24582221,
+            "data_slew_ns": 1.01888037,
+            "reported_constraint_ns": -0.05962452,
+            "reconstructed_constraint_ns": -0.059624520117457926,
+            "data_slew_over_max_ns": 0.42368037000000003,
+            "extrapolated": true
+          },
+          "south_mask8": {
+            "clock_slew_ns": 0.31202868,
+            "data_slew_ns": 6.33656263,
+            "reported_constraint_ns": 5.08227253,
+            "reconstructed_constraint_ns": 5.082271719951163,
+            "data_slew_over_max_ns": 5.74136263,
+            "extrapolated": true
+          }
+        }
+      },
+      "delay_attribution": {
+        "critical_mask0": {
+          "earlier_data_arrival_ns": 0.0001487700000026848,
+          "required_time_change_ns": 0.0002107599999998655,
+          "incremental_slack_ns": 0.000358580000003883
+        },
+        "north_mask8": {
+          "earlier_data_arrival_ns": 3.6452217100000013,
+          "required_time_change_ns": 13.24852085,
+          "incremental_slack_ns": 16.89374543
+        },
+        "south_mask8": {
+          "earlier_data_arrival_ns": 4.666587829999997,
+          "required_time_change_ns": 8.06932258,
+          "incremental_slack_ns": 12.735912330000001
+        }
+      },
+      "scope": "Three real post-route slow max paths. Data slew exceeds the characterized axis in each row; values are STA extrapolations."
+    },
+    "same_row_source_upsize_preflight": {
+      "trials_per_layout": 6,
+      "candidate_positions_preserving_the_four_source_contacts": 0,
+      "result": "Closest fit connects the A1 route to A2. The only direct via landing overlaps a different Metal2 signal. The eight nearest single-track spurs overlap foreign Metal1 or violate its spacing. No timing attributed to the stronger gate."
+    },
+    "full_chip_timing_closed": false,
+    "device_LVS_on_this_child": null,
+    "filled": false
+  },
+  "separate_fill_child": {
+    "source_gds": "2883dcefa2b90e2ca797394633e5c45e68568ab7d946f0b06e1ba594ef49e684",
+    "gds": "1d694bdf3ced640db920cddf0c7a5a0f21164cfa644f7e62798889f207ce9251",
+    "pattern_source": "2f33f8de4563522d2b7d1298ad0fc7fc4069ec281766b2bfac9fafb5ba25eec4",
+    "hardware_cells_preserved": 412,
+    "added_fill_cells": 3,
+    "fill_polygon_count": 331027,
+    "layers": {
+      "67": {
+        "proposed": 281566,
+        "rejected_drawn": 11866,
+        "rejected_keepouts": 0,
+        "rejected_adjacent_vias": 0,
+        "added": 269700,
+        "added_area_um2": 3550074.3,
+        "minimum_drawn_gap_nm": 420,
+        "adjacent_via_guard_nm": 420
+      },
+      "126": {
+        "proposed": 29742,
+        "rejected_drawn": 955,
+        "rejected_keepouts": 0,
+        "rejected_adjacent_vias": 0,
+        "added": 28787,
+        "added_area_um2": 2878700.0,
+        "minimum_drawn_gap_nm": 3000,
+        "adjacent_via_guard_nm": 420
+      },
+      "134": {
+        "proposed": 32614,
+        "rejected_drawn": 74,
+        "rejected_keepouts": 0,
+        "rejected_adjacent_vias": 0,
+        "added": 32540,
+        "added_area_um2": 3254000.0,
+        "minimum_drawn_gap_nm": 3000,
+        "adjacent_via_guard_nm": 420
+      }
+    },
+    "unchanged_measurement_area_um2": 8235833.76,
+    "density_rules": [
+      "M5.j",
+      "M5.k",
+      "M5Fil.h",
+      "M5Fil.k",
+      "TM1.c",
+      "TM1.d",
+      "TM2.c",
+      "TM2.d"
+    ],
+    "control_density_markers": {
+      "M5.j": 1,
+      "M5.k": 0,
+      "M5Fil.h": 63,
+      "M5Fil.k": 0,
+      "TM1.c": 1,
+      "TM1.d": 0,
+      "TM2.c": 1,
+      "TM2.d": 0
+    },
+    "filled_density_markers": {
+      "M5.j": 0,
+      "M5.k": 0,
+      "M5Fil.h": 0,
+      "M5Fil.k": 0,
+      "TM1.c": 0,
+      "TM1.d": 0,
+      "TM2.c": 0,
+      "TM2.d": 0
+    },
+    "global_percent": {
+      "Metal5": [
+        2.46,
+        45.56
+      ],
+      "TopMetal1": [
+        7.02,
+        41.98
+      ],
+      "TopMetal2": [
+        5.68,
+        45.19
+      ]
+    },
+    "complete_stream_selected_geometry": {
+      "control": {
+        "sha256": "2883dcefa2b90e2ca797394633e5c45e68568ab7d946f0b06e1ba594ef49e684",
+        "counts": {
+          "M1Fil.a2": 0,
+          "M1Fil.c": 0,
+          "M2Fil.a2": 0,
+          "M2Fil.c": 0,
+          "M3Fil.a2": 0,
+          "M3Fil.c": 0,
+          "M4Fil.a2": 0,
+          "M4Fil.c": 0,
+          "M5Fil.a2": 0,
+          "M5Fil.c": 0,
+          "TM1.a": 0,
+          "TM1.b": 0,
+          "TM1Fil.a1": 0,
+          "TM1Fil.c": 0,
+          "TM2.a": 0,
+          "TM2.b": 0,
+          "TM2.bR": 0,
+          "TM2Fil.a1": 0,
+          "TM2Fil.c": 0,
+          "TV1.a": 0,
+          "TV1.b": 0,
+          "TV1.c": 0,
+          "TV1.d": 0,
+          "TV2.a": 0,
+          "TV2.b": 0,
+          "TV2.c": 0,
+          "TV2.d": 0
+        },
+        "xml_sha256": "92f7570945da3ca5b11062f247543aa0a82675adad18e0ade78115a6018e6e67"
+      },
+      "filled": {
+        "sha256": "1d694bdf3ced640db920cddf0c7a5a0f21164cfa644f7e62798889f207ce9251",
+        "counts": {
+          "M1Fil.a2": 0,
+          "M1Fil.c": 0,
+          "M2Fil.a2": 0,
+          "M2Fil.c": 0,
+          "M3Fil.a2": 0,
+          "M3Fil.c": 0,
+          "M4Fil.a2": 0,
+          "M4Fil.c": 0,
+          "M5Fil.a2": 0,
+          "M5Fil.c": 0,
+          "TM1.a": 0,
+          "TM1.b": 0,
+          "TM1Fil.a1": 0,
+          "TM1Fil.c": 0,
+          "TM2.a": 0,
+          "TM2.b": 0,
+          "TM2.bR": 0,
+          "TM2Fil.a1": 0,
+          "TM2Fil.c": 0,
+          "TV1.a": 0,
+          "TV1.b": 0,
+          "TV1.c": 0,
+          "TV1.d": 0,
+          "TV2.a": 0,
+          "TV2.b": 0,
+          "TV2.c": 0,
+          "TV2.d": 0
+        },
+        "xml_sha256": "92f7570945da3ca5b11062f247543aa0a82675adad18e0ade78115a6018e6e67"
+      }
+    },
+    "full_DRC_pass": false,
+    "filled_timing_verified": false
+  },
+  "extraction": {
+    "tool": "stock KPEX 0.13.0 nominal SG13G2",
+    "source_deck_sha256": "41ba40eb47ec551782dd09d2fc4153d04c8bfbd4878e19c2742e343a68818346",
+    "stock_M5_added_polygon_count": 269700,
+    "M5_area_in_connectivity_um2": 3550074.3,
+    "M5_area_in_five_capacitor_regions_um2": 0,
+    "actual_rail_coupons_fF": {
+      "TM1_below_TM2": {
+        "original": 2.50803,
+        "typed": 2.973648594817878,
+        "drawing-control": 2.973648594817878
+      },
+      "M5_below_TM1": {
+        "original": 1.58513,
+        "typed": 1.58513,
+        "drawing-control": 2.3021178617670746
+      }
+    },
+    "M5_coupon_only_drawing_overlay_RC_fF": 2.30212,
+    "extraction_only_full_layout_input": {
+      "source_gds": "1d694bdf3ced640db920cddf0c7a5a0f21164cfa644f7e62798889f207ce9251",
+      "kpex_deck": "41ba40eb47ec551782dd09d2fc4153d04c8bfbd4878e19c2742e343a68818346",
+      "kpex_layer_definitions": "2165a344d178eff60c2c79ad73108d74b8a1d2b1a5183e8b3492aa249887e58c",
+      "preparation_klayout": "0.30.7",
+      "analysis_gds": "2ab27e4dfd73519a03157b4f272972109c57c8f47b97f73b24710ace9743c64d",
+      "gzip_sha256": "952d78d7c3d1178d1ea323e50aa83838207ae737ecb2ddd0fbe67337cf2f139b",
+      "gzip_bytes": 22254903,
+      "recovered_source_gds": "1d694bdf3ced640db920cddf0c7a5a0f21164cfa644f7e62798889f207ce9251",
+      "overlay_cell": "NSSOC_R4_FILL_67",
+      "isolated_polygons": 269700,
+      "overlay_area_um2": 3550074.3,
+      "M5_polygon_membership_in_ordinary_cap_region_um2": 3550074.3,
+      "other_layer_checks": {
+        "mim_drw": {
+          "pair": [
+            36,
+            0
+          ],
+          "shapes": 0,
+          "touching_islands": 0
+        },
+        "recog_mom": {
+          "pair": [
+            99,
+            39
+          ],
+          "shapes": 0,
+          "touching_islands": 0
+        },
+        "recog_momf": {
+          "pair": [
+            99,
+            40
+          ],
+          "shapes": 0,
+          "touching_islands": 0
+        },
+        "pwell_block": {
+          "pair": [
+            46,
+            21
+          ],
+          "shapes": 0,
+          "touching_islands": 0
+        },
+        "existing_drawing": {
+          "pair": [
+            67,
+            0
+          ],
+          "shapes": 74603,
+          "touching_islands": 0
+        },
+        "via4": {
+          "pair": [
+            66,
+            0
+          ],
+          "shapes": 239002,
+          "touching_islands": 0
+        },
+        "topvia1": {
+          "pair": [
+            125,
+            0
+          ],
+          "shapes": 62378,
+          "touching_islands": 0
+        },
+        "resistor": {
+          "pair": [
+            67,
+            29
+          ],
+          "shapes": 0,
+          "touching_islands": 0
+        },
+        "slit": {
+          "pair": [
+            67,
+            24
+          ],
+          "shapes": 0,
+          "touching_islands": 0
+        },
+        "pin": {
+          "pair": [
+            67,
+            2
+          ],
+          "shapes": 0,
+          "touching_islands": 0
+        },
+        "pin_label": {
+          "pair": [
+            67,
+            25
+          ],
+          "shapes": 0,
+          "touching_islands": 0
+        }
+      },
+      "checked_M5_pin_texts": 0,
+      "full_chip_electrical_extraction_run": false,
+      "scope": "Reversible extraction input only; all original GDS bytes recovered after removal of the duplicate drawing layer. No full-chip capacitance, DRC, LVS or STA result on this view."
+    },
+    "filled_full_chip_SPEF": null
+  },
+  "strict_LVS": {
+    "gds": "2883dcefa2b90e2ca797394633e5c45e68568ab7d946f0b06e1ba594ef49e684",
+    "odb": "19c01ee925aae9604d79c63e179d9408826546f86d8b3632db96d559c692c398",
+    "top": "soc_top",
+    "deck": "5de8c4b60398f95d5a596b265dc4f723f2a208c908b71284770180dbe62bd234",
+    "original_cdl": "35d8e9d89fe104d2d256c1a9c2d567fb1f5dae04d8bbe7a8a6604c8591b168ad",
+    "comparison_cdl": "39e2d92ea0d5212c646ee52972000ca05924c333cb7b808d784a45848ea3bd43",
+    "model_library": "6e44e886ca248df9b41df5df38b45adc8d69337e95b3b09c41f3664b8bfc4e3e",
+    "source_port_map": "571277499b6b08982c16ab812a48421cf04bc95507e2e37b91d77aa8f7b4476c",
+    "original_port_names": 354,
+    "electrical_groups": 346,
+    "sram_instances": 20,
+    "sram_terminals": 4860,
+    "physical_source_instances": 85329,
+    "observed_utc": "2026-12-03T07:39:42.860190+00:00",
+    "native_container": "nssoc-fourth-control-354-full-lvs",
+    "native_status": "exited",
+    "started_utc": "2026-12-03T06:56:11.694184497Z",
+    "last_logged_phase": [
+      "2026-12-03 07:26:11 +0000",
+      "SG13G2 LVS Comparison with flag_missing_ports"
+    ],
+    "deck_log_bytes": 34390,
+    "deck_log_sha256": "3855e5e098ee33a891c0411277b93de409296cfc6c7f9e03009521c4047d9fd5",
+    "strict_device_and_port_LVS_passed": false,
+    "native_reported_result": [
+      "2026-12-03 07:26:12 +0000",
+      "Netlists don't match"
+    ],
+    "native_command_exit": 0,
+    "native_wall_s": 2194.88,
+    "native_peak_rss_kib": 4403336,
+    "native_file_identities": {
+      "report.lvsdb": {
+        "bytes": 1301669654,
+        "sha256": "e48a2c16715d70d416794b26876eead4b4726f9e68610ec7b23314e8804e6222",
+        "compressed": 96457057,
+        "gzip": "feaaf8993ebdd3053d901bbc883837d4ae37de02a45825d25e2c54b96955e0cc"
+      },
+      "extracted.cir": {
+        "bytes": 123533711,
+        "sha256": "185845b64dfc748ea9705fd5ec41024a9582e2d46d9283e7e124856dc59d0fa2",
+        "compressed": 14855501,
+        "gzip": "fa14b1b6d0d8174863e72eff232c4790403a6664b51a28c8840d2277b8e8fc42"
+      }
+    },
+    "make_check_native_lvs_exit": 2,
+    "gate_log_sha256": "1d3257288256be9c78162605a95302fd812fb753f2cbbbf61369b7f2edf12c85",
+    "native_pair_code_counts": {
+      "1": 68,
+      "S": 3,
+      "X": 3
+    },
+    "native_top_rows": [
+      [
+        "soc_top",
+        "SOC_TOP",
+        "S"
+      ]
+    ],
+    "native_sram_macro_pairs": [
+      [
+        "RM_IHPSG13_1P_2048x64_c2_bm_bist",
+        "RM_IHPSG13_1P_2048X64_C2_BM_BIST",
+        "S"
+      ],
+      [
+        "RM_IHPSG13_2P_256x16_c2_bm_bist",
+        "RM_IHPSG13_2P_256X16_C2_BM_BIST",
+        "S"
+      ]
+    ],
+    "reason": "Strict native top and complete external-port gate did not pass; native circuit-pair codes are retained.",
+    "container_finished_utc": "2026-12-03T07:33:05.558835532Z",
+    "container_exit": 0,
+    "container_oom_killed": false
+  },
+  "regressions": {
+    "closure_checks_passed": 166,
+    "new_fixture_guards_passed": 4,
+    "via_projection_checks_passed": 13,
+    "distinct_make_test_passed": 183,
+    "named_port_controls": {
+      "qualified-positive": 0,
+      "qualified-moved": 2,
+      "qualified-absent": 2,
+      "qualified-compound": 2,
+      "qualified-device": 2,
+      "no_source_manifest": 2,
+      "tampered_manifest": 2
+    },
+    "full_size_fill_replay": {
+      "wrong-control": {
+        "exit": 1,
+        "log": "e251407671205d2b01910e17555ae7a8bfff4f3011caf30e21db6268c8317e44"
+      },
+      "wrong-pattern": {
+        "exit": 1,
+        "log": "e251407671205d2b01910e17555ae7a8bfff4f3011caf30e21db6268c8317e44"
+      },
+      "positive": {
+        "exit": 0,
+        "log": "2ae78d16d4016ef04f46916830886a09b4053586c27585fce63d7d8c595f9bae"
+      },
+      "existing-target": {
+        "exit": 1,
+        "log": "3dec885e4be5700f28008294c954b3a03dd6d6256cb7006bcc5c066f006c1d3c"
+      }
+    },
+    "rehash_and_falsify_receipt_controls": {
+      "short-hidden": {
+        "rc": 1,
+        "terminal": "ValueError: short"
+      },
+      "wrong-density": {
+        "rc": 1,
+        "terminal": "ValueError: filled density"
+      },
+      "fabricated-lvs-pass": {
+        "rc": 1,
+        "terminal": "ValueError: strict native top and ports"
+      },
+      "fabricated-chip-pex": {
+        "rc": 1,
+        "terminal": "ValueError: complete extraction-only input and restore"
+      },
+      "lost-fast-endpoints": {
+        "rc": 1,
+        "terminal": "ValueError: newly crossing max"
+      },
+      "disconnected-branch": {
+        "rc": 1,
+        "terminal": "ValueError: north GDS connectivity"
+      },
+      "changed-electrical-population": {
+        "rc": 1,
+        "terminal": "ValueError: typical max slew native electrical deltas"
+      },
+      "false-characterization": {
+        "rc": 1,
+        "terminal": "ValueError: measured path exceeds the characterized SRAM data slew"
+      },
+      "metal-table-incomplete": {
+        "rc": 1,
+        "terminal": "ValueError: Metal2 through Metal5 stream and deck"
+      },
+      "false-unannotated-load-count": {
+        "rc": 1,
+        "terminal": "ValueError: resolved annotation inventory"
+      },
+      "missing-negative-not-detected": {
+        "rc": 1,
+        "terminal": "ValueError: repository SPEF gate rejects the removed routed net"
+      },
+      "incompatible-driver-promoted": {
+        "rc": 1,
+        "terminal": "ValueError: source-drivability preflight on both routed arms"
+      },
+      "false-antenna-count": {
+        "rc": 1,
+        "terminal": "ValueError: complete same-ODB antenna measurement"
+      }
+    }
+  },
+  "remaining": [
+    "Close routed setup and hold at all three PVTs.",
+    "Verify complete native full-chip LVS and all required full-deck DRC categories.",
+    "Qualify full-chip fill-aware PEX and timing.",
+    "Physical PHY, pad/package and manufacturing-test integration and external foundry approval."
+  ],
+  "archive": {
+    "path": "docs/evidence/pcie-fourth-control-mask8-fill-lvs-20261203.tar.gz",
+    "sha256": "39b9a8365981fdb2247da7ed9c5b9858a07f7a998740810b89b4881f5116355c",
+    "offline_check": "python3 verify.py",
+    "verified_files": 238
+  }
+}
