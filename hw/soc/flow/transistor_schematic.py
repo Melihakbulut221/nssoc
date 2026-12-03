@@ -55,6 +55,11 @@ def merge_globals(destination, names):
             destination.append(name)
 
 
+def statement_tokens(logical):
+    # A newline ends a CDL statement, including a full-line device comment.
+    return [line.split() for line in logical.splitlines() if line.strip()]
+
+
 def merge_cdl(definitions, ports, chunks):
     for chunk in chunks:
         logical = re.sub(r'\n\s*\+\s*', ' ', chunk)
@@ -67,7 +72,7 @@ def merge_cdl(definitions, ports, chunks):
         existing = next((n for n in definitions if n.casefold() == name.casefold()), None)
         if existing is not None:
             old = re.sub(r'\n\s*\+\s*', ' ', definitions[existing])
-            if existing != name or re.sub(r'\s+', ' ', old) != re.sub(r'\s+', ' ', logical):
+            if existing != name or statement_tokens(old) != statement_tokens(logical):
                 raise ValueError('Conflicting CDL definition: ' + name)
         else:
             definitions[name], ports[name] = chunk, header[2:]

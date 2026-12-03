@@ -126,6 +126,28 @@ def test_cdl_bodies_are_preserved_and_deduplicated(tmp_path):
         SCHEMATIC.read_cdl([a, b])
 
 
+@pytest.mark.parametrize('fault_first', [False, True])
+def test_duplicate_cdl_cannot_hide_a_transistor_in_a_comment(tmp_path, fault_first):
+    live = ('.SUBCKT GATE A X VSS\n* device\n'
+            'MN0 X A VSS VSS sg13_lv_nmos w=1u l=0.13u\n.ENDS GATE')
+    fault = live.replace('* device\nMN0', '* device MN0')
+    first, second = tmp_path / 'first.cdl', tmp_path / 'second.cdl'
+    first.write_text(fault if fault_first else live)
+    second.write_text(live if fault_first else fault)
+    with pytest.raises(ValueError, match='Conflicting CDL definition: GATE'):
+        SCHEMATIC.read_cdl([first, second])
+
+
+def test_duplicate_cdl_keeps_equivalent_continuations_and_first_body(tmp_path):
+    first, second = tmp_path / 'first.cdl', tmp_path / 'second.cdl'
+    body = '.SUBCKT GATE A X VSS\nMN0 X A VSS VSS sg13_lv_nmos w=1u l=0.13u\n.ENDS GATE'
+    first.write_text(body.replace('w=1u l=0.13u', 'w=1u\n+ l=0.13u'))
+    second.write_text(body.replace('MN0 X A', 'MN0  X\tA'))
+    definitions, ports = SCHEMATIC.read_cdl([first, second])
+    assert definitions == {'GATE': first.read_text()}
+    assert ports == {'GATE': ['A', 'X', 'VSS']}
+
+
 @pytest.mark.parametrize('declaration', ['.GLOBAL VDD VSS', '*.GLOBAL sub!'])
 def test_global_directives_cannot_be_silently_discarded(tmp_path, declaration):
     path = tmp_path / 'x.cdl'
