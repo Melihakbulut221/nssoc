@@ -1,0 +1,2361 @@
+{
+  "title": "PCIe-enabled routed packet SoC, third antenna repair and single-buffer SRAM byte-mask experiment",
+  "source_revision": "3ab7575deabb98f0457446088a05d104828d9c9c",
+  "profile": "PCIe-enabled digital packet interface, original propagated clocks and nominal unfilled routed interconnect",
+  "pdk": "c4b8b4e5e7a05f375cca3815d51b3a37721fbf5c",
+  "archive": {
+    "path": "docs/evidence/pcie-third-antenna-sram-mask-20261203.tar.gz",
+    "sha256": "50dd7a5ce29bb316184423ee928f69e2b488c04818adb67695348b78eea53319",
+    "bytes": 8186588,
+    "hashed_members": 307,
+    "verification": "307 files; 15 native PVT/endpoint inventories; 88 original hold crossings; antenna, RC connectivity, local routing fault controls, native top reference audit, and both repository regressions (137 and 50 tests) verified."
+  },
+  "antenna": {
+    "control": {
+      "odb_sha256": "2c65b4077e12eabc906de2401da9e960f0edc5da1e61faedfad00d9f0b3b50fd",
+      "new_diodes": 21,
+      "router_markers": 0,
+      "antenna_nets": 0,
+      "antenna_pins": 0
+    },
+    "candidate": {
+      "odb_sha256": "26f0a9212a2eb1af6f5f8f934670a6aa18c633b926f2e5ed25b8ce79fe4aa350",
+      "new_diodes": 88,
+      "router_markers": 0,
+      "antenna_nets": 7,
+      "antenna_pins": 8
+    }
+  },
+  "third_route": {
+    "odb": "26f0a9212a2eb1af6f5f8f934670a6aa18c633b926f2e5ed25b8ce79fe4aa350",
+    "connected_def": "372974c19d6b31c07c25fb6af97fd5da075f43b547362176ba27afbdc6ebe625",
+    "netlist": "8a660e4546cfef15a1f668cc023f9cf540ba247f5e17fe23f77692ca77293759",
+    "spef": "061c609edd25648c93853d951f1b7137fdde3e45ea3197dab9a5d3c900db89d8",
+    "rcx_deck": "ffda02d57a6ecb39b02268be9511d89ef072911f17bd2dcd095f3f3cbeb5a905",
+    "source_sdc": "c8a87f538c19e248519bd07ae4821b4a23b0b3a5039c5ecee5c414554b8e0dfb"
+  },
+  "control": {
+    "raw_odb": "2c65b4077e12eabc906de2401da9e960f0edc5da1e61faedfad00d9f0b3b50fd",
+    "audited_spef": "5a2d4c8c7ce5de8abd8dbb14984080b5566a1d39074f8766c1ee0368da4a7983",
+    "geometry_equivalence": true,
+    "supplied_def": "3b850f9f2cc9e1f0081cb5d49c7a9a74fe79f072c75d6f8b4a1a9c79a63aafdd",
+    "normalized_control_antenna_attempt": {
+      "native_completed": false,
+      "error_type": "TimeoutExpired",
+      "odb_sha256": "8f18a2dde72eb23b96424af76ab811e0a6f9a3318d45978c219d6d2f05b5fd3c",
+      "threads": 2,
+      "limit_seconds": 3600,
+      "elapsed_seconds": 3600.68,
+      "headroom_at_launch_bytes": 9758969856,
+      "peak_child_rss_kib": 689316,
+      "log_sha256": "861197c228695d3db3b6b221f4f7b14095e900d166215050644e2074b7e3c9d4"
+    }
+  },
+  "power_and_connectivity": {
+    "candidate_restored_supply": {
+      "raw_odb": "26f0a9212a2eb1af6f5f8f934670a6aa18c633b926f2e5ed25b8ce79fe4aa350",
+      "supplied_odb": "20c06a328e878dbeefd01c6bf98794541f1acabc57db0e954e01125602f66870",
+      "raw_def": "b09e6c8da2a22036648666aa0884319deb14399483585ac574b473bf89cffc2f",
+      "supplied_def": "372974c19d6b31c07c25fb6af97fd5da075f43b547362176ba27afbdc6ebe625",
+      "counts": {
+        "routed": {
+          "diodes": 4292,
+          "bpins": 152,
+          "bufs": 76,
+          "bbad": 0,
+          "wrong": 0,
+          "all": 170644,
+          "dpins": 8584,
+          "missing": 8584,
+          "nosignal": 0,
+          "dbad": 8584
+        },
+        "connected": {
+          "diodes": 4292,
+          "bpins": 152,
+          "bufs": 76,
+          "bbad": 0,
+          "wrong": 0,
+          "all": 170644,
+          "dpins": 8584,
+          "missing": 0,
+          "nosignal": 0,
+          "dbad": 0
+        }
+      },
+      "regular_nets_unchanged": 81030,
+      "component_records_unchanged": 85312,
+      "unchanged_supply_wires": true,
+      "native_placement_routing": true,
+      "sram_pg_pins": 60
+    },
+    "routed_control": {
+      "sha256": "5a2d4c8c7ce5de8abd8dbb14984080b5566a1d39074f8766c1ee0368da4a7983",
+      "top": "soc_top",
+      "distributed_nets": 80836,
+      "declared_terminals": 297053,
+      "single_terminal_nets": 0,
+      "disconnected_nets": {},
+      "physical_def": {
+        "sha256": "3b850f9f2cc9e1f0081cb5d49c7a9a74fe79f072c75d6f8b4a1a9c79a63aafdd",
+        "nets": 80954,
+        "routed_nets": 80836,
+        "routed_terminals": 297053
+      },
+      "terminal_mismatches": {}
+    },
+    "routed_candidate": {
+      "sha256": "061c609edd25648c93853d951f1b7137fdde3e45ea3197dab9a5d3c900db89d8",
+      "top": "soc_top",
+      "distributed_nets": 80912,
+      "declared_terminals": 297563,
+      "single_terminal_nets": 0,
+      "disconnected_nets": {},
+      "physical_def": {
+        "sha256": "372974c19d6b31c07c25fb6af97fd5da075f43b547362176ba27afbdc6ebe625",
+        "nets": 81030,
+        "routed_nets": 80912,
+        "routed_terminals": 297563
+      },
+      "terminal_mismatches": {}
+    }
+  },
+  "timing_third_round": {
+    "slow": {
+      "eligible_endpoints": 22065,
+      "finite": {
+        "min": 21076,
+        "max": 21121
+      },
+      "sdc": "67b0257852ea15f9f1518f6e4a5814803ff05f99157ff2cdae2f17e24d8669e5",
+      "annotation": "c2ed98f5a2fa9cc36ab8486584395452705d8cc3337ae2b8d49c126535fd7243",
+      "same_stage": {
+        "control": {
+          "min": {
+            "worst_ns": -1.2304132,
+            "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+            "violations": 518
+          },
+          "max": {
+            "worst_ns": -40.43518829,
+            "endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_DIN[7]",
+            "violations": 12931
+          }
+        },
+        "candidate": {
+          "min": {
+            "worst_ns": -1.25299215,
+            "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+            "violations": 511
+          },
+          "max": {
+            "worst_ns": -39.51839066,
+            "endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_BM[0]",
+            "violations": 12071
+          }
+        }
+      },
+      "crossings": {
+        "paired": {
+          "min": {
+            "newly_failing_ns": 2,
+            "newly_passing_ns": 9
+          },
+          "max": {
+            "newly_failing_ns": 25,
+            "newly_passing_ns": 885
+          }
+        },
+        "candidate_round2_to_3": {
+          "min": {
+            "newly_failing_ns": 1,
+            "newly_passing_ns": 0
+          },
+          "max": {
+            "newly_failing_ns": 4,
+            "newly_passing_ns": 2
+          }
+        }
+      }
+    },
+    "typical": {
+      "eligible_endpoints": 22065,
+      "finite": {
+        "min": 21076,
+        "max": 21121
+      },
+      "sdc": "67b0257852ea15f9f1518f6e4a5814803ff05f99157ff2cdae2f17e24d8669e5",
+      "annotation": "c2ed98f5a2fa9cc36ab8486584395452705d8cc3337ae2b8d49c126535fd7243",
+      "same_stage": {
+        "control": {
+          "min": {
+            "worst_ns": -0.82826203,
+            "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+            "violations": 770
+          },
+          "max": {
+            "worst_ns": -19.11922264,
+            "endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_DIN[7]",
+            "violations": 10758
+          }
+        },
+        "candidate": {
+          "min": {
+            "worst_ns": -0.84122247,
+            "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+            "violations": 741
+          },
+          "max": {
+            "worst_ns": -16.97072983,
+            "endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_BM[0]",
+            "violations": 9960
+          }
+        }
+      },
+      "crossings": {
+        "paired": {
+          "min": {
+            "newly_failing_ns": 11,
+            "newly_passing_ns": 40
+          },
+          "max": {
+            "newly_failing_ns": 33,
+            "newly_passing_ns": 831
+          }
+        },
+        "candidate_round2_to_3": {
+          "min": {
+            "newly_failing_ns": 0,
+            "newly_passing_ns": 1
+          },
+          "max": {
+            "newly_failing_ns": 1,
+            "newly_passing_ns": 9
+          }
+        }
+      }
+    },
+    "fast": {
+      "eligible_endpoints": 22065,
+      "finite": {
+        "min": 21076,
+        "max": 21121
+      },
+      "sdc": "67b0257852ea15f9f1518f6e4a5814803ff05f99157ff2cdae2f17e24d8669e5",
+      "annotation": "c2ed98f5a2fa9cc36ab8486584395452705d8cc3337ae2b8d49c126535fd7243",
+      "same_stage": {
+        "control": {
+          "min": {
+            "worst_ns": -0.59905958,
+            "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+            "violations": 8606
+          },
+          "max": {
+            "worst_ns": -9.75010777,
+            "endpoint": "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[3].u_mem/A_REN",
+            "violations": 8103
+          }
+        },
+        "candidate": {
+          "min": {
+            "worst_ns": -0.60677129,
+            "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+            "violations": 8579
+          },
+          "max": {
+            "worst_ns": -10.13895798,
+            "endpoint": "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[3].u_mem/A_REN",
+            "violations": 7843
+          }
+        }
+      },
+      "crossings": {
+        "paired": {
+          "min": {
+            "newly_failing_ns": 83,
+            "newly_passing_ns": 110
+          },
+          "max": {
+            "newly_failing_ns": 5,
+            "newly_passing_ns": 265
+          }
+        },
+        "candidate_round2_to_3": {
+          "min": {
+            "newly_failing_ns": 1,
+            "newly_passing_ns": 3
+          },
+          "max": {
+            "newly_failing_ns": 8,
+            "newly_passing_ns": 13
+          }
+        }
+      }
+    }
+  },
+  "actual_clock_routes": {
+    "control3_vs_candidate3": 1152,
+    "candidate2_vs_candidate3": 9
+  },
+  "first_88_cohort_after_third": {
+    "control_nonnegative_candidate_negative": 77,
+    "control_nonnegative_candidate_nonnegative": 9,
+    "control_negative_candidate_negative": 2
+  },
+  "via2_on_unmodified_third_candidate": {
+    "scope": "Via2 only: V2.a / V2.b / V2.c on the exact top; all other product rule results stay open",
+    "source": "4184618162ec4472d0c2fb0de7e7d8d1946d519f1b590e0f5e5a1cdc9540be00",
+    "projection": "0895710f1629269f221eab7a0e28d9560e5e27a6b9d82585e9557c86411991fb",
+    "raw_odb": "26f0a9212a2eb1af6f5f8f934670a6aa18c633b926f2e5ed25b8ce79fe4aa350",
+    "pdkr": "c4b8b4e5e7a05f375cca3815d51b3a37721fbf5c",
+    "cuts": 3348493,
+    "reference_cells": 412,
+    "markers": {
+      "V2.a": 0,
+      "V2.b": 0,
+      "V2.c": 0
+    },
+    "database_sha256": "82735a76e5136d1ac347597e8c1ca81392976b6459f57760082a4025f6526135"
+  },
+  "input_stage2_mask": {
+    "routed_spef": "8be0bc515ea7c24ea1d966d1d2cdd5f828f851aebb222352b8ad23baf8a32596",
+    "wire": {
+      "total_pf": 0.708778,
+      "ground_pf": 0.3445984485,
+      "coupled_pf": 0.3641795339,
+      "top_coupling_pf": [
+        [
+          "$auto$hilomap.cc:47:hilomap_worker$1704179",
+          0.0338225786
+        ],
+        [
+          "u_ram.g_ram_2048x64_ecc.row_bm[8]",
+          0.0319616085
+        ],
+        [
+          "u_ram.g_ram_2048x64_ecc.dout0[13]",
+          0.0294738
+        ],
+        [
+          "u_ram.g_ram_2048x64_ecc.row_bm[24]",
+          0.02536256
+        ],
+        [
+          "u_ram.g_ram_2048x64_ecc.row_din[9]",
+          0.023059377
+        ],
+        [
+          "u_ram.g_ram_2048x64_ecc.row_din[36]",
+          0.02203848
+        ],
+        [
+          "u_ram.g_ram_2048x64_ecc.dout2[49]",
+          0.02196455
+        ],
+        [
+          "u_ram.g_ram_2048x64_ecc.row_din[44]",
+          0.0156419
+        ]
+      ],
+      "counts": {
+        "ground_caps": 176,
+        "coupling_caps": 705,
+        "resistors": 175
+      },
+      "resistance_sum_ohm": 4800.92025,
+      "terminals": 65,
+      "bits_per_macro": 16,
+      "macros": 4,
+      "units": "1 PF",
+      "design_flow": "*DESIGN_FLOW \"NAME_SCOPE LOCAL\" \"PIN_CAP NONE\""
+    },
+    "slow": {
+      "pins": 64,
+      "cap_pf": {
+        "Pin": 0.16883342,
+        "Wire": 0.708777845,
+        "Total": 0.87761122
+      },
+      "one_pin_pf": 0.00263802,
+      "driver_max_cap_pf": 0.300000012,
+      "driver_slew_ns": 11.136918068,
+      "libraries_sha256": {
+        "sg13g2_stdcell_slow_1p08V_125C.lib": "ed1cff6e4d66d89d200e94c2213b8926a71c451218ca2df9b1157c98460e4b1d",
+        "RM_IHPSG13_1P_2048x64_c2_bm_bist_slow_1p08V_125C.lib": "19b234ed4c46cd0a9bde91fea2b916b8b05dae27b0a9a7ca538cb4702a5ba571",
+        "RM_IHPSG13_2P_256x16_c2_bm_bist_slow_1p08V_125C.lib": "f01ed86cfbc2a173abf5dd6994b24660225fde3f626fa01296878909e05942ac"
+      }
+    },
+    "sizing_four_state_vectors": 64,
+    "sizing_negative_vectors": 22,
+    "discarded_fixed_access_trials": 4,
+    "legal_access_survivors": 0
+  },
+  "stage3_local_mask_buffer": {
+    "baseline_gds": "4184618162ec4472d0c2fb0de7e7d8d1946d519f1b590e0f5e5a1cdc9540be00",
+    "new_gds": "80f87421a9b6d0c85f7fa2e03c9a35bddc5fba706633daae7c9211268a9b3b4b",
+    "source_odb": "26f0a9212a2eb1af6f5f8f934670a6aa18c633b926f2e5ed25b8ce79fe4aa350",
+    "new_odb": "244ef2f8b945ed8dffcd45a181d5727a8a051032d7cd9caa336246abcb2a2f16",
+    "fresh_spef": "ff8b07d42a442ce5b943274baf1361c1500e0db81a0f8f2be6b29b1a8e7a93c2",
+    "netlist": {
+      "reference": "8a660e4546cfef15a1f668cc023f9cf540ba247f5e17fe23f77692ca77293759",
+      "candidate": "5bcf64dc6e5ec4dca85fd98daaf63f397b13951e27fbd802a5ec681fb697bbea",
+      "native_def_export": "9c75e914fe207bc2b09e3fd1410178dfbd5b9eb16592841ed962106b3de3481e",
+      "reference_assignments": {
+        "assignment_count": 10,
+        "assign_sha256": "7a88dd617613af24b0f23600ff1eff3096f46c8031ea53b887c5ed49b9ff5bfb"
+      },
+      "candidate_assignments": {
+        "assignment_count": 10,
+        "assign_sha256": "7a88dd617613af24b0f23600ff1eff3096f46c8031ea53b887c5ed49b9ff5bfb"
+      },
+      "def_export_assignments": {
+        "assignment_count": 10,
+        "assign_sha256": "7a88dd617613af24b0f23600ff1eff3096f46c8031ea53b887c5ed49b9ff5bfb"
+      },
+      "change": "one original named gate output, one new wire and one non-inverting buffer; byte-exact reversal",
+      "physical_def": "a48ac5ceb07d6d393592ee36d9752e44ed7185ab900ce0be84d31a226f9588a2",
+      "native_odb": "244ef2f8b945ed8dffcd45a181d5727a8a051032d7cd9caa336246abcb2a2f16",
+      "source_driver": "$abc$1639699$auto$blifparse.cc:397:parse_blif$1657191",
+      "new_instance": "nssoc_bm_driver",
+      "new_net": "nssoc_bm_source"
+    },
+    "scope": {
+      "original": "372974c19d6b31c07c25fb6af97fd5da075f43b547362176ba27afbdc6ebe625",
+      "candidate": "a48ac5ceb07d6d393592ee36d9752e44ed7185ab900ce0be84d31a226f9588a2",
+      "unchanged_instances": 85312,
+      "unchanged_other_nets": 81029,
+      "modified_net": "u_ram.g_ram_2048x64_ecc.row_bm[0]",
+      "added_instance": "nssoc_bm_driver",
+      "added_net": "nssoc_bm_source",
+      "all_other_sections_identical": true,
+      "retained_loads": 64
+    },
+    "routed_parasitic_check": {
+      "sha256": "ff8b07d42a442ce5b943274baf1361c1500e0db81a0f8f2be6b29b1a8e7a93c2",
+      "top": "soc_top",
+      "distributed_nets": 80913,
+      "declared_terminals": 297565,
+      "single_terminal_nets": 0,
+      "disconnected_nets": {},
+      "physical_def": {
+        "sha256": "a48ac5ceb07d6d393592ee36d9752e44ed7185ab900ce0be84d31a226f9588a2",
+        "nets": 81031,
+        "routed_nets": 80913,
+        "routed_terminals": 297565
+      },
+      "terminal_mismatches": {}
+    },
+    "stream_scope": {
+      "original": "4184618162ec4472d0c2fb0de7e7d8d1946d519f1b590e0f5e5a1cdc9540be00",
+      "candidate": "80f87421a9b6d0c85f7fa2e03c9a35bddc5fba706633daae7c9211268a9b3b4b",
+      "subcells_unchanged": 411,
+      "wholly_exterior_top_geometry_records": 898076,
+      "outside_top_raw_sha256": "2f8ca58730e66b63557ef5ddbaed3ab4d0196f5ed6a2efa1c16821b2ce1cc7a2",
+      "existing_top_references": 871986,
+      "retained_outside_portions_of_intersecting_shapes_checked_layers": 38,
+      "added_reference": {
+        "name": "sg13g2_buf_8",
+        "xy": [
+          [
+            1176000,
+            824040
+          ]
+        ]
+      },
+      "via_and_cell_added": [
+        {
+          "name": "sg13g2_buf_8",
+          "xy": [
+            [
+              1176000,
+              824040
+            ]
+          ]
+        },
+        {
+          "name": "VIA_Via1_YY",
+          "xy": [
+            [
+              1176960,
+              822360
+            ]
+          ]
+        },
+        {
+          "name": "VIA_Via1_YY",
+          "xy": [
+            [
+              1179360,
+              821100
+            ]
+          ]
+        },
+        {
+          "name": "VIA_Via2_YX",
+          "xy": [
+            [
+              1178400,
+              821520
+            ]
+          ]
+        },
+        {
+          "name": "VIA_Via2_YX",
+          "xy": [
+            [
+              1176960,
+              821520
+            ]
+          ]
+        },
+        {
+          "name": "VIA_Via2_YX",
+          "xy": [
+            [
+              1176480,
+              820680
+            ]
+          ]
+        },
+        {
+          "name": "VIA_Via2_YX",
+          "xy": [
+            [
+              1179360,
+              820680
+            ]
+          ]
+        }
+      ],
+      "via_removed": [
+        {
+          "name": "VIA_Via2_YX",
+          "xy": [
+            [
+              1178400,
+              820260
+            ]
+          ]
+        }
+      ],
+      "geometry_guard_nm": [
+        1146480,
+        793800,
+        1206000,
+        851340
+      ],
+      "changed_area_vs_first_local_trial": {
+        "(10, 0)": {
+          "removed_nm2": 0,
+          "added_nm2": 1300,
+          "added_boxes": [
+            [
+              1176375,
+              820405,
+              1176380,
+              820535
+            ],
+            [
+              1176580,
+              820405,
+              1176585,
+              820535
+            ]
+          ]
+        }
+      }
+    },
+    "initial_M2_notches": [
+      {
+        "rule": "M2.b",
+        "cell": "soc_top",
+        "values": [
+          "edge-pair: (1176.375,820.405;1176.38,820.405)|(1176.38,820.535;1176.375,820.535)"
+        ],
+        "multiplicity": 1
+      },
+      {
+        "rule": "M2.b",
+        "cell": "soc_top",
+        "values": [
+          "edge-pair: (1176.58,820.405;1176.585,820.405)|(1176.585,820.535;1176.58,820.535)"
+        ],
+        "multiplicity": 1
+      }
+    ],
+    "local_rule_recheck": {
+      "eligible_for_electrical_trial": true,
+      "scope": "Identical bounded full-layer crop; five native rule tables. New markers evaluated by category, cell, geometry and multiplicity. The whole chip and other rules are outside this local comparison.",
+      "target_tables": [
+        "metal1",
+        "metaln",
+        "via1",
+        "vian",
+        "psd"
+      ],
+      "categories": 43,
+      "existing_marker_multiplicity": 53,
+      "candidate_marker_multiplicity": 53,
+      "candidate_new": [],
+      "candidate_removed": [],
+      "negative_new": [
+        {
+          "rule": "V2.a",
+          "cell": "soc_top",
+          "values": [
+            "polygon: (1152.2,800.92;1152.2,800.97;1152.25,800.97;1152.25,800.92)"
+          ],
+          "multiplicity": 2
+        }
+      ],
+      "base": "4184618162ec4472d0c2fb0de7e7d8d1946d519f1b590e0f5e5a1cdc9540be00",
+      "candidate": "80f87421a9b6d0c85f7fa2e03c9a35bddc5fba706633daae7c9211268a9b3b4b",
+      "local_open_and_short_controls": [
+        true,
+        true
+      ],
+      "maximal_categories": 351,
+      "maximal_new_markers": [],
+      "maximal_removed": []
+    },
+    "scoped_antenna": {
+      "before": {
+        "odb": "26f0a9212a2eb1af6f5f8f934670a6aa18c633b926f2e5ed25b8ce79fe4aa350",
+        "nets": {
+          "u_ram.g_ram_2048x64_ecc.row_bm[0]": {
+            "returned_violating_nets": 0,
+            "violating_pins": [],
+            "report_sha256": "ac3d894eb708a4e8f5222702b6dece2db44d1aae5d798bc7460e4c65984106dc"
+          }
+        }
+      },
+      "after": {
+        "odb": "244ef2f8b945ed8dffcd45a181d5727a8a051032d7cd9caa336246abcb2a2f16",
+        "nets": {
+          "nssoc_bm_source": {
+            "returned_violating_nets": 0,
+            "violating_pins": [],
+            "report_sha256": "23496e1a745f99dee97c03e27ef3d28b094b8f91dd43261051146ddb2019a7a4"
+          },
+          "u_ram.g_ram_2048x64_ecc.row_bm[0]": {
+            "returned_violating_nets": 0,
+            "violating_pins": [],
+            "report_sha256": "a930b3be7907b44211acc1f04fc163ca18054995a89dc9d5da92a2be8ad78e36"
+          }
+        }
+      }
+    },
+    "extracted_measurements": {
+      "slow": {
+        "setup_hold": {
+          "min": {
+            "worst_ns": -1.25299215,
+            "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+            "violations": 511
+          },
+          "max": {
+            "worst_ns": -39.03924561,
+            "endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_BM[8]",
+            "violations": 12071
+          }
+        },
+        "baseline_setup_hold": {
+          "min": {
+            "worst_ns": -1.25299215,
+            "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+            "violations": 511
+          },
+          "max": {
+            "worst_ns": -39.51839066,
+            "endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_BM[0]",
+            "violations": 12071
+          }
+        },
+        "target": {
+          "min": [
+            9.350483054504366,
+            2.7699884608267666
+          ],
+          "max": [
+            -39.51839033788929,
+            -18.887559960489853
+          ]
+        },
+        "crossings": {
+          "min": {
+            "newly_failing_ns": 0,
+            "newly_passing_ns": 0
+          },
+          "max": {
+            "newly_failing_ns": 0,
+            "newly_passing_ns": 0
+          }
+        }
+      },
+      "typical": {
+        "setup_hold": {
+          "min": {
+            "worst_ns": -0.84122247,
+            "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+            "violations": 741
+          },
+          "max": {
+            "worst_ns": -16.81513786,
+            "endpoint": "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[3].u_mem/A_REN",
+            "violations": 9960
+          }
+        },
+        "baseline_setup_hold": {
+          "min": {
+            "worst_ns": -0.84122247,
+            "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+            "violations": 741
+          },
+          "max": {
+            "worst_ns": -16.97072983,
+            "endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_BM[0]",
+            "violations": 9960
+          }
+        },
+        "target": {
+          "min": [
+            5.631041855025387,
+            2.018609501774904
+          ],
+          "max": [
+            -16.97072882222983,
+            -4.838737410750582
+          ]
+        },
+        "crossings": {
+          "min": {
+            "newly_failing_ns": 0,
+            "newly_passing_ns": 0
+          },
+          "max": {
+            "newly_failing_ns": 0,
+            "newly_passing_ns": 0
+          }
+        }
+      },
+      "fast": {
+        "setup_hold": {
+          "min": {
+            "worst_ns": -0.60677129,
+            "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+            "violations": 8579
+          },
+          "max": {
+            "worst_ns": -10.13895798,
+            "endpoint": "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[3].u_mem/A_REN",
+            "violations": 7779
+          }
+        },
+        "baseline_setup_hold": {
+          "min": {
+            "worst_ns": -0.60677129,
+            "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+            "violations": 8579
+          },
+          "max": {
+            "worst_ns": -10.13895798,
+            "endpoint": "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[3].u_mem/A_REN",
+            "violations": 7843
+          }
+        },
+        "target": {
+          "min": [
+            3.788256375258925,
+            1.5766280503370922
+          ],
+          "max": [
+            -3.764315081866698,
+            3.367741641113753
+          ]
+        },
+        "crossings": {
+          "min": {
+            "newly_failing_ns": 0,
+            "newly_passing_ns": 0
+          },
+          "max": {
+            "newly_failing_ns": 0,
+            "newly_passing_ns": 64
+          }
+        }
+      }
+    },
+    "electrical_rules": {
+      "slow": {
+        "reference": {
+          "log": "362651986d956a97bbc7f9f9b4671d47008e41a5420515cc02875e0740d950d4",
+          "liberty": "ed1cff6e4d66d89d200e94c2213b8926a71c451218ca2df9b1157c98460e4b1d",
+          "cell": "sg13g2_a21oi_1",
+          "output": "Y",
+          "cell_max_cap_pf": 0.3,
+          "row_bm": {
+            "capacitance_pf": {
+              "Pin": [
+                0.16883342
+              ],
+              "Wire": [
+                0.713073075
+              ],
+              "Total": [
+                0.88190645
+              ]
+            },
+            "sinks": 64
+          },
+          "slew_violating_distinct_sinks": 64,
+          "sink_limit_ns": 0.595200002,
+          "worst_slew_ns": 14.971404076,
+          "worst_slew_endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_BM[0]"
+        },
+        "local_buffer": {
+          "log": "5113f2d884f6d86cb110813281aae6c25337ff3d71f1c7a388df89ead58c26d6",
+          "liberty": "ed1cff6e4d66d89d200e94c2213b8926a71c451218ca2df9b1157c98460e4b1d",
+          "cell": "sg13g2_buf_8",
+          "output": "X",
+          "cell_max_cap_pf": 2.4,
+          "row_bm": {
+            "capacitance_pf": {
+              "Pin": [
+                0.16883342
+              ],
+              "Wire": [
+                0.713044465
+              ],
+              "Total": [
+                0.881877899
+              ]
+            },
+            "sinks": 64
+          },
+          "slew_violating_distinct_sinks": 64,
+          "sink_limit_ns": 0.595200002,
+          "worst_slew_ns": 1.541924357,
+          "worst_slew_endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_BM[0]",
+          "upstream_gate_output": {
+            "capacitance_pf": {
+              "Pin": [
+                0.00784857,
+                0.00816044
+              ],
+              "Wire": [
+                0.001040387,
+                0.001040388
+              ],
+              "Total": [
+                0.008888957,
+                0.009200827
+              ]
+            },
+            "sinks": 1
+          }
+        }
+      },
+      "typical": {
+        "reference": {
+          "log": "933f00214c18dcce1ab00315ec62c853d5577877285da14baeffc989cef930fc",
+          "liberty": "968b0cfdcefc49a88d9a5c48874769eaad9aba3509e1240b5e14a821bb07a3c4",
+          "cell": "sg13g2_a21oi_1",
+          "output": "Y",
+          "cell_max_cap_pf": 0.3,
+          "row_bm": {
+            "capacitance_pf": {
+              "Pin": [
+                0.182850003
+              ],
+              "Wire": [
+                0.713073075
+              ],
+              "Total": [
+                0.895923078
+              ]
+            },
+            "sinks": 64
+          },
+          "slew_violating_distinct_sinks": 64,
+          "sink_limit_ns": 0.476000041,
+          "worst_slew_ns": 9.856074333,
+          "worst_slew_endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_BM[0]"
+        },
+        "local_buffer": {
+          "log": "60d29667d4fc1f7941410b320b41d9df275053aeede53300046bc7fc0b139777",
+          "liberty": "968b0cfdcefc49a88d9a5c48874769eaad9aba3509e1240b5e14a821bb07a3c4",
+          "cell": "sg13g2_buf_8",
+          "output": "X",
+          "cell_max_cap_pf": 2.4,
+          "row_bm": {
+            "capacitance_pf": {
+              "Pin": [
+                0.182850003
+              ],
+              "Wire": [
+                0.713044465
+              ],
+              "Total": [
+                0.895894468
+              ]
+            },
+            "sinks": 64
+          },
+          "slew_violating_distinct_sinks": 64,
+          "sink_limit_ns": 0.476000041,
+          "worst_slew_ns": 1.363246679,
+          "worst_slew_endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_BM[0]",
+          "upstream_gate_output": {
+            "capacitance_pf": {
+              "Pin": [
+                0.00842272,
+                0.00870885
+              ],
+              "Wire": [
+                0.001040387,
+                0.001040388
+              ],
+              "Total": [
+                0.009463107,
+                0.009749237
+              ]
+            },
+            "sinks": 1
+          }
+        }
+      },
+      "fast": {
+        "reference": {
+          "log": "4e317c5da4aa746416c608e56ad518c9baf849ce3e445ad35a041902e8f98609",
+          "liberty": "547c5fb3ef0eabe0362de7fb361ff736f6791987996b4b1af39b70deb569a72e",
+          "cell": "sg13g2_a21oi_1",
+          "output": "Y",
+          "cell_max_cap_pf": 0.3,
+          "row_bm": {
+            "capacitance_pf": {
+              "Pin": [
+                0.199030265
+              ],
+              "Wire": [
+                0.713073373
+              ],
+              "Total": [
+                0.912103593
+              ]
+            },
+            "sinks": 64
+          },
+          "slew_violating_distinct_sinks": 64,
+          "sink_limit_ns": 0.379999995,
+          "worst_slew_ns": 6.489011765,
+          "worst_slew_endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_BM[0]"
+        },
+        "local_buffer": {
+          "log": "a85b4c8561da9f30f935fc2c80f2cdcfe8c3ab988d657c9b1600218ef8de7bb7",
+          "liberty": "547c5fb3ef0eabe0362de7fb361ff736f6791987996b4b1af39b70deb569a72e",
+          "cell": "sg13g2_buf_8",
+          "output": "X",
+          "cell_max_cap_pf": 2.4,
+          "row_bm": {
+            "capacitance_pf": {
+              "Pin": [
+                0.199030265
+              ],
+              "Wire": [
+                0.713044763
+              ],
+              "Total": [
+                0.912074983
+              ]
+            },
+            "sinks": 64
+          },
+          "slew_violating_distinct_sinks": 64,
+          "sink_limit_ns": 0.379999995,
+          "worst_slew_ns": 1.26106143,
+          "worst_slew_endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_BM[0]",
+          "upstream_gate_output": {
+            "capacitance_pf": {
+              "Pin": [
+                0.00913294,
+                0.00935971
+              ],
+              "Wire": [
+                0.001040387,
+                0.001040388
+              ],
+              "Total": [
+                0.010173327,
+                0.010400098
+              ]
+            },
+            "sinks": 1
+          }
+        }
+      }
+    },
+    "four_state_source_misconnection_rejected": 37,
+    "native_driver_lvs": {
+      "scope": "One placed library master only",
+      "GDS_leaf": "11bc6eaab20ab604b6cb8c631ae96ad7e359f2c8d491a4c2d766877fafefef4d",
+      "source_layout": "80f87421a9b6d0c85f7fa2e03c9a35bddc5fba706633daae7c9211268a9b3b4b",
+      "deck": "5de8c4b60398f95d5a596b265dc4f723f2a208c908b71284770180dbe62bd234",
+      "top": "sg13g2_buf_8",
+      "gate": "16b6d674749487645b5a2b2aa8b60efe02812d04eeaefcfe015be1ef3465eb0f",
+      "cases": {
+        "official": {
+          "circuit": "Match",
+          "pins": [
+            [
+              "A",
+              "A",
+              "Match"
+            ],
+            [
+              "VDD",
+              "VDD",
+              "Match"
+            ],
+            [
+              "VSS",
+              "VSS",
+              "Match"
+            ],
+            [
+              "X",
+              "X",
+              "Match"
+            ]
+          ],
+          "devices": {
+            "Match": 4
+          },
+          "nets": {
+            "Match": 5
+          },
+          "make_returncode": 0,
+          "database": "41bf3ceb55df7e0fbc704113c57d9717278624dc7c6d2519dc11b9d96a65ed3b",
+          "schematic": "283a3870bdc23bc7026e73a6711568142a5a81bcfa9e661496411f2c7c4b9376",
+          "log": "e306197ffef9cb97dac64f9e3bec0eaf5e6adbe7ab616b38bed84e1e06477d75"
+        },
+        "wrong-io": {
+          "circuit": "Match",
+          "pins": [
+            [
+              "A",
+              "X",
+              "Match"
+            ],
+            [
+              "VDD",
+              "VDD",
+              "Match"
+            ],
+            [
+              "VSS",
+              "VSS",
+              "Match"
+            ],
+            [
+              "X",
+              "A",
+              "Match"
+            ]
+          ],
+          "devices": {
+            "Match": 4
+          },
+          "nets": {
+            "Match": 5
+          },
+          "make_returncode": 2,
+          "database": "e77a91076b8b688c1f2084b92bc17ea2c585c68f287de863da5fd7a79ccbc8d2",
+          "schematic": "6a2f4fb9826253705e389b4c969049d31206b89a4f429818a687c70ec0194d60",
+          "log": "2f409931844130aa7c6d0aa91149459f26cb15720fa03e480e6fd1bc1de7591e"
+        },
+        "missing-nmos": {
+          "circuit": "NoMatch",
+          "pins": [
+            [
+              "A",
+              "A",
+              "Match"
+            ],
+            [
+              "VDD",
+              "VDD",
+              "Match"
+            ],
+            [
+              "VSS",
+              "VSS",
+              "Match"
+            ],
+            [
+              "X",
+              "X",
+              "Match"
+            ]
+          ],
+          "devices": {
+            "Mismatch": 1,
+            "Match": 3
+          },
+          "nets": {
+            "Mismatch": 3,
+            "Match": 2
+          },
+          "make_returncode": 2,
+          "database": "33c17a57ee594401d496dcab59f2d8475be3dec0e8b4410291c33d743f4edcec",
+          "schematic": "4b3033f8d0af7630191a63d05a2b7ccf424e94f90aa00e8c7ec590d83c6e9931",
+          "log": "4cb773f2c9554b6d2ee4f034cec1dcc90c52d83c55a61fbc03275c5889ab089d"
+        }
+      }
+    },
+    "whole_design_antenna_start": {
+      "odb": "244ef2f8b945ed8dffcd45a181d5727a8a051032d7cd9caa336246abcb2a2f16",
+      "threads": 4,
+      "free_cgroup_bytes": 7377567744,
+      "virtual_address_bytes": 3145728000,
+      "timeout_seconds": 10800,
+      "pid": 132748,
+      "utc": "2026-12-03T04:32:36.703944+00:00"
+    },
+    "fresh_whole_design_antenna": {
+      "native_completed": true,
+      "nets": 7,
+      "pins": 8,
+      "report_sha256": "2302c7065c461399ae10e09d01ff21835b0fb79aeec630b6003343ad9367467f",
+      "odb": "244ef2f8b945ed8dffcd45a181d5727a8a051032d7cd9caa336246abcb2a2f16",
+      "elapsed_seconds": 1768.22,
+      "peak_rss_kib": 1698488
+    },
+    "reversible_route_delta": {
+      "source": "372974c19d6b31c07c25fb6af97fd5da075f43b547362176ba27afbdc6ebe625",
+      "result": "a48ac5ceb07d6d393592ee36d9752e44ed7185ab900ce0be84d31a226f9588a2",
+      "patch_sha256": "d436db614e2be3ba64e22cf9292f81dc476d2dc2f1966771e7f4ddc6f4c251aa",
+      "size": 6254,
+      "byte_exact_replay": {
+        "forward": "a48ac5ceb07d6d393592ee36d9752e44ed7185ab900ce0be84d31a226f9588a2",
+        "reverse": "372974c19d6b31c07c25fb6af97fd5da075f43b547362176ba27afbdc6ebe625"
+      }
+    },
+    "slow_remaining_sram_mask_groups": {
+      "odb": "244ef2f8b945ed8dffcd45a181d5727a8a051032d7cd9caa336246abcb2a2f16",
+      "spef": "ff8b07d42a442ce5b943274baf1361c1500e0db81a0f8f2be6b29b1a8e7a93c2",
+      "source_sdc": "c8a87f538c19e248519bd07ae4821b4a23b0b3a5039c5ecee5c414554b8e0dfb",
+      "native_log": "62988361f86221c7368cf942a7ef7f2749e79992a6dc6033433ab1a5620cd055",
+      "masks": {
+        "0": {
+          "net": "u_ram.g_ram_2048x64_ecc.row_bm[0]",
+          "driver": "nssoc_bm_driver/X",
+          "master": "sg13g2_buf_8",
+          "cap_pf": {
+            "Pin": [
+              0.16883342
+            ],
+            "Wire": [
+              0.713044465
+            ],
+            "Total": [
+              0.881877899
+            ]
+          },
+          "pins": 64,
+          "setup_failing": 64,
+          "slow_worst_endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_BM[0]",
+          "slow_worst_ns": -18.887559960489853,
+          "slow_best_ns": -17.899804305443467,
+          "slew_failing": 64,
+          "worst_slew_ns": 1.541924357
+        },
+        "1": {
+          "net": "u_ram.g_ram_2048x64_ecc.row_bm[8]",
+          "driver": "$abc$1639699$auto$blifparse.cc:397:parse_blif$1657188/Y",
+          "master": "sg13g2_a21oi_1",
+          "cap_pf": {
+            "Pin": [
+              0.16883342
+            ],
+            "Wire": [
+              0.701637268
+            ],
+            "Total": [
+              0.870470703
+            ]
+          },
+          "pins": 64,
+          "setup_failing": 64,
+          "slow_worst_endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_BM[8]",
+          "slow_worst_ns": -39.03924294945682,
+          "slow_best_ns": -38.695240789365926,
+          "slew_failing": 64,
+          "worst_slew_ns": 14.660086632
+        },
+        "2": {
+          "net": "u_ram.g_ram_2048x64_ecc.row_bm[16]",
+          "driver": "$abc$1639699$auto$blifparse.cc:397:parse_blif$1657182/Y",
+          "master": "sg13g2_nor2_1",
+          "cap_pf": {
+            "Pin": [
+              0.169912457,
+              0.169992015
+            ],
+            "Wire": [
+              0.694832027
+            ],
+            "Total": [
+              0.864744484,
+              0.864823997
+            ]
+          },
+          "pins": 64,
+          "setup_failing": 64,
+          "slow_worst_endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_BM[16]",
+          "slow_worst_ns": -38.757889342377894,
+          "slow_best_ns": -38.399086577101116,
+          "slew_failing": 64,
+          "worst_slew_ns": 14.485959053
+        },
+        "3": {
+          "net": "u_ram.g_ram_2048x64_ecc.row_bm[24]",
+          "driver": "$abc$1639699$auto$blifparse.cc:397:parse_blif$1662012/Y",
+          "master": "sg13g2_a21oi_1",
+          "cap_pf": {
+            "Pin": [
+              0.16883342
+            ],
+            "Wire": [
+              0.695551217
+            ],
+            "Total": [
+              0.864384651
+            ]
+          },
+          "pins": 64,
+          "setup_failing": 64,
+          "slow_worst_endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_BM[24]",
+          "slow_worst_ns": -38.83138433025124,
+          "slow_best_ns": -38.511906552685105,
+          "slew_failing": 64,
+          "worst_slew_ns": 14.549290657
+        }
+      }
+    },
+    "full_design_antenna_ratios": {
+      "odb": "244ef2f8b945ed8dffcd45a181d5727a8a051032d7cd9caa336246abcb2a2f16",
+      "raw_report": "2302c7065c461399ae10e09d01ff21835b0fb79aeec630b6003343ad9367467f",
+      "nets": 7,
+      "pins": 8,
+      "affected_target_nets": [],
+      "ratios": [
+        {
+          "net": "$abc$1639699$new_n43590",
+          "pin": "$abc$1639699$auto$blifparse.cc:397:parse_blif$1658135/A1",
+          "master": "sg13g2_o21ai_1",
+          "layer": "Metal3",
+          "kind": "Cumulative area",
+          "actual": 213.96,
+          "required": 200.0
+        },
+        {
+          "net": "$abc$1639699$new_n43590",
+          "pin": "$abc$1639699$auto$blifparse.cc:397:parse_blif$1658135/A1",
+          "master": "sg13g2_o21ai_1",
+          "layer": "Metal4",
+          "kind": "Cumulative area",
+          "actual": 214.49,
+          "required": 200.0
+        },
+        {
+          "net": "u_eth.u_mac.rx_fifo.fifo_inst.u_sram.bwd[12]",
+          "pin": "u_eth.u_mac.rx_fifo.fifo_inst.u_sram.g_bank\\[4\\].u_mem/B_DIN[12]",
+          "master": "RM_IHPSG13_2P_256x16_c2_bm_bist",
+          "layer": "Metal3",
+          "kind": "Cumulative area",
+          "actual": 206.48,
+          "required": 200.0
+        },
+        {
+          "net": "u_eth.u_mac.rx_fifo.fifo_inst.u_sram.bwd[12]",
+          "pin": "u_eth.u_mac.rx_fifo.fifo_inst.u_sram.g_bank\\[4\\].u_mem/B_DIN[12]",
+          "master": "RM_IHPSG13_2P_256x16_c2_bm_bist",
+          "layer": "Metal4",
+          "kind": "Cumulative area",
+          "actual": 314.9,
+          "required": 200.0
+        },
+        {
+          "net": "u_eth.u_mac.rx_fifo.fifo_inst.u_sram.data_a[7]",
+          "pin": "u_eth.u_mac.rx_fifo.fifo_inst.u_sram.g_bank\\[7\\].u_mem/A_DIN[7]",
+          "master": "RM_IHPSG13_2P_256x16_c2_bm_bist",
+          "layer": "Metal3",
+          "kind": "Cumulative area",
+          "actual": 201.11,
+          "required": 200.0
+        },
+        {
+          "net": "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.bwd[3]",
+          "pin": "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank\\[2\\].u_mem/B_DIN[3]",
+          "master": "RM_IHPSG13_2P_256x16_c2_bm_bist",
+          "layer": "Metal4",
+          "kind": "Cumulative area",
+          "actual": 245.94,
+          "required": 200.0
+        },
+        {
+          "net": "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.data_a[1]",
+          "pin": "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank\\[4\\].u_mem/A_DIN[1]",
+          "master": "RM_IHPSG13_2P_256x16_c2_bm_bist",
+          "layer": "Metal4",
+          "kind": "Cumulative area",
+          "actual": 250.66,
+          "required": 200.0
+        },
+        {
+          "net": "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.data_a[1]",
+          "pin": "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank\\[5\\].u_mem/A_DIN[1]",
+          "master": "RM_IHPSG13_2P_256x16_c2_bm_bist",
+          "layer": "Metal4",
+          "kind": "Cumulative area",
+          "actual": 251.96,
+          "required": 200.0
+        },
+        {
+          "net": "u_ram.g_ram_2048x64_ecc.dout2[47]",
+          "pin": "$abc$1639699$auto$blifparse.cc:397:parse_blif$1652256/B2",
+          "master": "sg13g2_a22oi_1",
+          "layer": "Metal3",
+          "kind": "Cumulative area",
+          "actual": 226.51,
+          "required": 200.0
+        },
+        {
+          "net": "u_ram.g_ram_2048x64_ecc.dout2[47]",
+          "pin": "$abc$1639699$auto$blifparse.cc:397:parse_blif$1652256/B2",
+          "master": "sg13g2_a22oi_1",
+          "layer": "Metal4",
+          "kind": "Cumulative area",
+          "actual": 227.46,
+          "required": 200.0
+        },
+        {
+          "net": "u_ram.g_ram_2048x64_ecc.mrow[6]",
+          "pin": "u_ram.g_ram_2048x64_ecc.u_b0/A_ADDR[6]",
+          "master": "RM_IHPSG13_1P_2048x64_c2_bm_bist",
+          "layer": "Metal4",
+          "kind": "Cumulative area",
+          "actual": 227.14,
+          "required": 200.0
+        }
+      ]
+    }
+  },
+  "normal_tests": {
+    "tests": 90,
+    "failures": 0,
+    "skips": 0,
+    "junit_sha256": "266ea7d05910ea48a7da6d4c608504b4e142bcf120215f5e02234691c025330e"
+  },
+  "hosted": {
+    "checked_utc": "2026-12-03T04:53:58.538921+00:00",
+    "pull_request": {
+      "draft": true,
+      "state": "open",
+      "head": "3ab7575deabb98f0457446088a05d104828d9c9c",
+      "branch": "verify/cloud-production-review"
+    },
+    "runs": {
+      "47027280738": {
+        "head_sha": "3ab7575deabb98f0457446088a05d104828d9c9c",
+        "event": "pull_request",
+        "status": "in_progress",
+        "conclusion": null,
+        "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47027280738",
+        "run_attempt": 1,
+        "jobs": [
+          {
+            "id": 144019222121,
+            "name": "formal-sweep (pilot)",
+            "status": "in_progress",
+            "conclusion": null,
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47027280738/job/144019222121",
+            "failed_steps": []
+          },
+          {
+            "id": 144019222401,
+            "name": "formal-sweep (soc)",
+            "status": "in_progress",
+            "conclusion": null,
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47027280738/job/144019222401",
+            "failed_steps": []
+          },
+          {
+            "id": 144019222414,
+            "name": "rtl",
+            "status": "in_progress",
+            "conclusion": null,
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47027280738/job/144019222414",
+            "failed_steps": []
+          },
+          {
+            "id": 144019222455,
+            "name": "formal-and-boot",
+            "status": "in_progress",
+            "conclusion": null,
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47027280738/job/144019222455",
+            "failed_steps": []
+          },
+          {
+            "id": 144019222480,
+            "name": "python-quality",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47027280738/job/144019222480",
+            "failed_steps": []
+          },
+          {
+            "id": 144019222513,
+            "name": "memory-parity",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47027280738/job/144019222513",
+            "failed_steps": []
+          },
+          {
+            "id": 144019222558,
+            "name": "checks",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47027280738/job/144019222558",
+            "failed_steps": [
+              "Every check, from the same script the developer runs"
+            ]
+          },
+          {
+            "id": 144019223892,
+            "name": "native-boot",
+            "status": "completed",
+            "conclusion": "skipped",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47027280738/job/144019223892",
+            "failed_steps": []
+          }
+        ],
+        "sampled_at": "2026-12-03T05:05:51.959343+00:00",
+        "checks_job_log_witness": "ci-intake/hosted-job.json"
+      },
+      "47027280698": {
+        "head_sha": "3ab7575deabb98f0457446088a05d104828d9c9c",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47027280698",
+        "run_attempt": 1,
+        "jobs": [
+          {
+            "id": 143983188296,
+            "name": "cpu-integration",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47027280698/job/143983188296",
+            "failed_steps": []
+          },
+          {
+            "id": 143983188636,
+            "name": "gen3-tx-components (ingress)",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47027280698/job/143983188636",
+            "failed_steps": []
+          },
+          {
+            "id": 143983188688,
+            "name": "gen3-tx-components (tx_path)",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47027280698/job/143983188688",
+            "failed_steps": []
+          },
+          {
+            "id": 143983188703,
+            "name": "native-components",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47027280698/job/143983188703",
+            "failed_steps": []
+          },
+          {
+            "id": 143983188735,
+            "name": "gen3-tx-components (variable_tx)",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47027280698/job/143983188735",
+            "failed_steps": []
+          },
+          {
+            "id": 143983188878,
+            "name": "gen3-tx-components (receive_prefetch)",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47027280698/job/143983188878",
+            "failed_steps": []
+          },
+          {
+            "id": 143983188924,
+            "name": "gen3-tx-components (receive_prefetch_v2)",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47027280698/job/143983188924",
+            "failed_steps": []
+          },
+          {
+            "id": 143983188949,
+            "name": "gen3-tx-components (continuous_rx_integrity_v1)",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47027280698/job/143983188949",
+            "failed_steps": []
+          },
+          {
+            "id": 143983188958,
+            "name": "gen3-tx-components (continuous_rx_wide)",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47027280698/job/143983188958",
+            "failed_steps": []
+          },
+          {
+            "id": 143983188963,
+            "name": "gen3-tx-components (framer)",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47027280698/job/143983188963",
+            "failed_steps": []
+          },
+          {
+            "id": 143983189018,
+            "name": "gen3-tx-components (receive_v2)",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47027280698/job/143983189018",
+            "failed_steps": []
+          },
+          {
+            "id": 143983189055,
+            "name": "gen3-tx-components (tx_path_v2)",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47027280698/job/143983189055",
+            "failed_steps": []
+          },
+          {
+            "id": 143983189056,
+            "name": "gen3-tx-components (tx_path_v3)",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47027280698/job/143983189056",
+            "failed_steps": []
+          },
+          {
+            "id": 143983189175,
+            "name": "gen3-tx-components (continuous_rx)",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47027280698/job/143983189175",
+            "failed_steps": []
+          },
+          {
+            "id": 143983189265,
+            "name": "gen3-tx-components (tx_path_v4)",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47027280698/job/143983189265",
+            "failed_steps": []
+          }
+        ]
+      },
+      "47027280617": {
+        "head_sha": "3ab7575deabb98f0457446088a05d104828d9c9c",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47027280617",
+        "run_attempt": 1,
+        "jobs": [
+          {
+            "id": 143983187875,
+            "name": "block-verification",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47027280617/job/143983187875",
+            "failed_steps": []
+          }
+        ]
+      },
+      "47021683371": {
+        "head_sha": "2b2d11b516d8ff450c4b433004b9df8546a5ce57",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "failure",
+        "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47021683371",
+        "run_attempt": 1,
+        "jobs": [
+          {
+            "id": 143972532466,
+            "name": "formal-sweep (pilot)",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47021683371/job/143972532466",
+            "failed_steps": []
+          },
+          {
+            "id": 143972532808,
+            "name": "checks",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47021683371/job/143972532808",
+            "failed_steps": []
+          },
+          {
+            "id": 143972532892,
+            "name": "python-quality",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47021683371/job/143972532892",
+            "failed_steps": []
+          },
+          {
+            "id": 143972532904,
+            "name": "memory-parity",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47021683371/job/143972532904",
+            "failed_steps": []
+          },
+          {
+            "id": 143972532914,
+            "name": "formal-sweep (soc)",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47021683371/job/143972532914",
+            "failed_steps": []
+          },
+          {
+            "id": 143972532992,
+            "name": "formal-and-boot",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47021683371/job/143972532992",
+            "failed_steps": []
+          },
+          {
+            "id": 143972533066,
+            "name": "rtl",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47021683371/job/143972533066",
+            "failed_steps": []
+          },
+          {
+            "id": 143972534366,
+            "name": "native-boot",
+            "status": "completed",
+            "conclusion": "skipped",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47021683371/job/143972534366",
+            "failed_steps": []
+          }
+        ]
+      },
+      "45675488425": {
+        "head_sha": "b78184f5c7d620a2924e83a51303a06409512d69",
+        "event": "workflow_dispatch",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/45675488425",
+        "run_attempt": 1,
+        "jobs": [
+          {
+            "id": 139421794015,
+            "name": "deck",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/45675488425/job/139421794015",
+            "failed_steps": []
+          }
+        ]
+      },
+      "45680632021": {
+        "head_sha": "e9eda34dcc28e94171fada54b9716a6ad2d4ab6f",
+        "event": "workflow_dispatch",
+        "status": "completed",
+        "conclusion": "failure",
+        "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/45680632021",
+        "run_attempt": 1,
+        "jobs": [
+          {
+            "id": 139439935297,
+            "name": "deck (xor)",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/45680632021/job/139439935297",
+            "failed_steps": []
+          },
+          {
+            "id": 139439935530,
+            "name": "deck (lvs)",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/45680632021/job/139439935530",
+            "failed_steps": []
+          },
+          {
+            "id": 139439935828,
+            "name": "deck (magic-drc)",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/45680632021/job/139439935828",
+            "failed_steps": [
+              "Check authenticated physical checkpoint"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "open": [
+    "Setup and hold closure with full original timing coverage, SRAM input transition limits and inherited timing annotation coverage",
+    "Full IHP DRC and native SRAM-inclusive top-port LVS on the selected final GDS",
+    "Full-chip floating-fill-aware extraction and matched post-fill STA",
+    "Physical PHY, pad and package integration, production test and external foundry acceptance"
+  ],
+  "top_lvs_schematic": {
+    "native_top_cdl_export": {
+      "odb": "244ef2f8b945ed8dffcd45a181d5727a8a051032d7cd9caa336246abcb2a2f16",
+      "gds": "80f87421a9b6d0c85f7fa2e03c9a35bddc5fba706633daae7c9211268a9b3b4b",
+      "def_sha256": "a48ac5ceb07d6d393592ee36d9752e44ed7185ab900ce0be84d31a226f9588a2",
+      "cdl": "58f5d99c9282d91c4cdc3665d068d5ff91a36bf911117501343ac13f197194a5",
+      "bytes": 15397283,
+      "tcl": "a69fa5fbb264bb0a5db51d5bca921523f3ca08e182a14383f46cb7062f706385",
+      "log": "bcdf5fb6570ce26cd4540119e37edd0388ddfd399ed5332c86aa50dbd1cf01a3",
+      "resource_ceiling_bytes": 2306867200,
+      "peak_rss_kib": 248896,
+      "checked_status": "native CDL written; connectivity audit required"
+    },
+    "official_library_views": {
+      "commit": "c4b8b4e5e7a05f375cca3815d51b3a37721fbf5c",
+      "upstream": "IHP-GmbH/IHP-Open-PDK",
+      "source_config": "0824975a168b670c839e2132b583c700079fd7602cb4c33de7de368c92c1b604",
+      "normal_flow_RUN_LVS": 0,
+      "files": {
+        "ihp-sg13g2/libs.ref/sg13g2_stdcell/cdl/sg13g2_stdcell.cdl": {
+          "sha256": "3d83e2f99a5c638ebcf947cd1c27b8365024fbe921970a48bc7658e7bdeee1b7",
+          "git_blob": "782eb876931a7751d79bc1db8d8c25654bb548f5",
+          "bytes": 86148
+        },
+        "ihp-sg13g2/libs.ref/sg13g2_sram/cdl/RM_IHPSG13_1P_2048x64_c2_bm_bist.cdl": {
+          "sha256": "734647f8383209c7e08fc8e66a2914a3acaa33e1848b9ff33b6a4a2ed3c2ec61",
+          "git_blob": "f6fc8e8e89d04ec5530f93f1c63f9e5200ceace8",
+          "bytes": 1296737
+        },
+        "ihp-sg13g2/libs.ref/sg13g2_sram/cdl/RM_IHPSG13_1P_1024x32_c2_bm_bist.cdl": {
+          "sha256": "58561ee0e35e4b77191318aa5ac7924e64550d9ae797c9b6d3f35ff25b540302",
+          "git_blob": "b35e6fad6d069415cb52e25acb99a2ced464a142",
+          "bytes": 588268
+        },
+        "ihp-sg13g2/libs.ref/sg13g2_sram/cdl/RM_IHPSG13_2P_256x16_c2_bm_bist.cdl": {
+          "sha256": "1b307d5bd84ba57087717c1d1e631959352c6d20a27167b3ed08f637e3d312a8",
+          "git_blob": "eb4e99f1efa5238ae4080ece63f5d6bd4463cbaa",
+          "bytes": 415685
+        }
+      }
+    },
+    "all_instance_terminal_check": {
+      "named_pin_connectivity_to_instances_preserved": true,
+      "top_aliases": {
+        "$auto$hilomap.cc:47:hilomap_worker$1704179": {
+          "physical_top_pins": [
+            "alert_major_bus_o",
+            "alert_major_internal_o",
+            "alert_minor_o",
+            "can_bus_off_o",
+            "can_irq_o",
+            "spw_do_o",
+            "spw_irq_o",
+            "spw_so_o"
+          ],
+          "CDL_pins_touching_an_instance": {
+            "alert_major_bus_o": 0,
+            "alert_major_internal_o": 0,
+            "alert_minor_o": 0,
+            "can_bus_off_o": 0,
+            "can_irq_o": 0,
+            "spw_do_o": 0,
+            "spw_irq_o": 0,
+            "spw_so_o": 2051
+          }
+        },
+        "eth_tx_clk_i": {
+          "physical_top_pins": [
+            "eth_gtx_clk_o",
+            "eth_tx_clk_i"
+          ],
+          "CDL_pins_touching_an_instance": {
+            "eth_gtx_clk_o": 0,
+            "eth_tx_clk_i": 1
+          }
+        }
+      },
+      "top_port_names_absent_from_all_instance_nets": [
+        "alert_major_bus_o",
+        "alert_major_internal_o",
+        "alert_minor_o",
+        "can_bus_off_o",
+        "can_irq_o",
+        "can_rx_i",
+        "eth_gtx_clk_o",
+        "spw_di_i",
+        "spw_do_o",
+        "spw_irq_o",
+        "spw_si_i"
+      ],
+      "active_db_net_top_port_alias_count": 8,
+      "native_statement_inventory": {
+        "*": 1,
+        "*.BUSDELIMITER": 1,
+        ".SUBCKT": 1,
+        ".ENDS": 1
+      },
+      "distinct_net_names_relabelled_to_physical_port": 2,
+      "scope": "OpenDB to top-level CDL connectivity with official master terminals; layout-side extraction is independent",
+      "cdl": "58f5d99c9282d91c4cdc3665d068d5ff91a36bf911117501343ac13f197194a5",
+      "odb": "244ef2f8b945ed8dffcd45a181d5727a8a051032d7cd9caa336246abcb2a2f16",
+      "gds": "80f87421a9b6d0c85f7fa2e03c9a35bddc5fba706633daae7c9211268a9b3b4b",
+      "checked_component_instances": 85313,
+      "distinct_instantiated_masters": 47,
+      "top_ports": 354,
+      "pins_compared": 468797,
+      "disconnected_db_iterms": 823,
+      "distinct_synthetic_float_nodes": 823,
+      "sram_instances_by_master": {
+        "RM_IHPSG13_2P_256x16_c2_bm_bist": 16,
+        "RM_IHPSG13_1P_2048x64_c2_bm_bist": 4
+      },
+      "sram_pins_compared": 4860,
+      "ODB_0284_warnings": 433,
+      "distinct_uninstantiated_CDL_subcircuits_warning": 349,
+      "unknown_or_instantiated_masters_warned": 0,
+      "source_top_is_only_subcircuit": true,
+      "CDL_duplicate_non_top_master_names": 42
+    },
+    "real_top_labels": {
+      "source": "80f87421a9b6d0c85f7fa2e03c9a35bddc5fba706633daae7c9211268a9b3b4b",
+      "top": "soc_top",
+      "cdl": "58f5d99c9282d91c4cdc3665d068d5ff91a36bf911117501343ac13f197194a5",
+      "ports": 354,
+      "lvs_layers": "31b0d23d65c900e9ad265520276866d953bc4988020e700092ff8aef7aacbef5",
+      "connections": "d8698e0b7f38cddd1750341e8e72ad020bb9c89fa6d68b82a63c9ddcf1e74ebb",
+      "labels_seen": 354,
+      "names_on_declared_conductor": 354,
+      "same_layer_material_counts": {
+        "(10, 25)": {
+          "text_objects": 343,
+          "touching_same_metal_top_drawing": 343
+        },
+        "(30, 25)": {
+          "text_objects": 9,
+          "touching_same_metal_top_drawing": 9
+        },
+        "(126, 25)": {
+          "text_objects": 2,
+          "touching_same_metal_top_drawing": 2
+        },
+        "(134, 25)": {
+          "text_objects": 2,
+          "touching_same_metal_top_drawing": 2
+        }
+      },
+      "missing_text": [],
+      "missing_material": [],
+      "noncontacting_coordinates": {},
+      "additional_layer_appearances": {}
+    },
+    "naive_model_include_failed": 1,
+    "byte_exact_model_consolidation": {
+      "original_top_cdl": "58f5d99c9282d91c4cdc3665d068d5ff91a36bf911117501343ac13f197194a5",
+      "joined_models_sha256": "6e44e886ca248df9b41df5df38b45adc8d69337e95b3b09c41f3664b8bfc4e3e",
+      "all_original_files_sha256": [
+        "3d83e2f99a5c638ebcf947cd1c27b8365024fbe921970a48bc7658e7bdeee1b7",
+        "734647f8383209c7e08fc8e66a2914a3acaa33e1848b9ff33b6a4a2ed3c2ec61",
+        "58561ee0e35e4b77191318aa5ac7924e64550d9ae797c9b6d3f35ff25b540302",
+        "1b307d5bd84ba57087717c1d1e631959352c6d20a27167b3ed08f637e3d312a8"
+      ],
+      "duplicate_master_names": 42,
+      "redundant_byte_identical_declarations": 84,
+      "unique_definitions": 435,
+      "public_semantic_oracle": "e2af13d90c5c37f03884d422a6ac8de7eb1f62e49b8dbf82452147c2dabda0aa",
+      "all_original_model_bodies_equal": true,
+      "port_lists_and_globals_preserved": true,
+      "negative_model_edits_rejected": 3,
+      "reader_exit": 0,
+      "log_sha256": "61c91a2b2eed64d8550f8a3ebbe9adfdad9b6d636e12bd6343da8bdcae551008",
+      "native_ports": 354,
+      "native_instances": 85313,
+      "physical_alias_groups_in_native_reference": [
+        [
+          {
+            "port": "alert_major_bus_o",
+            "native_connection": [
+              "ALERT_MAJOR_BUS_O",
+              1,
+              0
+            ]
+          },
+          {
+            "port": "alert_major_internal_o",
+            "native_connection": [
+              "ALERT_MAJOR_INTERNAL_O",
+              1,
+              0
+            ]
+          },
+          {
+            "port": "alert_minor_o",
+            "native_connection": [
+              "ALERT_MINOR_O",
+              1,
+              0
+            ]
+          },
+          {
+            "port": "can_bus_off_o",
+            "native_connection": [
+              "CAN_BUS_OFF_O",
+              1,
+              0
+            ]
+          },
+          {
+            "port": "can_irq_o",
+            "native_connection": [
+              "CAN_IRQ_O",
+              1,
+              0
+            ]
+          },
+          {
+            "port": "spw_do_o",
+            "native_connection": [
+              "SPW_DO_O",
+              1,
+              0
+            ]
+          },
+          {
+            "port": "spw_irq_o",
+            "native_connection": [
+              "SPW_IRQ_O",
+              1,
+              0
+            ]
+          },
+          {
+            "port": "spw_so_o",
+            "native_connection": [
+              "SPW_SO_O",
+              1,
+              2051
+            ]
+          }
+        ],
+        [
+          {
+            "port": "eth_gtx_clk_o",
+            "native_connection": [
+              "ETH_GTX_CLK_O",
+              1,
+              0
+            ]
+          },
+          {
+            "port": "eth_tx_clk_i",
+            "native_connection": [
+              "ETH_TX_CLK_I",
+              1,
+              1
+            ]
+          }
+        ]
+      ]
+    },
+    "source_ODB_RCX_vs_CDL_aliases": {
+      "canonical_netlist": "5bcf64dc6e5ec4dca85fd98daaf63f397b13951e27fbd802a5ec681fb697bbea",
+      "spef": "ff8b07d42a442ce5b943274baf1361c1500e0db81a0f8f2be6b29b1a8e7a93c2",
+      "original_CDL": "58f5d99c9282d91c4cdc3665d068d5ff91a36bf911117501343ac13f197194a5",
+      "source_assignments": 10,
+      "groups": {
+        "$auto$hilomap.cc:47:hilomap_worker$1704179": {
+          "ports": [
+            "alert_major_bus_o",
+            "alert_major_internal_o",
+            "alert_minor_o",
+            "can_bus_off_o",
+            "can_irq_o",
+            "spw_do_o",
+            "spw_irq_o",
+            "spw_so_o"
+          ],
+          "source_matches_odb": true,
+          "routed_spef_all_terminals_connected": true,
+          "declared_terminals": 2059,
+          "resistor_records": 4188,
+          "stock_reference_distinct_nets": 8,
+          "named_ports_separated_in_cdl": [
+            "alert_major_bus_o",
+            "alert_major_internal_o",
+            "alert_minor_o",
+            "can_bus_off_o",
+            "can_irq_o",
+            "spw_do_o",
+            "spw_irq_o"
+          ],
+          "cut_leading_to_disconnection": {
+            "port": "alert_major_bus_o",
+            "resistors_removed": 1
+          }
+        },
+        "eth_tx_clk_i": {
+          "ports": [
+            "eth_gtx_clk_o",
+            "eth_tx_clk_i"
+          ],
+          "source_matches_odb": true,
+          "routed_spef_all_terminals_connected": true,
+          "declared_terminals": 3,
+          "resistor_records": 10,
+          "stock_reference_distinct_nets": 2,
+          "named_ports_separated_in_cdl": [
+            "eth_gtx_clk_o"
+          ],
+          "cut_leading_to_disconnection": {
+            "port": "eth_gtx_clk_o",
+            "resistors_removed": 1
+          }
+        }
+      },
+      "exact_gds_labels_and_same_layer_metal": 354,
+      "outcome": "Reference top-port electrical alias audit failed for eight terminals in two groups",
+      "full_LVS_accepted": false
+    },
+    "stock_connect_directive_probe": {
+      "open": {
+        "returncode": 0,
+        "source": "bbfa02ae693464cc430ee2e338a6cada46c1c35abf194ef9a6796fb9c5df5b8b",
+        "log": "d6fa209d512bac7986883ce19e8974a0468b63cd5ed5307dc5bd1cedf8ab416c",
+        "pins": {
+          "A": [
+            "A",
+            1,
+            1
+          ],
+          "A_SECOND": [
+            "A_SECOND",
+            1,
+            0
+          ],
+          "X": [
+            "X",
+            1,
+            1
+          ],
+          "X_SECOND": [
+            "X_SECOND",
+            1,
+            0
+          ]
+        },
+        "intended_two_shorts": false
+      },
+      "connect": {
+        "returncode": 0,
+        "source": "a1ead2597209d7bd5bbd4c37a67fbea19a5e40cba73d9dcbe7afb77fd54f7cab",
+        "log": "e1b1fa6bfc4a0f735c9d500ca762e159b36c607cf4cc5d2bb96f0e10f0daa8be",
+        "pins": {
+          "A": [
+            "A",
+            1,
+            1
+          ],
+          "A_SECOND": [
+            "A_SECOND",
+            1,
+            0
+          ],
+          "X": [
+            "X",
+            1,
+            1
+          ],
+          "X_SECOND": [
+            "X_SECOND",
+            1,
+            0
+          ]
+        },
+        "intended_two_shorts": false
+      },
+      "commented": {
+        "returncode": 0,
+        "source": "0c613be281556b41e72437caa89ecb3d8fdbba3baa905eee82b334e216c30783",
+        "log": "d6fa209d512bac7986883ce19e8974a0468b63cd5ed5307dc5bd1cedf8ab416c",
+        "pins": {
+          "A": [
+            "A",
+            1,
+            1
+          ],
+          "A_SECOND": [
+            "A_SECOND",
+            1,
+            0
+          ],
+          "X": [
+            "X",
+            1,
+            1
+          ],
+          "X_SECOND": [
+            "X_SECOND",
+            1,
+            0
+          ]
+        },
+        "intended_two_shorts": false
+      },
+      "wrong": {
+        "returncode": 0,
+        "source": "fcb15715eac167e6535bebe71320daef47797d869247737d8e6ed63c0dabc8e1",
+        "log": "30bc468c667148d30cb0482308ff8f03aeafbe3b55fd7b672d6e198d817b9eb1",
+        "pins": {
+          "A": [
+            "A",
+            1,
+            1
+          ],
+          "A_SECOND": [
+            "A_SECOND",
+            1,
+            0
+          ],
+          "X": [
+            "X",
+            1,
+            1
+          ],
+          "X_SECOND": [
+            "X_SECOND",
+            1,
+            0
+          ]
+        },
+        "intended_two_shorts": false
+      }
+    },
+    "accepted_full_chip_lvs": false
+  },
+  "verified_code_change": {
+    "base_revision": "3ab7575deabb98f0457446088a05d104828d9c9c",
+    "proof": {
+      "one-MOS": {
+        "source_sha256": "78ab8409ebaf899cffc845df502a3af8db4d4ac580e338d7246fcc6e6c185e15",
+        "native_count": 1,
+        "native_log_sha256": "1db887429c85076b49bf50f88a9ee08a36815c8b925b8da9b3c14c11625dcbe6"
+      },
+      "commented-MOS": {
+        "source_sha256": "c52a3dfc6b19dd1cb99cdbf68ab3ec198ceff7d189c6480580d142c31b41a0a1",
+        "native_count": 0,
+        "native_log_sha256": "e323eadd3b69c1503c37e704c0cd11cb692d7b58a574d73659a5d84f58645c49"
+      },
+      "before": {
+        "parser_sha256": "e2af13d90c5c37f03884d422a6ac8de7eb1f62e49b8dbf82452147c2dabda0aa",
+        "model_and_globals_sha256": "faa8d468aa0f5e129d770e8c924f9e916356f32eee527044f9144d8c59717d28",
+        "fault_in_either_order": [
+          "accepted",
+          "accepted"
+        ]
+      },
+      "after": {
+        "parser_sha256": "70435cb0ce68caf015bdb7b8f48ddcf73d4ee3af3347d7a9a52284d8c9907195",
+        "model_and_globals_sha256": "faa8d468aa0f5e129d770e8c924f9e916356f32eee527044f9144d8c59717d28",
+        "fault_in_either_order": [
+          "rejected",
+          "rejected"
+        ]
+      },
+      "tested_repository_sources": {
+        "hw/soc/flow/transistor_schematic.py": "70435cb0ce68caf015bdb7b8f48ddcf73d4ee3af3347d7a9a52284d8c9907195",
+        "sw/tests/test_transistor_schematic.py": "40f376c267a24595e1179ab5c91d5d20ced4a6b9a62ff47c52ce5e692fad36dd"
+      }
+    },
+    "four_files_make_test": {
+      "tests": 137,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit_sha256": "c8f6026ae04cfe91b86a0b2489dbec3ebc005d60fe7d9702bce4103add9e93ae"
+    },
+    "scope": "CDL duplicate definitions keep logical statement boundaries. Physical data and constraints were produced on the source revision.",
+    "tested_source_commit": "c7ddda2740b55310963d1b7b40c644fa4518ed80"
+  },
+  "ci_license_classification_repair": {
+    "commit": "56ac91d5ed7bb344abd4db4c91ca423ab7a050e2",
+    "original": "3ab7575deabb98f0457446088a05d104828d9c9c",
+    "hosted": 144019222558,
+    "drivers": {
+      "scripts/pcie_timing/por_antenna_diodes.tcl": {
+        "first_commit": "208100e4b135933fecd055587bdfe836da074c19",
+        "original_sha256": "a2a3b11a9031175db9157e1e6af9ed12a94034f8a6ab8f5de3439f4f696e2c69",
+        "current_sha256": "a2a3b11a9031175db9157e1e6af9ed12a94034f8a6ab8f5de3439f4f696e2c69",
+        "grant": "Apache-2.0",
+        "holder": "2026 Hasan Melih Akbulut"
+      },
+      "scripts/pcie_timing/por_route_guides.tcl": {
+        "first_commit": "f544e3128f42de500911bb4face35ac9cde0143f",
+        "original_sha256": "a839a956d324835cf5a4fbfd5c44ecc84380b2cbb3a10bf83058560032ab0317",
+        "current_sha256": "ddf2c79e3fe553ec64d699fd0b2c914c8e5976e20a8d1e04d788359d32a000e1",
+        "grant": "Apache-2.0",
+        "holder": "2026 Hasan Melih Akbulut"
+      },
+      "scripts/pcie_timing/reset_cts_env.tcl": {
+        "first_commit": "8ca416f6c944d15bd51ca79c129d9c4810ef3093",
+        "original_sha256": "e43af83c910fc0527dc26c1af09535f8413ded54dbc0c013d34f10a1e28845f0",
+        "current_sha256": "e43af83c910fc0527dc26c1af09535f8413ded54dbc0c013d34f10a1e28845f0",
+        "grant": "Apache-2.0",
+        "holder": "2026 Hasan Melih Akbulut"
+      },
+      "scripts/pcie_timing/reset_endpoint_slacks.tcl": {
+        "first_commit": "8ca416f6c944d15bd51ca79c129d9c4810ef3093",
+        "original_sha256": "fcec7d8ba31a188ee67e278e31f6b1d33f901f374c0c75722bf25abe3c77b6e8",
+        "current_sha256": "e6ec988090bf355ffc73332a621e338a79d7be45da4a5512fc89147b18eb2b69",
+        "grant": "Apache-2.0",
+        "holder": "2026 Hasan Melih Akbulut"
+      },
+      "scripts/pcie_timing/reset_global_guides.tcl": {
+        "first_commit": "3e3bb70ba62b213a6d12df094e164e4baf87bf45",
+        "original_sha256": "815903b49aea3f8cfbce3a2bc1cef355c6deb922d7bcb806fff9dd136a8aa3bf",
+        "current_sha256": "9135e0b72fcaad303ec856c21e1ecf7c1c557738a717a3513891240f9a0f7805",
+        "grant": "Apache-2.0",
+        "holder": "2026 Hasan Melih Akbulut"
+      },
+      "scripts/pcie_timing/reset_macro_supplies.tcl": {
+        "first_commit": "8ca416f6c944d15bd51ca79c129d9c4810ef3093",
+        "original_sha256": "a117f5cb75527458aef73666b59ba7040947f51851194934a4287f8641299e3e",
+        "current_sha256": "a117f5cb75527458aef73666b59ba7040947f51851194934a4287f8641299e3e",
+        "grant": "Apache-2.0",
+        "holder": "2026 Hasan Melih Akbulut"
+      },
+      "scripts/pcie_timing/reset_physical_clocks.tcl": {
+        "first_commit": "8ca416f6c944d15bd51ca79c129d9c4810ef3093",
+        "original_sha256": "f9b24521f2b0999c0e0f656b64dccd781f984edd4594e303f2b57092f3e05036",
+        "current_sha256": "f9b24521f2b0999c0e0f656b64dccd781f984edd4594e303f2b57092f3e05036",
+        "grant": "Apache-2.0",
+        "holder": "2026 Hasan Melih Akbulut"
+      },
+      "scripts/pcie_timing/reset_tree.tcl": {
+        "first_commit": "3e3bb70ba62b213a6d12df094e164e4baf87bf45",
+        "original_sha256": "f3ecbbb10137be4f623ca6c5dbc7d6df6b3319b952491810beb4ffdcd3f97f32",
+        "current_sha256": "ce6ce8df022082537790890616e3ae0054428c5eb53424010e8af63327746c49",
+        "grant": "Apache-2.0",
+        "holder": "2026 Hasan Melih Akbulut"
+      }
+    },
+    "materialization": {
+      "tree": "da6c77229b6281898ce5bfc129aa7023b2dad8b4",
+      "tracked": 56652,
+      "all_taggable_materialized": 11026,
+      "file_paths": 20925,
+      "unique_blobs": 8504,
+      "unique_bytes": 77524163,
+      "source_blob_sizes_checked": true,
+      "free_before": 1998020608
+    },
+    "strict_spdx": {
+      "tagged": 11026,
+      "path_covered": 45626,
+      "missing": 0,
+      "wrong": 0,
+      "old_wrong": 8,
+      "fault_missing": 1,
+      "fault_wrong": 1
+    },
+    "normal_entry_xml": {
+      "before": {
+        "tests": 27,
+        "errors": 0,
+        "failures": 16,
+        "skipped": 0
+      },
+      "after": {
+        "tests": 50,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      }
+    },
+    "ci_subcommands": {
+      "regmap": {
+        "command": [
+          "regmap/generate.py",
+          "--check"
+        ],
+        "exit": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "memmap": {
+        "command": [
+          "regmap/generate_memmap.py",
+          "--check"
+        ],
+        "exit": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "peripherals": {
+        "command": [
+          "regmap/generate_peripherals.py",
+          "--check"
+        ],
+        "exit": 0,
+        "output_sha256": "52b9eed85a5999c7e98fe590aed1ac39ad706515df0739fa69752b9f33a21900"
+      },
+      "can": {
+        "command": [
+          "regmap/generate_can.py",
+          "--check"
+        ],
+        "exit": 0,
+        "output_sha256": "3224ef66eef747b7c4a9b4d08f86d633d93e2749371a8b21c4bdd71fac1958d4"
+      },
+      "tiny-tapeout": {
+        "command": [
+          "scripts/gen_tt_submission.py",
+          "--check"
+        ],
+        "exit": 0,
+        "output_sha256": "85788231848e60161fb9989e0a142184e978689c6888211cdb8c2e8aa3b6f1b0"
+      },
+      "generator-final-spdx": {
+        "command": [
+          "scripts/spdx_check.py"
+        ],
+        "exit": 0,
+        "output_sha256": "305addc47c429aff266ec200b8077e23862eafc0724bfce0fa9d3dad602de209"
+      },
+      "claims": {
+        "command": [
+          "paper/check_claims.py"
+        ],
+        "exit": 0,
+        "output_sha256": "b75cda2e207ab2e32fe3f394ace6559ff8301af461a7e21d4da9da0da91fd2da"
+      }
+    }
+  }
+}
