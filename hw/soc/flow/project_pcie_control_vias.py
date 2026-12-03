@@ -48,6 +48,12 @@ VIEWS = {
     "65739e2c26ce2f53529ae73ce461b027df646d783986351da5080f88fd64a120": {
         2: "84cba029257d41e42d13d02e37774ed24e8dc8337f2b1b444f82466d5a1244d3",
     },
+    # Fourth-round control with final stock row fillers and M5/TM1/TM2 fill.
+    "763b9c56a73353a9a17075817478d06d2e4049380e1d88f82b4c366c2b071a37": {
+        2: "09ed669437d82772780cfdc31954e19f794fdb630ee94e14754440c2d18254a1",
+        3: "e5ecf014295e8ed12561c8777609f00c8957b78ca7806b185297903660088244",
+        4: "4e64041e1e1acbea09982504a9327475884b8bb972007ff1e06e554436a1e690",
+    },
 }
 # GDSII BOUNDARY, PATH, TEXT, NODE and BOX have distinct type records.
 TYPE_RECORD = {0x08: 0x0e, 0x09: 0x0e, 0x0c: 0x16, 0x15: 0x2a, 0x2d: 0x2e}
