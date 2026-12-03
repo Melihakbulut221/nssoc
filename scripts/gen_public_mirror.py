@@ -254,15 +254,20 @@ def redact_fragment(text, rel, pattern, replacement, marker, why):
     return redacted
 
 
-def build():
-    """Return the mirror as {relative path: bytes}."""
+def payload_bytes(source):
+    return source.read_bytes() if isinstance(source, Path) else source
+
+
+def build_sources():
+    """Index unchanged working-tree files and materialise the redactions."""
     files = {}
     for rel in tracked():
         if rel in HELD_FILES:
             continue
         src = ROOT / rel
         try:
-            files[rel] = src.read_bytes()
+            src.stat()
+            files[rel] = src
         except FileNotFoundError:
             continue
 
@@ -280,7 +285,7 @@ def build():
                       + text[b:]).encode()
 
     for rel, pattern, replacement, marker, why in HELD_FRAGMENTS:
-        text = files[rel].decode("utf-8")
+        text = payload_bytes(files[rel]).decode("utf-8")
         files[rel] = redact_fragment(
             text, rel, pattern, replacement, marker, why).encode()
 
@@ -306,7 +311,7 @@ def build():
             "script rewrites a sentence in it that is FALSE in the mirror, "
             "so its absence is a defect and not a no-op. If the workflows "
             "have moved again, re-read them and update this block.")
-    text = files[wf].decode()
+    text = payload_bytes(files[wf]).decode()
     marker = "# The two environment differences are handled by the script"
     if marker not in text:
         raise SystemExit(
@@ -399,7 +404,7 @@ def build():
     ):
         if log not in files:
             continue
-        lines = files[log].decode("utf-8").split("\n")
+        lines = payload_bytes(files[log]).decode("utf-8").split("\n")
         out, seen_header = [], False
         for line in lines:
             if not line or line.startswith("#"):
@@ -415,19 +420,28 @@ def build():
             out.append("\t".join(col))
         files[log] = (note + "\n".join(out)).encode()
 
-    readme = files["README.md"].decode()
+    readme = payload_bytes(files["README.md"]).decode()
     files["README.md"] = (readme.rstrip() + "\n"
                           + MIRROR_README_NOTE.format(rev=head_rev())).encode()
     return files
 
 
-def write(out, files):
+def build():
+    """Return the mirror as {relative path: bytes} for in-memory callers."""
+    return {rel: payload_bytes(source) for rel, source in build_sources().items()}
+
+
+def write(out, files, *, digest=None):
     out.mkdir(parents=True, exist_ok=True)
     execs = executable_paths()
-    for rel, data in sorted(files.items()):
+    for rel in sorted(files):
+        data = payload_bytes(files[rel])
         p = out / rel
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_bytes(data)
+        if digest is not None:
+            digest.update(rel.encode())
+            digest.update(data)
         # The mode is part of the file. See executable_paths().
         p.chmod(0o755 if rel in execs else 0o644)
     return len(files)
@@ -450,11 +464,11 @@ def check_modes(out, files):
 
 def check(out, files):
     bad = check_modes(out, files)
-    for rel, data in sorted(files.items()):
+    for rel in sorted(files):
         p = out / rel
         if not p.is_file():
             bad.append(f"missing: {rel}")
-        elif p.read_bytes() != data:
+        elif p.read_bytes() != payload_bytes(files[rel]):
             bad.append(f"differs: {rel}")
     # Ignore what a run inside the mirror leaves behind. Reporting a
     # .pytest_cache as "not generated" would train a reader to skim this
@@ -486,7 +500,7 @@ def main():
     out = Path(args.out).resolve()
     if out == ROOT:
         raise SystemExit("--out must not be this repository")
-    files = build()
+    files = build_sources()
 
     if args.check:
         bad = check(out, files)
@@ -496,12 +510,10 @@ def main():
         print(f"{out} matches the generator ({len(files)} files)")
         return 0
 
-    n = write(out, files)
-    digest = hashlib.sha256(
-        b"".join(k.encode() + files[k] for k in sorted(files))
-    ).hexdigest()
+    digest = hashlib.sha256()
+    n = write(out, files, digest=digest)
     print(f"{n} files written to {out}")
-    print(f"tree digest {digest[:16]}")
+    print(f"tree digest {digest.hexdigest()[:16]}")
     print(f"source revision {head_rev()[:12]}")
 
     if args.commit:
