@@ -116,13 +116,16 @@ def frozen_hold_inputs(request):
         ("test_explicit_hold.py", "test_frozen_chain_preserves_rejected_parent_and_all_six_guards"): "m",
         ("test_hold_ablation.py", "test_exact_parent_and_reusable_sources_remain_frozen"): "m",
     }
-    method = targets.get((request.path.name, request.node.name))
+    pair_positive = (request.path.name, request.node.name) == (
+        "test_pair_hold.py", "test_exact_existing_single_producer_and_all_history")
+    method = "m" if pair_positive else targets.get((request.path.name, request.node.name))
     if method is None:
         return
     tmp_path_factory = request.getfixturevalue("tmp_path_factory")
     root = module.ROOT
     lock = getattr(module, method).LOCK
     snapshot = tmp_path_factory.mktemp("hold-producer")
+    pair_inputs = tmp_path_factory.mktemp("pair-live-inputs") if pair_positive else None
     locks = [lock]
     if method == "m" and hasattr(module.m, "pair"):
         locks.append(module.m.pair.LOCK)
@@ -132,12 +135,20 @@ def frozen_hold_inputs(request):
         target = snapshot / manifest
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(source.read_bytes())
+        if pair_inputs is not None:
+            pair_manifest = pair_inputs / manifest
+            pair_manifest.parent.mkdir(parents=True, exist_ok=True)
+            pair_manifest.write_bytes(target.read_bytes())
         row = json.loads(target.read_bytes())
         for name, pin in (row["frozen_method_pins"] | row.get("reuse_method_pins", {})).items():
             live = root / name
             assert live.is_file() and not live.is_symlink(), name
             data = live.read_bytes()
-            if name.startswith(".github/workflows/"):
+            if name == "scripts/timing_process_guard.py":
+                revision = row["producer"]["source_commit"]
+                store = historical_git_dir(tmp_path_factory, root, revision)
+                data = subprocess.check_output(["git", "--git-dir", store, "show", f"{revision}:{name}"])
+            elif name.startswith(".github/workflows/"):
                 assert matches_dispatch_update(data, pin), name
                 data = data.replace(PUSH + FILTER, PUSH, 1)
             elif name == "hw/soc/flow/check_eco_logic_clones.py":
@@ -150,7 +161,12 @@ def frozen_hold_inputs(request):
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_bytes(data)
             getattr(module, method).common.verify_file(dest, pin)
-    request.getfixturevalue("monkeypatch").setattr(module, "ROOT", snapshot)
+            if pair_inputs is not None:
+                # The pair test independently verifies the live dispatch filters and connector model.
+                pair_file = pair_inputs / name
+                pair_file.parent.mkdir(parents=True, exist_ok=True)
+                pair_file.write_bytes(data if name == "scripts/timing_process_guard.py" else live.read_bytes())
+    request.getfixturevalue("monkeypatch").setattr(module, "ROOT", pair_inputs or snapshot)
 
 
 @pytest.fixture(autouse=True)
