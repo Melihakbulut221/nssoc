@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: CERN-OHL-W-2.0
 `default_nettype none
 // 2048x16 FIFO memory: eight physical 256x16 true dual-port SRAMs.
-// No switched clocks. POR -> March A -> B reads A's zeros -> March B ->
-// A reads B's zeros -> release. Sticky completion/failure crosses via 2 FFs.
+// On POR each port runs its full March test and the peer checks its zeros.
+// Between these tests A writes the logical row number and B checks it. This
+// distinguishes two bijective but different port address maps before release.
 // Missing either clock prevents release. Functional reset/flush does not rerun
 // the destructive test. All 16 physical bits are tested (including unused bits).
 // SOC_ETH_FIFO_RDREG (docs/combined-timing.md): every bank's output is
@@ -36,12 +37,14 @@ module soc_eth_fifo_sram (
     always @(posedge rclk_i or negedge por_ni)
         if (!por_ni) rp <= 0; else rp <= {rp[0],1'b1};
     wire adone, afail, aabort, bdone, bfail, babort;
+    wire signature_req, signature_done, signature_failed;
+    wire [10:0] signature_read_addr;
     wire axdone, axfail, bxdone, bxfail;
     (* ASYNC_REG = "TRUE" *) reg [1:0] a_done_r, a_fail_r, b_done_w, b_fail_w, release_r;
     wire a_finished = adone;
     wire a_failed = afail || aabort;
-    wire b_finished = (bxdone && bxfail) || bdone;
-    wire b_failed = bxfail || bfail || babort;
+    wire b_finished = bxfail || signature_failed || bdone;
+    wire b_failed = bxfail || signature_failed || bfail || babort;
     always @(posedge rclk_i or negedge por_ni) begin
         if (!por_ni) begin a_done_r<=0; a_fail_r<=0; release_r<=0; end
         else begin
@@ -82,12 +85,45 @@ module soc_eth_fifo_sram (
 `endif
         .clk_i(rclk_i), .rst_ni(rp[1]), .start_i(a_done_r[1] && !a_fail_r[1]),
         .rdata_i(bq), .req_o(bxreq), .addr_o(bxa), .done_o(bxdone), .failed_o(bxfail));
+    // Give A exclusive access only after B has checked every zero from A's
+    // March. B reads the address signature only after A's last write edge.
+    (* ASYNC_REG = "TRUE" *) reg [1:0] zeros_checked_w, signature_written_r;
+    reg [10:0] signature_write_addr;
+    reg signature_written;
+    wire signature_write = wp[1] && zeros_checked_w[1] && !signature_written;
+    always @(posedge wclk_i or negedge por_ni) begin
+        if (!por_ni) begin
+            zeros_checked_w <= 0;
+            signature_write_addr <= 0;
+            signature_written <= 0;
+        end else begin
+            zeros_checked_w <= {zeros_checked_w[0], bxdone && !bxfail};
+            if (signature_write) begin
+                if (&signature_write_addr)
+                    signature_written <= 1'b1;
+                else
+                    signature_write_addr <= signature_write_addr + 1'b1;
+            end
+        end
+    end
+    always @(posedge rclk_i or negedge por_ni) begin
+        if (!por_ni) signature_written_r <= 0;
+        else signature_written_r <= {signature_written_r[0], signature_written};
+    end
+    soc_sram_zero_check #(.PIPELINE_COMPARE(1), .CHECK_ADDRESS(1)
+`ifdef SOC_ETH_FIFO_RDREG
+        , .READ_LATENCY(2)
+`endif
+    ) u_check_signature (
+        .clk_i(rclk_i), .rst_ni(rp[1]), .start_i(signature_written_r[1]),
+        .rdata_i(bq), .req_o(signature_req), .addr_o(signature_read_addr),
+        .done_o(signature_done), .failed_o(signature_failed));
 `ifdef SOC_ETH_FIFO_RDREG
     soc_sram_mbist #(.WIDTH(16), .DEPTH(2048), .ADDR_WIDTH(11), .READ_LATENCY(2), .PIPELINE_COMPARE(1)) u_b (
 `else
     soc_sram_mbist #(.WIDTH(16), .DEPTH(2048), .ADDR_WIDTH(11), .PIPELINE_COMPARE(1)) u_b (
 `endif
-        .clk_i(rclk_i), .rst_ni(rp[1]), .start_i(bxdone && !bxfail), .abort_i(1'b0),
+        .clk_i(rclk_i), .rst_ni(rp[1]), .start_i(signature_done && !signature_failed), .abort_i(1'b0),
         .rdata_i(bq), .req_o(breq), .we_o(bwe), .addr_o(ba), .wdata_o(bwd),
         .busy_o(), .done_o(bdone), .failed_o(bfail), .aborted_o(babort),
         .fail_addr_o(), .fail_expected_o(), .fail_actual_o(), .fail_phase_o(), .fail_background_o());
@@ -98,6 +134,12 @@ module soc_eth_fifo_sram (
 `endif
         .clk_i(wclk_i), .rst_ni(wp[1]), .start_i(b_done_w[1] && !b_fail_w[1]),
         .rdata_i(aq), .req_o(axreq), .addr_o(axa), .done_o(axdone), .failed_o(axfail));
+    wire a_test_req = areq || axreq || signature_write;
+    wire a_test_we = awe || signature_write;
+    wire [10:0] a_test_addr = !adone ? aa : (signature_written ? axa : signature_write_addr);
+    wire [15:0] a_test_data = signature_write ? {5'b0, signature_write_addr} : awd;
+    wire b_test_req = breq || bxreq || signature_req;
+    wire [10:0] b_test_addr = !bxdone ? bxa : (signature_done ? ba : signature_read_addr);
 `ifdef SOC_ETH_FIFO_WRREG
     // The functional write is taken into registers in its cycle (one-hot
     // bank enable, row, data) and written at the next write-clock edge, so
@@ -164,21 +206,21 @@ module soc_eth_fifo_sram (
     reg b_func_q;
     always @(posedge rclk_i or negedge por_ni)
         if (!por_ni) b_func_q <= 1'b0; else b_func_q <= b_functional;
-    wire am = areq || axreq || wq_val;
-    wire bm = breq || bxreq || (b_func_q && ren_i);
-    wire aw = awe || wq_val;
+    wire am = a_test_req || wq_val;
+    wire bm = b_test_req || (b_func_q && ren_i);
+    wire aw = a_test_we || wq_val;
     wire bw = bwe;
-    wire [10:0] addr_a = adone ? axa : aa;
-    wire [10:0] addr_b = b_func_q ? raddr_i : (bxdone ? ba : bxa);
+    wire [10:0] addr_a = a_test_addr;
+    wire [10:0] addr_b = b_func_q ? raddr_i : b_test_addr;
     // Port A's data multiplexer is per bank (wq_sel), at the macro pins.
 `else
-    wire am = areq || axreq || (a_functional && wen_i);
-    wire bm = breq || bxreq || (b_functional && ren_i);
-    wire aw = awe || (a_functional && wen_i);
+    wire am = a_test_req || (a_functional && wen_i);
+    wire bm = b_test_req || (b_functional && ren_i);
+    wire aw = a_test_we || (a_functional && wen_i);
     wire bw = bwe;
-    wire [10:0] addr_a = a_functional ? waddr_i : (adone ? axa : aa);
-    wire [10:0] addr_b = b_functional ? raddr_i : (bxdone ? ba : bxa);
-    wire [15:0] data_a = a_functional ? wdata_i : awd;
+    wire [10:0] addr_a = a_functional ? waddr_i : a_test_addr;
+    wire [10:0] addr_b = b_functional ? raddr_i : b_test_addr;
+    wire [15:0] data_a = a_functional ? wdata_i : a_test_data;
 `endif
     wire [15:0] bank_a [0:7];
     wire [15:0] bank_b [0:7];
@@ -233,9 +275,9 @@ module soc_eth_fifo_sram (
     generate for (bank=0; bank<8; bank=bank+1) begin: g_bank
         RM_IHPSG13_2P_256x16_c2_bm_bist u_mem (
 `ifdef SOC_ETH_FIFO_WRREG
-            .A_CLK(wclk_i), .A_MEN(((areq || axreq) && addr_a[10:8]==3'(bank)) || wq_men[bank]),
-            .A_WEN(awe || wq_sel[bank]), .A_REN(!(awe || wq_sel[bank])),
-            .A_ADDR(wq_sel[bank] ? wq_row : addr_a[7:0]), .A_DIN(wq_sel[bank] ? wq_data : awd),
+            .A_CLK(wclk_i), .A_MEN((a_test_req && addr_a[10:8]==3'(bank)) || wq_men[bank]),
+            .A_WEN(a_test_we || wq_sel[bank]), .A_REN(!(a_test_we || wq_sel[bank])),
+            .A_ADDR(wq_sel[bank] ? wq_row : addr_a[7:0]), .A_DIN(wq_sel[bank] ? wq_data : a_test_data),
 `else
             .A_CLK(wclk_i), .A_MEN(am && addr_a[10:8]==3'(bank)),
             .A_WEN(aw), .A_REN(!aw), .A_ADDR(addr_a[7:0]), .A_DIN(data_a),
