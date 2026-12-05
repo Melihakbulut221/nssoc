@@ -138,6 +138,35 @@ def def_args(tmp_path, text=ROUTED_DEF):
     return {"def_path": path, "def_sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
 
 
+@pytest.mark.parametrize("section,declaration", [
+    ("*CAP", "*N {node} *C 2387.52 1503.60"),
+    ("*RES", "2 {node} 0.03"),
+    ("*RES", "2 {node} other:8 0.03"),
+])
+def test_local_parasitic_node_requires_a_resistive_path(tmp_path, section, declaration):
+    path = tmp_path / "parasitic.spef"
+    physical = def_args(tmp_path)
+    # The remote coupling node belongs to a different, fully connected resistor network.
+    other = SECOND_NET.replace("1 second:Q out_pin 1.0",
+                               "1 second:Q other:8 0.4\n2 other:8 out_pin 0.6")
+    original = SPEF.replace(section, declaration + "\n" + section)
+    if section == "*RES":
+        original = original.replace("*D_NET *1 0.20", "*D_NET *1 0.23")
+    joined = original.format(node="*1:7") + other
+    positive = run(path, joined, expected_nets=2, **physical)
+    assert positive["disconnected_nets"] == positive["terminal_mismatches"] == {}
+
+    floating = original.format(node="*1:9") + other
+    negative = run(path, floating, expected_nets=2, **physical)
+    assert negative["terminal_mismatches"] == {}
+    assert negative["disconnected_nets"] == {
+        "rx_data[2]": [{"nodes": 3, "terminals": ["bank[5]:DIN[2]", "input_pin"]},
+                       {"nodes": 1, "terminals": []}]}
+
+    repaired = floating.replace("*END", "3 *1:7 *1:9 0.01\n*END", 1)
+    assert run(path, repaired, expected_nets=2, **physical)["disconnected_nets"] == {}
+
+
 def test_equal_count_wrong_pin_membership_fails_even_when_every_resistor_is_connected(tmp_path):
     path = tmp_path / "chip.spef"
     original = SPEF + SECOND_NET

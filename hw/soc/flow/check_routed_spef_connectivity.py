@@ -124,10 +124,10 @@ def routed_def_terminals(path, top, expected_sha256):
                     "routed_terminals": sum(map(len, routed.values()))}
 
 
-def disconnected(net, terminals, graph):
+def disconnected(net, terminals, graph, local_nodes):
     if not terminals:
         raise ValueError(f"{net} has no declared terminals")
-    remaining = set(terminals).union(graph)
+    remaining = terminals.union(graph, local_nodes)
     groups = []
     while remaining:
         start = remaining.pop()
@@ -202,13 +202,14 @@ def audit(path, *, top, expected_nets, expected_sha256, def_path=None, def_sha25
                     raise ValueError(f"Duplicate distributed net {net}")
                 seen.add(net)
                 terminals, graph = set(), defaultdict(set)
+                local_nodes = set()
                 section = None
             elif kind in ("*R_NET", "*R_PNET", "*D_PNET"):
                 raise ValueError(f"Unsupported SPEF network {kind}")
             elif kind == "*END":
                 if net is None or len(fields) != 1:
                     raise ValueError("Unexpected net end")
-                islands = disconnected(net, terminals, graph)
+                islands = disconnected(net, terminals, graph, local_nodes)
                 if islands:
                     failures[net] = islands
                 if physical is not None:
@@ -239,7 +240,7 @@ def audit(path, *, top, expected_nets, expected_sha256, def_path=None, def_sha25
                         raise ValueError(f"Malformed internal-node coordinates on {net}")
                     # Different model nodes can occupy the same layout coordinate.
                     # Only an explicit resistor establishes conduction between them.
-                    identifier(fields[1], names)
+                    local_nodes.add(identifier(fields[1], names))
                 elif section == "*RES" and kind.isdigit() and len(fields) == 4:
                     a, b = (identifier(f, names) for f in fields[1:3])
                     ohms = float(fields[3])
@@ -251,7 +252,11 @@ def audit(path, *, top, expected_nets, expected_sha256, def_path=None, def_sha25
                     if not math.isfinite(float(fields[-1])):
                         raise ValueError(f"Invalid capacitance on {net}")
                     for token in fields[1:-1]:
-                        identifier(token, names)
+                        node = identifier(token, names)
+                        # A grounded capacitor is local. A coupling capacitor may refer
+                        # to a neighbouring net; only this net's numbered nodes belong here.
+                        if len(fields) == 3 or (len(node) == 2 and node[0] == net and node[1].isdecimal()):
+                            local_nodes.add(node)
                 else:
                     raise ValueError(f"Unexpected {section} record on {net}")
     if net is not None or len(seen) != expected_nets or sha.hexdigest() != expected_sha256:
