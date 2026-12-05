@@ -190,6 +190,10 @@ jobs:
           hw/.venv/bin/pip install -r hw/requirements.txt -r sw/requirements.txt
           echo "$PWD/hw/.venv/bin" >> "$GITHUB_PATH"
           make soc-rtl-prepare PYTHON="$PWD/hw/.venv/bin/python" INTERFACE_PYTHON="$PWD/hw/.venv/bin/python"
+      - name: Verify RX arbitration, credits, reset and backpressure
+        run: |
+          mkdir -p hw/soc/out/pcie-cpu-integration
+          make test PY="$PWD/hw/.venv/bin/python" PYTEST_ARGS="sw/tests/test_pcie_rx_transaction_contract.py sw/tests/test_pcie_fc_refresh.py --basetemp=hw/soc/out/pcie-cpu-integration/rx-contracts --junitxml=hw/soc/out/pcie-cpu-integration/rx-contracts.xml"
       - name: Real CPU and PCIe packet traffic with actual decode faults
         run: |
           python3 scripts/check_pcie_soc.py --out hw/soc/out/pcie-cpu-integration/positive --iverilog-dir "$(dirname "$(command -v iverilog)")"
@@ -198,7 +202,7 @@ jobs:
         run: |
           python3 scripts/check_pcie_ethernet_soc.py --out hw/soc/out/pcie-cpu-integration/ethernet-same-clock --iverilog-dir "$(dirname "$(command -v iverilog)")"
           python3 scripts/check_pcie_ethernet_soc.py --async-pcie --out hw/soc/out/pcie-cpu-integration/ethernet-async-pcie --iverilog-dir "$(dirname "$(command -v iverilog)")"
-          python3 -m pytest -q sw/tests/test_pcie_ethernet_soc.py sw/tests/test_pcie_apb_cdc.py sw/tests/test_pcie_apb_cdc_constraints.py sw/tests/test_pcie_soc_constraints.py sw/tests/test_pcie_credit_equivalence.py sw/tests/test_pcie_chip_timing_equivalence.py sw/tests/test_soc_sram_mbist.py --basetemp=hw/soc/out/pcie-cpu-integration/joint-mutations
+          python3 -m pytest -q sw/tests/test_pcie_ethernet_soc.py sw/tests/test_pcie_apb_cdc.py sw/tests/test_pcie_apb_cdc_constraints.py sw/tests/test_pcie_soc_constraints.py sw/tests/test_pcie_credit_equivalence.py sw/tests/test_pcie_chip_timing_equivalence.py sw/tests/test_soc_sram_mbist.py --basetemp=hw/soc/out/pcie-cpu-integration/joint-mutations --junitxml=hw/soc/out/pcie-cpu-integration/joint-mutations.xml
       - name: Preserve full integration logs and source pins
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

@@ -1,0 +1,402 @@
+{
+  "source_revision": "1bcc2cc189678a2e54f4a400f1e4c5287ad0858a",
+  "implementation_source_sha256": {
+    "hw/soc/rtl/dft/soc_eth_fifo_sram.v": "6dd1016df18f384bcbd84aa069e4d43dee1f294efeed00e714b36151990eeb8a",
+    "hw/soc/rtl/dft/soc_sram_zero_check.v": "ca91b07263c24d9f95e74d047d2043c465b95e6e7fd45728b03e2c147bcb6be0",
+    "hw/soc/tb/tb_eth_fifo_mbist.v": "aa5176a5f30232d852bd0ac3a8c7fe9de406f5eb8e8ae863d97427b08e246799",
+    "hw/soc/tb/tb_eth_mbist_address_pads.v": "95ecae5092606d01e4f423c7c13e8e68495e3ce5734766f494ea409cd7f67612",
+    "scripts/check_eth_mbist_address_pins.py": "6fc1fdf27c846f8bc416cf28500c27c2315c3f129aac0c87ac996937b2c7dbe7",
+    "scripts/check_eth_mbist_address_pads.py": "32689431de3a7ce2022389ac2c0979e9a3b079e38974fd4ee14f44fa5baa3b85",
+    "hw/soc/flow/pcie_routed_driver_eco.tcl": "31caa1aac40de955ebe7e33e966f1a89f268c5b0f9ba27c14b1687e44604dd68",
+    "hw/soc/flow/measure_pcie_routed_driver.tcl": "2eb86ed36a9cb16c5727753a0484a08d098dc300d46c2311c34291b365cf193e",
+    "sw/tests/test_soc_sram_zero_check.py": "172de7d8bc03180c336c0c6411694f19e8b13c31b1fa41ad28db9c55ed9fb04c"
+  },
+  "pcie_enabled_soc_top": {
+    "profile": "Independent routed 20261009 pre-DFT-change reference",
+    "source_directory": "https://github.com/Melihakbulut221/nssoc/tree/1bcc2cc189678a2e54f4a400f1e4c5287ad0858a/hw/soc/pcie-evidence/20261009-routed-rc-baseline",
+    "archive_sha256": "c306c89ac31fd37018740deb988c011ee15553d38d4d47608ece10bff8f8266f",
+    "archive_inputs": {
+      "soc.odb": {
+        "archive_member": "hw/soc/out/pcie-route-congestion-20261009/routing13-config01/runs/postgrt13-01/15-odb-cellfrequencytables/soc_top.odb",
+        "sha256": "066c95c2757e53ee154a528e67c770b9c4de5b0bfb93cd5d58c68cc78299ea24"
+      },
+      "soc.sdc": {
+        "archive_member": "hw/soc/out/pcie-route-congestion-20261009/routing13-config01/runs/postgrt13-01/14-openroad-fillinsertion/soc_top.sdc",
+        "sha256": "1f682d5666588e247a342ca2c3232fb5b49510bed07baab4110842107f213951"
+      },
+      "soc.spef": {
+        "archive_member": "hw/soc/out/pcie-route-congestion-20261009/routing13-config01/runs/postgrt13-01/16-openroad-rcx/nom/soc_top.nom.spef",
+        "sha256": "9b7f3683da15bdecb514908538c0f022e7ae32a6d8ae6e5cec0bb8112387c945"
+      }
+    },
+    "openroad_git": "dcf36133a369abc8f3c5e5738cd4d82e4903c0e0",
+    "pdk_git": "c4b8b4e5e7a05f375cca3815d51b3a37721fbf5c",
+    "toolpath": "The physical ECO and measurement entry points are in hw/soc/flow.",
+    "rc": "Fresh nominal IHP OpenRCX for each ODB, then propagated clocks with original SDC. PVT-specific standard-cell and SRAM Liberty hashes are required by measure_pcie_routed_driver.tcl.",
+    "odb_and_spef": {
+      "control": {
+        "odb_sha256": "066c95c2757e53ee154a528e67c770b9c4de5b0bfb93cd5d58c68cc78299ea24",
+        "measured_spef_sha256": "c77a3fd3947abd0339924e5542352690ef50609a4167794d26facde5bf7f2b7a",
+        "replay_spef_sha256": "c455b5b737c5d26293a69c0d904ad65cf54c73a8875c1c03a14776e8109d3e26",
+        "spef_excluding_DATE_sha256": "96539e682a7c51705a8921a25e606cc61cf68d418a13462556d42ba89c2238bb",
+        "placement_legal": true,
+        "routed": true,
+        "native_antenna_net_violations": 0,
+        "native_antenna_pin_violations": 0
+      },
+      "final": {
+        "odb_sha256": "cacd7687346c70d8febb24f583fd064c28e7125196a7d50688bf19bc10163772",
+        "measured_spef_sha256": "530b0f874d902ae068b5ba81dbc6ead6867ece2d48c814f23ff7ff0ef875008e",
+        "replay_spef_sha256": "65c8545db48cd51180aaae11c42609d78363f1948acd36744474121a7d4cf0e9",
+        "spef_excluding_DATE_sha256": "c125af68e60753d934d3bc22796afe269e9ca5f7696f2c787151983d60749938",
+        "placement_legal": true,
+        "routed": true,
+        "native_antenna_net_violations": 0,
+        "native_antenna_pin_violations": 0
+      }
+    },
+    "extracted_timing_ns": {
+      "slow": {
+        "control": {
+          "endpoints": 23546,
+          "per_pin_replay_tsv_sha256": "3decc5d95a1dc127b92a3ed09b10f17a40e6391326ea75d42a731e061948794a",
+          "sta_log_sha256": "c989b8676ce615ad7988497cf5fe9324bd863645218f0a8984dc01aa3468d30b",
+          "hold": {
+            "wns_ns": -0.125113257,
+            "negative_endpoints": 2,
+            "worst_endpoint": "$auto$ff.cc:337:slice$1168632/D"
+          },
+          "setup": {
+            "wns_ns": -13.556858242,
+            "negative_endpoints": 9601,
+            "worst_endpoint": "$auto$ff.cc:337:slice$1158493/D"
+          }
+        },
+        "final": {
+          "endpoints": 23546,
+          "per_pin_replay_tsv_sha256": "858823cd112306a1d3bc68238837e62ebc117806b06f0e0c8efc1da1a32ba8d9",
+          "sta_log_sha256": "4e73203a965aff9888431dbc82ab7289150b90ec30ce34ea15fbfee17d2af1b9",
+          "hold": {
+            "wns_ns": -0.125113257,
+            "negative_endpoints": 2,
+            "worst_endpoint": "$auto$ff.cc:337:slice$1168632/D"
+          },
+          "setup": {
+            "wns_ns": -10.078563158,
+            "negative_endpoints": 9601,
+            "worst_endpoint": "$auto$ff.cc:337:slice$1158493/D"
+          }
+        },
+        "hold_newly_negative": 0,
+        "hold_recovered": 0,
+        "setup_newly_negative": 0,
+        "setup_recovered": 0
+      },
+      "typical": {
+        "control": {
+          "endpoints": 23546,
+          "per_pin_replay_tsv_sha256": "f8c14d1057c0ee0bf394046bd2dc604095f1fda2610b5879ccfe1cbb884e384a",
+          "sta_log_sha256": "a68b633503a8d1096e4cf62b234ba6978e3ab6f0b24ccde54f993464e2f51a92",
+          "hold": {
+            "wns_ns": -0.420728464,
+            "negative_endpoints": 33,
+            "worst_endpoint": "$auto$ff.cc:337:slice$1168632/D"
+          },
+          "setup": {
+            "wns_ns": -7.122848735,
+            "negative_endpoints": 5683,
+            "worst_endpoint": "$auto$ff.cc:337:slice$1158493/D"
+          }
+        },
+        "final": {
+          "endpoints": 23546,
+          "per_pin_replay_tsv_sha256": "83b75c76170c55408ad3b54695f2f6015ce40354a13a3aa93f1738e08b415bd0",
+          "sta_log_sha256": "9d5d80f3ac6a38ef5de0aa840e8d7e56ff0e3516d2ea605a070e7139d7306c11",
+          "hold": {
+            "wns_ns": -0.420728464,
+            "negative_endpoints": 33,
+            "worst_endpoint": "$auto$ff.cc:337:slice$1168632/D"
+          },
+          "setup": {
+            "wns_ns": -5.016560198,
+            "negative_endpoints": 5683,
+            "worst_endpoint": "$auto$ff.cc:337:slice$1158493/D"
+          }
+        },
+        "hold_newly_negative": 0,
+        "hold_recovered": 0,
+        "setup_newly_negative": 0,
+        "setup_recovered": 0
+      },
+      "fast": {
+        "control": {
+          "endpoints": 23546,
+          "per_pin_replay_tsv_sha256": "9f93ebbd2376b648c495935f126d9476bfeb16eb607f235deb21e4d52d2c0a8b",
+          "sta_log_sha256": "0458091c3caee6a52e43d1d6435ba932b286b19bb2376d22016779cdc9168d4c",
+          "hold": {
+            "wns_ns": -0.577340303,
+            "negative_endpoints": 123,
+            "worst_endpoint": "$auto$ff.cc:337:slice$1168632/D"
+          },
+          "setup": {
+            "wns_ns": -3.342535676,
+            "negative_endpoints": 1522,
+            "worst_endpoint": "$auto$ff.cc:337:slice$1158493/D"
+          }
+        },
+        "final": {
+          "endpoints": 23546,
+          "per_pin_replay_tsv_sha256": "b1dc8a00af30a2f3135c1f2659913c22d8dbfaa547a78f28202d3bc84bf324b6",
+          "sta_log_sha256": "edf4cd1c3b55d09cc76a719f410a91f5338ac20cf649ffb9cf8f898842b96ed2",
+          "hold": {
+            "wns_ns": -0.577340303,
+            "negative_endpoints": 123,
+            "worst_endpoint": "$auto$ff.cc:337:slice$1168632/D"
+          },
+          "setup": {
+            "wns_ns": -2.125613967,
+            "negative_endpoints": 1515,
+            "worst_endpoint": "$auto$ff.cc:337:slice$1158493/D"
+          }
+        },
+        "hold_newly_negative": 0,
+        "hold_recovered": 0,
+        "setup_newly_negative": 0,
+        "setup_recovered": 7
+      }
+    },
+    "def_scope": {
+      "placement_records_changed": 6,
+      "def_before_COMPONENTS_sha256": "ef60bcc995290c89c412cc3c2afae3afe669d3175fe03d242b4ba0e1a67d2641",
+      "def_after_COMPONENTS_sha256": "29f9d6db04e0a877596d337a70cec39181f89fb04fe4e67df9aa98f608aa5944",
+      "signal_clock_power_routing": "Unchanged canonical DEF outside COMPONENTS. NOR2 and INV drive strength increased; two decap_8 replaced by decap_4, two plain filler records changed or inserted.",
+      "final_def_sha256": "ede05919eaef7f77847d0737dcaf39ca922885eb424da0ee6f7d66b2c03913f4"
+    },
+    "four_state_logic_control": "PASS combinations=16 incorrect_function_rejected=10",
+    "local_gds_contact_checks": {
+      "control_nor": {
+        "neighbor_cells": 13,
+        "contacts": [
+          {
+            "pin": "A",
+            "x_nm": 2565600,
+            "y_nm": 1381800,
+            "native_m1_overlap_nm2": 36100
+          },
+          {
+            "pin": "B",
+            "x_nm": 2566560,
+            "y_nm": 1381800,
+            "native_m1_overlap_nm2": 36100
+          },
+          {
+            "pin": "Y",
+            "x_nm": 2566560,
+            "y_nm": 1380960,
+            "native_m1_overlap_nm2": 36100
+          }
+        ],
+        "unrelated_m1_bridge_rejected": true,
+        "wrong_pin_rejected": true
+      },
+      "control_inv": {
+        "neighbor_cells": 15,
+        "contacts": [
+          {
+            "pin": "A",
+            "x_nm": 2650560,
+            "y_nm": 1737120,
+            "native_m1_overlap_nm2": 36100
+          },
+          {
+            "pin": "Y",
+            "x_nm": 2650080,
+            "y_nm": 1737960,
+            "native_m1_overlap_nm2": 36100
+          }
+        ],
+        "unrelated_m1_bridge_rejected": true,
+        "wrong_pin_rejected": true
+      },
+      "final_nor": {
+        "neighbor_cells": 13,
+        "contacts": [
+          {
+            "pin": "A",
+            "x_nm": 2565600,
+            "y_nm": 1381800,
+            "native_m1_overlap_nm2": 36100
+          },
+          {
+            "pin": "B",
+            "x_nm": 2566560,
+            "y_nm": 1381800,
+            "native_m1_overlap_nm2": 36100
+          },
+          {
+            "pin": "Y",
+            "x_nm": 2566560,
+            "y_nm": 1380960,
+            "native_m1_overlap_nm2": 36100
+          }
+        ],
+        "unrelated_m1_bridge_rejected": true,
+        "wrong_pin_rejected": true
+      },
+      "final_inv": {
+        "neighbor_cells": 16,
+        "contacts": [
+          {
+            "pin": "A",
+            "x_nm": 2650560,
+            "y_nm": 1737120,
+            "native_m1_overlap_nm2": 36100
+          },
+          {
+            "pin": "Y",
+            "x_nm": 2650080,
+            "y_nm": 1737960,
+            "native_m1_overlap_nm2": 36100
+          }
+        ],
+        "unrelated_m1_bridge_rejected": true,
+        "wrong_pin_rejected": true
+      }
+    },
+    "local_rules": "Five native Via1 contacts checked against real M1/M2 landing geometry, V1.a/b/c (190/220/10 nm); deliberate additional M1 bridge and wrong terminal rejected at both sites.",
+    "annotation": {
+      "unannotated_drivers": 934,
+      "partially_unannotated_drivers": 0,
+      "same_each_arm_each_pvt": true
+    },
+    "open": [
+      "Negative setup and hold slack remains.",
+      "Full-deck DRC, LVS, fill-aware timing and power integrity after reducing two decaps are open.",
+      "The DFT change and the separate 22,065-endpoint release candidate have not been physically measured by this experiment."
+    ],
+    "first_NOR_only_trial": {
+      "fast_setup_new_endpoints": 3,
+      "worst_new_slack_ns": -0.014213,
+      "accepted": false,
+      "fast_setup_new_endpoint_slack_ns_control_then_NOR_only": {
+        "$auto$ff.cc:337:slice$1175285/D": [
+          0.001385,
+          -0.014195
+        ],
+        "$auto$ff.cc:337:slice$1175286/D": [
+          0.007851,
+          -0.007729
+        ],
+        "$auto$ff.cc:337:slice$1175287/D": [
+          0.001367,
+          -0.014213
+        ]
+      }
+    }
+  },
+  "ethernet_fifo_sram_mbist": {
+    "rtl_scope": "2,048 x 16 Ethernet dual-port FIFO model; macro bank 4, row-address pins 0 and 1 exchanged. Existing two March and zero-read passes retained. A writes all 2,048 address tags; B reads all tags before B March and handoff.",
+    "fifo_functional_model": "Native IHP RM_IHPSG13_2P_256x16_c2_bm_bist plus underlying IHP models.",
+    "zero_checker_pytest": {
+      "entry": "make test PYTEST_ARGS=sw/tests/test_soc_sram_zero_check.py",
+      "passed": 32,
+      "skipped": 0,
+      "junit_sha256": "bdaf4f084dd9e5b2f11dc6aa9bfd896f5b41f3681508163d962cf4a3f2c2ef9f"
+    },
+    "pin_fault_cases": {
+      "base": {
+        "entry": "scripts/check_eth_mbist_address_pins.py",
+        "passed": 5,
+        "cases": {
+          "intact": {
+            "result": "PASS complete mode=10 accesses=253952",
+            "log_sha256": "15e3139fa457b6fb62aec5a29a7b630b476fca9c4735e36763d645a89f67096c"
+          },
+          "b_only": {
+            "result": "PASS address fault row=1025 expected=0401 actual=0402 t_ns=5030500",
+            "log_sha256": "c635aa2059b1c8bdc2df2eed8f4532e60b08efbaddfb2ffa39476a5c818835a7"
+          },
+          "a_only": {
+            "result": "PASS address fault row=1025 expected=0401 actual=0402 t_ns=5030500",
+            "log_sha256": "c635aa2059b1c8bdc2df2eed8f4532e60b08efbaddfb2ffa39476a5c818835a7"
+          },
+          "both": {
+            "result": "PASS complete mode=10 accesses=253952",
+            "log_sha256": "15e3139fa457b6fb62aec5a29a7b630b476fca9c4735e36763d645a89f67096c"
+          },
+          "comparison_removed": {
+            "result": "Deliberately removed signature comparison; the same test rejected escaped fault.",
+            "log_sha256": "f6cae768592c9edb7fe6c5b954da9b3ad5fedfc771f47f9ab5e8d2a2b48ad2db"
+          }
+        }
+      },
+      "registered": {
+        "entry": "scripts/check_eth_mbist_address_pins.py",
+        "passed": 5,
+        "cases": {
+          "intact": {
+            "result": "PASS complete mode=10 accesses=253952",
+            "log_sha256": "1bda6e529c00dd3b8b210ea8ec3487297e07b3ca268d3937d1bd7d32d02bd710"
+          },
+          "b_only": {
+            "result": "PASS address fault row=1025 expected=0401 actual=0402 t_ns=6283880",
+            "log_sha256": "7b676e51ae3c608cb54a460a081057895b439797b7fc0db5affba019c28044dc"
+          },
+          "a_only": {
+            "result": "PASS address fault row=1025 expected=0401 actual=0402 t_ns=6283880",
+            "log_sha256": "7b676e51ae3c608cb54a460a081057895b439797b7fc0db5affba019c28044dc"
+          },
+          "both": {
+            "result": "PASS complete mode=10 accesses=253952",
+            "log_sha256": "1bda6e529c00dd3b8b210ea8ec3487297e07b3ca268d3937d1bd7d32d02bd710"
+          },
+          "comparison_removed": {
+            "result": "Deliberately removed signature comparison; the same test rejected escaped fault.",
+            "log_sha256": "03e2189b4e931b610a24809c682c31fa80e031d3e46eb1959c85db868bf0e866"
+          }
+        }
+      }
+    },
+    "digital_pad_cases": {
+      "tx": {
+        "time_ns": 6286420,
+        "captured_192_bit_frame_hex": "4d420001000000000000000000000000000000000000002d",
+        "log_sha256": "080ae652d2f0f4bc15ebf0fb47bf49ade163238e17726d5e469cc55691e40a88",
+        "fifo_copy_sha256": "e171c93a00cf28727a9fee88ee972e9766116deea988c533131fe9b28d0b74e6",
+        "bench_sha256": "95ecae5092606d01e4f423c7c13e8e68495e3ce5734766f494ea409cd7f67612"
+      },
+      "rx": {
+        "time_ns": 2722972,
+        "captured_192_bit_frame_hex": "4d4200010000000000000000000000000000000000000055",
+        "log_sha256": "8b318a2d3377a3d4a4b43e9420cb617ed2085c056cbd22fcaeed8065bed18c8c",
+        "fifo_copy_sha256": "e171c93a00cf28727a9fee88ee972e9766116deea988c533131fe9b28d0b74e6",
+        "bench_sha256": "754ab145e5681154f16161ae9d2d6a23004c2fd11ed372a2c8bc66d9e898f13f"
+      },
+      "clean": {
+        "time_ns": 19663742,
+        "captured_192_bit_frame_hex": "4d420001000000000000000000000000000000000000001a",
+        "log_sha256": "f86fb9acfb5f4924175442e162b0eee7af55332e835f7d1f0d2c5591f3fae494",
+        "fifo_copy_sha256": "6dd1016df18f384bcbd84aa069e4d43dee1f294efeed00e714b36151990eeb8a",
+        "bench_sha256": "95ecae5092606d01e4f423c7c13e8e68495e3ce5734766f494ea409cd7f67612"
+      }
+    },
+    "limits": [
+      "A common address permutation on both ports preserves external memory semantics. This test targets disagreement between the two ports.",
+      "Digital test-pad simulation. Timing and test-coverage qualification on fabricated silicon, ATE and physical SRAM LVS remain open."
+    ],
+    "registered_native_regression": {
+      "entry": "scripts/check_eth_mbist.py --fifo-rdreg --fifo-wrreg",
+      "passed": 37,
+      "receipt_sha256": "de8bdbb65bd795851f05e4d5bb63681b3999ee5e0d6d9415f4c45263834d916b"
+    },
+    "normal_pad_entry": "scripts/check_eth_mbist_address_pads.py --case {tx,rx,clean}",
+    "simulation": {
+      "icarus": "13.0 development s20250103-60-gdb82380ce",
+      "prepared_input_archive_sha256": "08e629ada48eb210c3dc32a964b8e10864844d7e8b8f2a697862e23ba4d9a4b4",
+      "boot_rom_verilog_sha256": "8f6096af1e2fe185fcc69e3c2ad1ee2e9f1429d8bbf6141576ca5e313e101abc",
+      "rx_active_preprocessed_source_sha256": "c7313ca4a202e76a33c070c4bdbdb35ab174c349f66e8687d7de23399f671d87",
+      "rx_reconciliation": "The RX receipt used the previous clean-arm sampling code. Preprocessing with NEGATIVE_PINS and RX_PINS verified identical active code after removing blank lines and trailing whitespace.",
+      "clean_sampling": "After done becomes high, sample at the falling core clock edge and require done, pass, no sticky failure and the expected serial frame."
+    }
+  }
+}

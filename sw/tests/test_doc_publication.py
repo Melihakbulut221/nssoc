@@ -150,3 +150,20 @@ def test_current_repository_site_has_no_missing_local_file(tmp_path):
                 continue
             target = (page.parent / unquote(parts.path)).resolve()
             assert target.is_relative_to(out.resolve()) and target.is_file(), (page.name, url)
+
+
+def test_total_asset_limit_counts_each_path_once(tmp_path, monkeypatch):
+    root = make_repo(tmp_path, monkeypatch)
+    first = root / 'docs/evidence/result.json'
+    second = root / 'src/example.py'
+    budget = first.stat().st_size + second.stat().st_size
+    monkeypatch.setattr(site, 'MAX_SITE_ASSET_BYTES', budget)
+    out = tmp_path / 'site'
+    assets = {}
+    site.publish_file(first, out, root, assets)
+    site.publish_file(first, out, root, assets)
+    site.publish_file(second, out, root, assets)
+    with pytest.raises(ValueError, match='asset budget exceeded'):
+        site.publish_file(root / 'LICENSES.md', out, root, assets)
+    assert len(assets) == 2
+    assert not (out / 'files/LICENSES.md').exists()

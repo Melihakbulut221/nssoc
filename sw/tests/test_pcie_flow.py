@@ -14,13 +14,16 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 from cocotb_results import count_results  # noqa: E402
 
 
-@pytest.mark.parametrize('before,after', [
-    ("+12'd3", "+12'd0"),
-    ('reserve_valid_i && reserve_ready_o && !reserve_replay_i', 'reserve_valid_i && !reserve_replay_i'),
-    ('reserve_valid_i && reserve_ready_o && !reserve_replay_i', 'reserve_valid_i && reserve_ready_o'),
-    ('if (h_update_ok && d_update_ok)', "if (1'b1)"),
+@pytest.mark.parametrize('before,after,witness,port', [
+    ("+12'd3", "+12'd0", 'initialization_and_finite_atomic_reservations', 'data_consumed_o'),
+    ('reserve_valid_i && grant && !reserve_replay_i', 'reserve_valid_i && !reserve_replay_i',
+     'initialization_and_finite_atomic_reservations', 'header_consumed_o'),
+    ('reserve_valid_i && grant && !reserve_replay_i', 'reserve_valid_i && grant',
+     'infinite_pools_replay_and_link_reset', 'data_consumed_o'),
+    ('if (h_ok && d_ok)', "if (1'b1)",
+     'corrupt_credit_events_never_grant_or_reset_limits', 'protocol_error_o'),
 ])
-def test_native_credit_port_checks_reject_real_faults(tmp_path, before, after):
+def test_native_credit_port_checks_reject_real_faults(tmp_path, before, after, witness, port):
     if not shutil.which('iverilog') or not (Path(sys.executable).parent / 'cocotb-config').is_file():
         pytest.skip('Actual Icarus and cocotb interpreter required')
     source = ROOT / 'hw/soc/rtl/pcie/soc_pcie_credit_tx.v'
@@ -41,8 +44,13 @@ def test_native_credit_port_checks_reject_real_faults(tmp_path, before, after):
         'modulo_counters_random_credit_return_and_stalls',
         'corrupt_credit_events_never_grant_or_reset_limits',
         'same_cycle_update_debit_exhausts_exactly_once',
+        'coincident_debit_validity_boundaries',
+        'held_requests_across_init_pipeline',
     }
     cases = ET.parse(out / 'results.xml').findall('.//testcase')
     assert {case.get('name') for case in cases} == expected_cases
     assert len(cases) == passed + failed == len(expected_cases)
     assert failed > 0 and skipped == 0
+    failure = next(case for case in cases if case.get('name') == witness).find('failure')
+    assert failure is not None and failure.get('error_type') == 'AssertionError'
+    assert port in failure.get('error_msg', '')

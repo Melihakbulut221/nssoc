@@ -7,7 +7,8 @@
 module soc_pcie_flow_packets #(
     parameter [15:0] VENDOR_ID=16'hffff,DEVICE_ID=16'h0000,
     parameter integer APB_TIMEOUT=256,MAX_TLP_DWORDS=8,
-    parameter integer REPLAY_DEPTH=4,REPLAY_TIMEOUT_CYCLES=1024,MAX_REPLAYS=3
+    parameter integer REPLAY_DEPTH=4,REPLAY_TIMEOUT_CYCLES=1024,MAX_REPLAYS=3,
+    parameter EXTERNAL_TX_EOP=0
 ) (
     input wire clk_i,rst_ni,link_up_i,training_i,retrain_done_i,local_init_done_i,
     output wire initialized_o,peer_init1_done_o,peer_init2_seen_o,credit_error_o,
@@ -44,7 +45,10 @@ module soc_pcie_flow_packets #(
     input wire pready_i,pslverr_i,
     input wire [31:0] prdata_i,
     output wire error_o,memory_enable_o,
-    output wire [31:0] bar0_o
+    output wire [31:0] bar0_o,
+    // When the parent buffers this stream, retire only on its delivered EOP.
+    input wire original_eop_i,first_replay_eop_i,
+    output wire tx_first_replay_o
 );
     wire endpoint_error;
     // One registered link/reset copy each for the packet path and the credit
@@ -63,7 +67,9 @@ module soc_pcie_flow_packets #(
     soc_pcie_reliable_packets #(.VENDOR_ID(VENDOR_ID),.DEVICE_ID(DEVICE_ID),
         .APB_TIMEOUT(APB_TIMEOUT),.MAX_TLP_DWORDS(MAX_TLP_DWORDS),
         .REPLAY_DEPTH(REPLAY_DEPTH),.REPLAY_TIMEOUT_CYCLES(REPLAY_TIMEOUT_CYCLES),
-        .MAX_REPLAYS(MAX_REPLAYS)) packets(
+        .MAX_REPLAYS(MAX_REPLAYS),.EXTERNAL_TX_EOP(EXTERNAL_TX_EOP)) packets(
+        .original_eop_i(original_eop_i),.first_replay_eop_i(first_replay_eop_i),
+        .tx_first_replay_o(tx_first_replay_o),
         .clk_i(clk_i),
         .rst_ni(up_packets),
         .link_up_i(up_packets),

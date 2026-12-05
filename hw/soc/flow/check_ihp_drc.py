@@ -26,19 +26,31 @@ def digest(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def marker_items(root):
+    """Require the native report's single, flat collection before counting markers."""
+    sections = root.findall("items")
+    if len(sections) != 1:
+        raise ValueError("Expected one top-level DRC items section")
+    items = sections[0]
+    for item in items:
+        if item.tag != "item" or not item.findtext("category") or not item.findtext("cell"):
+            raise ValueError("Malformed DRC marker")
+    if sum(1 for _ in root.iter("item")) != len(items):
+        raise ValueError("DRC marker outside the top-level items section")
+    return items
+
+
 def read_report(path, top):
     root = ET.parse(path).getroot()
     if root.tag != "report-database" or root.findtext("top-cell") != top:
         raise ValueError("DRC report has the wrong format or top cell")
-    categories, cells, items = (root.find(key) for key in ("categories", "cells", "items"))
+    categories, cells = (root.find(key) for key in ("categories", "cells"))
     if (categories is None or not categories.findall("category")
-            or cells is None or items is None
+            or cells is None
             or top not in [cell.findtext("name") for cell in cells.findall("cell")]):
         raise ValueError("DRC report is missing categories, top cell or items")
     counts = Counter()
-    for item in items:
-        if item.tag != "item" or not item.findtext("category") or not item.findtext("cell"):
-            raise ValueError("Malformed DRC marker")
+    for item in marker_items(root):
         # Count waived/visited markers too. Neither flag can make this gate pass.
         counts[item.findtext("category")] += 1
     return {"markers": sum(counts.values()), "categories": dict(sorted(counts.items())),

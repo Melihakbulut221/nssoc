@@ -96,4 +96,56 @@ def test_exact_upstream_capture_keeps_its_own_license(tmp_path, monkeypatch, nam
     assert source.read_bytes() == original
     assert M.classify('scripts/' + name)[0] == 'Apache-2.0'
 
+
+
+@pytest.mark.parametrize("mutation,expected", [
+    ("none", 0), ("changed bytes", 1), ("missing source", 1),
+    ("wrong grant", 1), ("wrong holder", 1), ("no sidecar", 1),
+])
+def test_frozen_vendor_gates_source_grant_and_owner(tmp_path, monkeypatch, mutation, expected):
+    rel = "hw/soc/rtl/pcie/vendor/benz_8b10b_encode.v"
+    original = (M.ROOT / rel).read_bytes()
+    source = tmp_path / rel
+    source.parent.mkdir(parents=True)
+    if mutation != "missing source":
+        source.write_bytes(original + (b" " if mutation == "changed bytes" else b""))
+    holder = "NSSoC" if mutation == "wrong holder" else "2002 Chuck Benz"
+    grant = "CERN-OHL-W-2.0" if mutation == "wrong grant" else "LicenseRef-Chuck-Benz-2002"
+    if mutation != "no sidecar":
+        Path(str(source) + ".license").write_text(
+            f"SPDX-FileCopyrightText: {holder}\nSPDX-License-Identifier: {grant}\n"
+        )
+    monkeypatch.setattr(M, "ROOT", tmp_path)
+    monkeypatch.setattr(M, "tracked", lambda: [rel])
+    monkeypatch.setattr(sys, "argv", ["spdx_check.py", "--apply"])
+    assert M.main() == expected
+    if mutation not in ("changed bytes", "missing source"):
+        assert source.read_bytes() == original
+
+
+@pytest.mark.parametrize("rel", [
+    "hw/soc/flow/qspi_output_hold_eco.tcl",
+    "scripts/pcie_timing/por_antenna_diodes.tcl",
+    "scripts/pcie_timing/por_route_guides.tcl",
+    "scripts/pcie_timing/reset_cts_env.tcl",
+    "scripts/pcie_timing/reset_endpoint_slacks.tcl",
+    "scripts/pcie_timing/reset_global_guides.tcl",
+    "scripts/pcie_timing/reset_macro_supplies.tcl",
+    "scripts/pcie_timing/reset_physical_clocks.tcl",
+    "scripts/pcie_timing/reset_tree.tcl",
+])
+@pytest.mark.parametrize("license_id,expected", [
+    ("Apache-2.0", 0), ("CERN-OHL-W-2.0", 1), ("", 1),
+])
+def test_named_flow_driver_still_requires_its_grant(tmp_path, monkeypatch, rel, license_id, expected):
+    source = tmp_path / rel
+    source.parent.mkdir(parents=True)
+    source.write_text(f"# SPDX-License-Identifier: {license_id}\nset i 1\n")
+    monkeypatch.setattr(M, "ROOT", tmp_path)
+    monkeypatch.setattr(M, "tracked", lambda: [rel])
+    monkeypatch.setattr(sys, "argv", ["spdx_check.py"])
+    assert M.main() == expected
+    assert M.classify("hw/soc/flow/new_hardware.tcl")[0] == "CERN-OHL-W-2.0"
+    assert M.classify("scripts/pcie_timing/new_hardware.tcl")[0] == "CERN-OHL-W-2.0"
+
 # REUSE-IgnoreEnd

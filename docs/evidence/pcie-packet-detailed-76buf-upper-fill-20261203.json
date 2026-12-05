@@ -1,0 +1,1325 @@
+{
+  "evidence_utc": "2026-12-03T01:18:06Z",
+  "verification_source_commit": "980cae78ac98872f9dfafffddae2359418c43941",
+  "physical_source_commit": "8ca416f6c944d15bd51ca79c129d9c4810ef3093",
+  "physical_profile": "October 8 PCIe-enabled asynchronous packet soc_top, copied post-CTS and PDN global routing checkpoint",
+  "native_tools": {
+    "openroad": "OpenROAD dcf36133a369abc8f3c5e5738cd4d82e4903c0e0",
+    "opensta": "OpenSTA 2.7.0 857316ff00",
+    "librelane": "3.0.5",
+    "ihp_source": "c4b8b4e5e7a05f375cca3815d51b3a37721fbf5c",
+    "nominal_openrcx_rule_sha256": "ffda02d57a6ecb39b02268be9511d89ef072911f17bd2dcd095f3f3cbeb5a905"
+  },
+  "source_identity": {
+    "pinned_input_sdc": "c8a87f538c19e248519bd07ae4821b4a23b0b3a5039c5ecee5c414554b8e0dfb",
+    "source_sdc_derate": {
+      "early": 0.95,
+      "late": 1.05
+    },
+    "propagated": true,
+    "library_set_by_pvt": {
+      "slow": [
+        [
+          "sg13g2_stdcell_slow_1p08V_125C.lib",
+          "ed1cff6e4d66d89d200e94c2213b8926a71c451218ca2df9b1157c98460e4b1d"
+        ],
+        [
+          "RM_IHPSG13_1P_2048x64_c2_bm_bist_slow_1p08V_125C.lib",
+          "19b234ed4c46cd0a9bde91fea2b916b8b05dae27b0a9a7ca538cb4702a5ba571"
+        ],
+        [
+          "RM_IHPSG13_2P_256x16_c2_bm_bist_slow_1p08V_125C.lib",
+          "f01ed86cfbc2a173abf5dd6994b24660225fde3f626fa01296878909e05942ac"
+        ]
+      ],
+      "typical": [
+        [
+          "sg13g2_stdcell_typ_1p20V_25C.lib",
+          "968b0cfdcefc49a88d9a5c48874769eaad9aba3509e1240b5e14a821bb07a3c4"
+        ],
+        [
+          "RM_IHPSG13_1P_2048x64_c2_bm_bist_typ_1p20V_25C.lib",
+          "9aefb0cb245b15ced86b10401e71bf2002da31c4e1356b23bf6f4c789bee254f"
+        ],
+        [
+          "RM_IHPSG13_2P_256x16_c2_bm_bist_typ_1p20V_25C.lib",
+          "491d34328c5b4225277ccb72f1c254ba34e1f18eb1664ace80c890376cf83c23"
+        ]
+      ],
+      "fast": [
+        [
+          "sg13g2_stdcell_fast_1p32V_m40C.lib",
+          "547c5fb3ef0eabe0362de7fb361ff736f6791987996b4b1af39b70deb569a72e"
+        ],
+        [
+          "RM_IHPSG13_1P_2048x64_c2_bm_bist_fast_1p32V_m55C.lib",
+          "32ad633416cb9f107b57136ea4305290510400fa065eb136e912f9616400f7f9"
+        ],
+        [
+          "RM_IHPSG13_2P_256x16_c2_bm_bist_fast_1p32V_m55C.lib",
+          "66fe1b1783f2578c8f5c4a65eaa102b8cc888c8456170503789b9e84c9b0aa01"
+        ]
+      ]
+    },
+    "sta_annotation_blocks": {
+      "control-slow": "c2ed98f5a2fa9cc36ab8486584395452705d8cc3337ae2b8d49c126535fd7243",
+      "candidate-slow": "c2ed98f5a2fa9cc36ab8486584395452705d8cc3337ae2b8d49c126535fd7243",
+      "control-typical": "c2ed98f5a2fa9cc36ab8486584395452705d8cc3337ae2b8d49c126535fd7243",
+      "candidate-typical": "c2ed98f5a2fa9cc36ab8486584395452705d8cc3337ae2b8d49c126535fd7243",
+      "control-fast": "c2ed98f5a2fa9cc36ab8486584395452705d8cc3337ae2b8d49c126535fd7243",
+      "candidate-fast": "c2ed98f5a2fa9cc36ab8486584395452705d8cc3337ae2b8d49c126535fd7243"
+    },
+    "pdk_decks": {
+      "ihp-sg13g2.drc": "af908e94dd3effcfc00bc0ff14a725ebcbcf60fe4fbb6f1c765ec53989ca4d08",
+      "rule_decks/density.drc": "0b806331fd6e8ec3d79b273a8ff852612bc780139d2d4e4a7caf7038f3fbfe91",
+      "rule_decks/layers_def.drc": "83cdf3c0b69dc52c6433d5876b5154c0f9001ce50997e82102fa4f041f8acf98",
+      "rule_decks/sg13g2_maximal.drc": "ace9bb83b3e7762f0df7c65140e1f2532567e41ffe7408bafa2bab111921a1ee",
+      "rule_decks/sg13g2_tech_default.json": "e881a3e3f931dd24b0bb06334619d2e87c97434d701a8587202b8a66bd3b3451",
+      "rule_decks/beol/5_22_topmetal1.drc": "6ef50ca0a1c0bc58e99b3a600a4d8557024eaa2e45d3bf5123f2bc6778c15505",
+      "rule_decks/beol/5_23_topmetal1filler.drc": "0a3bf97c0a34cd5be5cefb3259994f53800a16ba86f69d54aa80e7aa366375fa",
+      "rule_decks/beol/5_25_topmetal2.drc": "008ec879f4b0f91ed1f635a5a4ee94a92bf59f4edcf15ebad5835f3a86e8d507",
+      "rule_decks/beol/5_26_topmetal2filler.drc": "da26c6b473924538a0d9fc3e98b1fb77d5496c494de7d3738520d5daed39793e"
+    }
+  },
+  "pdk": "c4b8b4e5e7a05f375cca3815d51b3a37721fbf5c",
+  "detailed_initial_unfilled": {
+    "source_sdc": "c8a87f538c19e248519bd07ae4821b4a23b0b3a5039c5ecee5c414554b8e0dfb",
+    "nominal_rcx": "ffda02d57a6ecb39b02268be9511d89ef072911f17bd2dcd095f3f3cbeb5a905",
+    "applied_sdc_sha256": {
+      "slow": "67b0257852ea15f9f1518f6e4a5814803ff05f99157ff2cdae2f17e24d8669e5",
+      "typical": "67b0257852ea15f9f1518f6e4a5814803ff05f99157ff2cdae2f17e24d8669e5",
+      "fast": "67b0257852ea15f9f1518f6e4a5814803ff05f99157ff2cdae2f17e24d8669e5"
+    },
+    "arms": {
+      "control": {
+        "odb": "a25cfffc71a5210b9a1f4cfcde265ba992237cb6e75fa28fa70e182334c24ef2",
+        "input_guide_odb": "6e7ec033329a8bd3446edf849ea57abaa0437bf8c0ab7f81b7be3c1d176de12d",
+        "routed_def": "f45b7e4f29f2fef7a17d0c2f880efe162c7195160e4027fa3060a9fb08f77b6b",
+        "netlist": "fd9033775b103c3fa2134a38e7b5b4ee9e6c50da3513082459b5c990eb223fff",
+        "spef": "6e0e05070001d5f8a08fc8941c096add797eac10134813d38b235f8942bd43ca",
+        "signal_nets": 80836,
+        "routed_terminals": 293119,
+        "incorrect_pin_sets": 0,
+        "disconnected_resistor_networks": 0,
+        "drt_markers": 0,
+        "antenna_nets": 497,
+        "antenna_pins": 727,
+        "power_ground_pins": 161908,
+        "wrong_supply_pins": 0,
+        "buffers": 0,
+        "buffer_supply_pins": 0,
+        "macro_supply_pins": 60,
+        "rail_connectivity": {
+          "VPWR": true,
+          "VGND": true
+        }
+      },
+      "candidate": {
+        "odb": "b92bfc00db074737d5eb78e40fd8249e37912156e454c8c52336fec9341dccb3",
+        "input_guide_odb": "f2ec219afada0d19c84fa69af43845a89682eb7c1deb595aceec1b8172c1c1a5",
+        "routed_def": "846abc33f75feecce637e723017e1f2c3635016cae2804be803fcf4cea4da85f",
+        "netlist": "07eaf2a78f01df748ac0020c718223df6c6eef94c8ad356464b9e94d6c72d1df",
+        "spef": "75a163f5d99d8964425e0367a156731a77420e6d392c18ccbceec06359e5997f",
+        "signal_nets": 80912,
+        "routed_terminals": 293271,
+        "incorrect_pin_sets": 0,
+        "disconnected_resistor_networks": 0,
+        "drt_markers": 0,
+        "antenna_nets": 489,
+        "antenna_pins": 720,
+        "power_ground_pins": 162060,
+        "wrong_supply_pins": 0,
+        "buffers": 76,
+        "buffer_supply_pins": 152,
+        "macro_supply_pins": 60,
+        "rail_connectivity": {
+          "VPWR": true,
+          "VGND": true
+        }
+      }
+    },
+    "endpoints_per_corner": 22065,
+    "three_corner_slack_ns": {
+      "slow": {
+        "min": {
+          "finite_endpoint_pairs": 21076,
+          "no_finite_pair": 989,
+          "control": {
+            "worst_ns": -1.23022401,
+            "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+            "violations": 510
+          },
+          "candidate": {
+            "worst_ns": -1.24528921,
+            "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+            "violations": 512
+          },
+          "native_report_wns_delta_ns": -0.0150652,
+          "endpoint_tsv_extrema_delta_ns": -0.01506528,
+          "newly_failing": 6,
+          "newly_passing": 4,
+          "newly_failing_reset_b": 0,
+          "newly_passing_reset_b": 0,
+          "worst10": [
+            [
+              "$auto$ff.cc:337:slice$1174201/D",
+              -1.23022392,
+              -1.24528921
+            ],
+            [
+              "$auto$ff.cc:337:slice$1174072/D",
+              -1.14063914,
+              -1.14580723
+            ],
+            [
+              "$auto$ff.cc:337:slice$1174019/D",
+              -1.14073528,
+              -1.14004273
+            ],
+            [
+              "$auto$ff.cc:337:slice$1174073/D",
+              -1.14395715,
+              -1.1364385
+            ],
+            [
+              "$auto$ff.cc:337:slice$1174070/D",
+              -1.14563803,
+              -1.12931542
+            ],
+            [
+              "$auto$ff.cc:337:slice$1174102/D",
+              -1.1193213,
+              -1.12651466
+            ],
+            [
+              "$auto$ff.cc:337:slice$1173890/D",
+              -1.14713061,
+              -1.12236798
+            ],
+            [
+              "$auto$ff.cc:337:slice$1174076/D",
+              -1.13899645,
+              -1.11987886
+            ],
+            [
+              "$auto$ff.cc:337:slice$1174129/D",
+              -1.11101306,
+              -1.11708998
+            ],
+            [
+              "$auto$ff.cc:337:slice$1174023/D",
+              -1.13589138,
+              -1.11536824
+            ]
+          ]
+        },
+        "max": {
+          "finite_endpoint_pairs": 21121,
+          "no_finite_pair": 944,
+          "control": {
+            "worst_ns": -46.06606293,
+            "endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_DIN[30]",
+            "violations": 13052
+          },
+          "candidate": {
+            "worst_ns": -39.05619812,
+            "endpoint": "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[3].u_mem/A_REN",
+            "violations": 12182
+          },
+          "native_report_wns_delta_ns": 7.00986481,
+          "endpoint_tsv_extrema_delta_ns": 7.00986647,
+          "newly_failing": 14,
+          "newly_passing": 884,
+          "newly_failing_reset_b": 0,
+          "newly_passing_reset_b": 821,
+          "worst10": [
+            [
+              "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[3].u_mem/A_REN",
+              -39.07445389,
+              -39.0561965
+            ],
+            [
+              "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[0].u_mem/A_REN",
+              -39.02819401,
+              -39.01815404
+            ],
+            [
+              "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[1].u_mem/A_REN",
+              -39.02721346,
+              -39.01676138
+            ],
+            [
+              "u_ram.g_ram_2048x64_ecc.u_b2/A_DIN[30]",
+              -46.06606296,
+              -39.00512269
+            ],
+            [
+              "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[4].u_mem/A_REN",
+              -38.9829502,
+              -38.96072442
+            ],
+            [
+              "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[5].u_mem/A_REN",
+              -38.98097845,
+              -38.95870648
+            ],
+            [
+              "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[2].u_mem/A_REN",
+              -38.92527189,
+              -38.9124537
+            ],
+            [
+              "u_ram.g_ram_2048x64_ecc.u_b3/A_DIN[30]",
+              -45.96622816,
+              -38.90476563
+            ],
+            [
+              "u_ram.g_ram_2048x64_ecc.u_b2/A_BM[24]",
+              -38.34891515,
+              -38.7717769
+            ],
+            [
+              "u_ram.g_ram_2048x64_ecc.u_b2/A_BM[25]",
+              -38.3488441,
+              -38.77170585
+            ]
+          ]
+        }
+      },
+      "typical": {
+        "min": {
+          "finite_endpoint_pairs": 21076,
+          "no_finite_pair": 989,
+          "control": {
+            "worst_ns": -0.82847875,
+            "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+            "violations": 774
+          },
+          "candidate": {
+            "worst_ns": -0.83705038,
+            "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+            "violations": 744
+          },
+          "native_report_wns_delta_ns": -0.00857163,
+          "endpoint_tsv_extrema_delta_ns": -0.00857164,
+          "newly_failing": 6,
+          "newly_passing": 36,
+          "newly_failing_reset_b": 0,
+          "newly_passing_reset_b": 0,
+          "worst10": [
+            [
+              "$auto$ff.cc:337:slice$1174201/D",
+              -0.82847873,
+              -0.83705037
+            ],
+            [
+              "$auto$ff.cc:337:slice$1174072/D",
+              -0.78021795,
+              -0.78203499
+            ],
+            [
+              "$auto$ff.cc:337:slice$1174019/D",
+              -0.7802714,
+              -0.7786467
+            ],
+            [
+              "$auto$ff.cc:337:slice$1174073/D",
+              -0.77862405,
+              -0.77258966
+            ],
+            [
+              "$auto$ff.cc:337:slice$1174070/D",
+              -0.7825664,
+              -0.77181866
+            ],
+            [
+              "$auto$ff.cc:337:slice$1174076/D",
+              -0.77880891,
+              -0.76655138
+            ],
+            [
+              "$auto$ff.cc:337:slice$1173890/D",
+              -0.78312878,
+              -0.76627571
+            ],
+            [
+              "$auto$ff.cc:337:slice$1174102/D",
+              -0.76276108,
+              -0.76593398
+            ],
+            [
+              "$auto$ff.cc:337:slice$1174023/D",
+              -0.77548562,
+              -0.76170359
+            ],
+            [
+              "$auto$ff.cc:337:slice$1174129/D",
+              -0.75214457,
+              -0.75594375
+            ]
+          ]
+        },
+        "max": {
+          "finite_endpoint_pairs": 21121,
+          "no_finite_pair": 944,
+          "control": {
+            "worst_ns": -22.9934845,
+            "endpoint": "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[3].u_mem/A_REN",
+            "violations": 10796
+          },
+          "candidate": {
+            "worst_ns": -23.02359581,
+            "endpoint": "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[3].u_mem/A_REN",
+            "violations": 10012
+          },
+          "native_report_wns_delta_ns": -0.03011131,
+          "endpoint_tsv_extrema_delta_ns": -0.03011102,
+          "newly_failing": 14,
+          "newly_passing": 798,
+          "newly_failing_reset_b": 0,
+          "newly_passing_reset_b": 720,
+          "worst10": [
+            [
+              "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[3].u_mem/A_REN",
+              -22.99348445,
+              -23.02359547
+            ],
+            [
+              "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[0].u_mem/A_REN",
+              -22.94275703,
+              -22.97793067
+            ],
+            [
+              "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[1].u_mem/A_REN",
+              -22.94217083,
+              -22.97688262
+            ],
+            [
+              "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[4].u_mem/A_REN",
+              -22.86368961,
+              -22.88566847
+            ],
+            [
+              "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[5].u_mem/A_REN",
+              -22.86165035,
+              -22.88355994
+            ],
+            [
+              "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[2].u_mem/A_REN",
+              -22.81303146,
+              -22.84483891
+            ],
+            [
+              "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[6].u_mem/A_REN",
+              -22.52473763,
+              -22.43791108
+            ],
+            [
+              "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[7].u_mem/A_REN",
+              -22.29641716,
+              -22.24660101
+            ],
+            [
+              "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[5].u_mem/A_WEN",
+              -19.86556875,
+              -19.77603148
+            ],
+            [
+              "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[4].u_mem/A_WEN",
+              -19.86356679,
+              -19.77461039
+            ]
+          ]
+        }
+      },
+      "fast": {
+        "min": {
+          "finite_endpoint_pairs": 21076,
+          "no_finite_pair": 989,
+          "control": {
+            "worst_ns": -0.59935391,
+            "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+            "violations": 8595
+          },
+          "candidate": {
+            "worst_ns": -0.60436374,
+            "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+            "violations": 8588
+          },
+          "native_report_wns_delta_ns": -0.00500983,
+          "endpoint_tsv_extrema_delta_ns": -0.00500983,
+          "newly_failing": 96,
+          "newly_passing": 103,
+          "newly_failing_reset_b": 0,
+          "newly_passing_reset_b": 0,
+          "worst10": [
+            [
+              "$auto$ff.cc:337:slice$1174201/D",
+              -0.5993539,
+              -0.60436373
+            ],
+            [
+              "$auto$ff.cc:337:slice$1174072/D",
+              -0.57196248,
+              -0.57244398
+            ],
+            [
+              "$auto$ff.cc:337:slice$1174019/D",
+              -0.5720201,
+              -0.57044308
+            ],
+            [
+              "$auto$ff.cc:337:slice$1174070/D",
+              -0.57341698,
+              -0.56481997
+            ],
+            [
+              "$auto$ff.cc:337:slice$1174076/D",
+              -0.5713105,
+              -0.56212379
+            ],
+            [
+              "$auto$ff.cc:337:slice$1174073/D",
+              -0.56609523,
+              -0.56110294
+            ],
+            [
+              "$auto$ff.cc:337:slice$1173890/D",
+              -0.57337113,
+              -0.55994953
+            ],
+            [
+              "$auto$ff.cc:337:slice$1174102/D",
+              -0.55623928,
+              -0.55762173
+            ],
+            [
+              "$auto$ff.cc:337:slice$1174023/D",
+              -0.56758626,
+              -0.55657612
+            ],
+            [
+              "$auto$ff.cc:337:slice$1174103/D",
+              -0.56019778,
+              -0.55343496
+            ]
+          ]
+        },
+        "max": {
+          "finite_endpoint_pairs": 21121,
+          "no_finite_pair": 944,
+          "control": {
+            "worst_ns": -13.50152016,
+            "endpoint": "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[3].u_mem/A_REN",
+            "violations": 8236
+          },
+          "candidate": {
+            "worst_ns": -13.57290363,
+            "endpoint": "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[3].u_mem/A_REN",
+            "violations": 7942
+          },
+          "native_report_wns_delta_ns": -0.07138347,
+          "endpoint_tsv_extrema_delta_ns": -0.07138379,
+          "newly_failing": 0,
+          "newly_passing": 294,
+          "newly_failing_reset_b": 0,
+          "newly_passing_reset_b": 20,
+          "worst10": [
+            [
+              "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[3].u_mem/A_REN",
+              -13.5015199,
+              -13.57290369
+            ],
+            [
+              "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[0].u_mem/A_REN",
+              -13.4721887,
+              -13.54745649
+            ],
+            [
+              "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[1].u_mem/A_REN",
+              -13.47246315,
+              -13.54721491
+            ],
+            [
+              "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[4].u_mem/A_REN",
+              -13.31504595,
+              -13.37398725
+            ],
+            [
+              "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[5].u_mem/A_REN",
+              -13.31274824,
+              -13.37159361
+            ],
+            [
+              "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[2].u_mem/A_REN",
+              -13.29528221,
+              -13.36639599
+            ],
+            [
+              "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[6].u_mem/A_REN",
+              -12.9661677,
+              -12.90787566
+            ],
+            [
+              "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[7].u_mem/A_REN",
+              -12.73425188,
+              -12.7130857
+            ],
+            [
+              "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[7].u_mem/A_WEN",
+              -11.71006403,
+              -11.64992902
+            ],
+            [
+              "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[6].u_mem/A_WEN",
+              -11.70861808,
+              -11.64897334
+            ]
+          ]
+        }
+      }
+    },
+    "detailed_route_scope": {
+      "background_path_or_attribute_changes": 42005,
+      "background_serialization_order_only": 1517,
+      "background_terminal_changes": 0,
+      "clock_record_changes": 1088
+    },
+    "clock_geometry": {
+      "clock_nets": 1704,
+      "dbu_per_um": 1000,
+      "canonical_def_record_changes": 1088,
+      "changed_any_center_via_or_rect": 1088,
+      "changed_by_kind": {
+        "center": 1072,
+        "vias": 952,
+        "rectangles": 823
+      },
+      "changed_total_wire_length": 809,
+      "example": {
+        "clk_bus": {
+          "control": {
+            "center": "2353911c30110a5fbde1a99983aa8367142a27a9a498b36c57db9c061a05895a",
+            "length_dbu": 7200,
+            "vias": "08f3e8bd0f9b334bb874adb28901e4967cf4da0a3682dce2a06f80e88b25fedc",
+            "via_count": 2,
+            "rectangles": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "rect_count": 0,
+            "branches": 8
+          },
+          "candidate": {
+            "center": "2cf93209061e4ceec85ca43c135861840e3ba5e55c404c6cdc475e0d417907f8",
+            "length_dbu": 6780,
+            "vias": "ee13854fdf71ecdaadbe58d2c30b6cd6086cf08709a342dad62d6eab877691f6",
+            "via_count": 4,
+            "rectangles": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "rect_count": 0,
+            "branches": 8
+          }
+        },
+        "clknet_0_clk_bus": {
+          "control": {
+            "center": "96fa7ef39b5394fcafaf067b1f03a2553d2879d37a953b4641d6b116e1d8ac12",
+            "length_dbu": 334380,
+            "vias": "850cc72758a7f2db8a07aeb779cee18b306c4146780b26ace79133ee152cbb4e",
+            "via_count": 29,
+            "rectangles": "e69e415a0d51eb56c0a8492b2358d8effeee54cc90bbc0f1733ca70cbc720e3d",
+            "rect_count": 7,
+            "branches": 72
+          },
+          "candidate": {
+            "center": "fb4da271305259f42fe82040956892ed4251c29be5875f23beca0aad2fe0ed59",
+            "length_dbu": 325500,
+            "vias": "85d95e88d810f3d2e2184b0e812e15a6282bc938978762f400f2afd712074403",
+            "via_count": 31,
+            "rectangles": "1a82dcb027f6bfae9e5986b65154de8b8f45aa003c97d28977d95c0c7707bdab",
+            "rect_count": 10,
+            "branches": 69
+          }
+        },
+        "clknet_0_clk_i": {
+          "control": {
+            "center": "b906e91f7f6138253555096ca7f503182889ae0d71dbdf5046ec6962c1902ae5",
+            "length_dbu": 966180,
+            "vias": "1ccd7dd83743595e29a9cb34b43c6414cae1df0e6117b61009f2e95408b287a9",
+            "via_count": 16,
+            "rectangles": "b6df64aa43a37cb9abd2a1311cf7c8e144647ff4cd496ce249e08de9f7b0d087",
+            "rect_count": 2,
+            "branches": 46
+          },
+          "candidate": {
+            "center": "d925c7f8bc13f46eef0d1d4357f57013df6ddb77dacee7a4e48fc6e5968b7c65",
+            "length_dbu": 966300,
+            "vias": "09f7afd9d6aef08bcbab2195141a97e2c7bd12e0e2963bc395ce400d2596785f",
+            "via_count": 14,
+            "rectangles": "88508c4751a2f89e12df874d7b3892cd0eb53746fe5fcca1327d9a1f77c4a424",
+            "rect_count": 1,
+            "branches": 42
+          }
+        },
+        "clknet_0_clk_i_regs": {
+          "control": {
+            "center": "c99d8c44abeada04c2b3eeb092e6da18d33e2109cd52651aed7bb16e0bfcc060",
+            "length_dbu": 864720,
+            "vias": "f4ed3b5fb916eb4571fc452106c350f8bef56a4c594d3342357502a87aac7d86",
+            "via_count": 14,
+            "rectangles": "4d2309dad93f885400393192572280145932de4e2c097c26b15bdbe125f20c2d",
+            "rect_count": 2,
+            "branches": 55
+          },
+          "candidate": {
+            "center": "bc88068c263cfaed6fd52f36da4eb8951eaa3e68ebfd823e999d0d58a5bef184",
+            "length_dbu": 865440,
+            "vias": "b16a7e6a199b454101a199dc1860d07d7e1da722ed6af4c6f26cb360747e6ef4",
+            "via_count": 18,
+            "rectangles": "aa542320b6df07837f5e2e2f1452cab3096319acf9bf9acc30e230ee343c3cfb",
+            "rect_count": 2,
+            "branches": 62
+          }
+        }
+      },
+      "display_scope": "Centerline segment unions by layer, integer absolute DEF via coordinates/master and rectangle offsets. Excludes detailed mask width overlap and timing attribution."
+    },
+    "source_unconstrained_endpoint": "$auto$ff.cc:337:slice$1183685/D",
+    "native_parasitic_annotation": {
+      "unannotated_drivers": 938,
+      "partially_unannotated_drivers": 0
+    },
+    "scope": "Same pre-antenna first detailed routing stage and native clocks. Ordinary route choices changed on many clocks and signal nets. The endpoint TSV includes rows without a finite early or late path."
+  },
+  "repair_status": "The existing native router entered its first automatic antenna repair after the recorded initial census. Later repair checkpoints have separate identities.",
+  "separate_final_unbuffered_metal5_control": {
+    "base_gds": "2f7f75d4b7de4cb5756b82708a084e672812075d74eb7320d5950b72c1a86dca",
+    "full_soc_rcx": {
+      "source_m5_gds": "2f7f75d4b7de4cb5756b82708a084e672812075d74eb7320d5950b72c1a86dca",
+      "source_m5_projection": "8a4d3ba53eab3d20e1667cfe8b072281a83adbcff6418a0679fa655e441fab29",
+      "baseline_def": "3b850f9f2cc9e1f0081cb5d49c7a9a74fe79f072c75d6f8b4a1a9c79a63aafdd",
+      "baseline_extraction_odb": "8f18a2dde72eb23b96424af76ab811e0a6f9a3318d45978c219d6d2f05b5fd3c",
+      "baseline_spef": "5a2d4c8c7ce5de8abd8dbb14984080b5566a1d39074f8766c1ee0368da4a7983",
+      "m5_extraction_input": "73bb7ec485eeaa2c7605d9b2f4dea9fcf9c6244fb8c02d79ef522e7ba330ba8f",
+      "m5_spef": "bc32c744b0ce1869df4691f68419a7678bfb81f7122acec00c555cf006012b92",
+      "native_fill_readback": "34252c38010ec00ca78f267f16fb7f7be7d678fdb4f36e9614692a0e89d4aad1",
+      "reference_readback": "09e545bca2664468d4400a61080ac1ea34d07ed372dbfdf2264007bd30cd6cc9",
+      "canonical_nonfill_readback": "09e545bca2664468d4400a61080ac1ea34d07ed372dbfdf2264007bd30cd6cc9",
+      "readback_rectangles_equal": true,
+      "added_metal5_rectangles": 281566,
+      "native_rcx": "932121962e2c1853048fe1def545d90c66f44e6c65c3b77a8990fbb7a69d531f",
+      "native_deck": "ffda02d57a6ecb39b02268be9511d89ef072911f17bd2dcd095f3f3cbeb5a905",
+      "baseline_environment": "68cf90eb651e6295c1b352fe594f630bb1409e75005e7dff600331a3d31107cb",
+      "filled_environment": "2de94d886c42a11847f10a9b5a451db3318c454041230e490fc96eb2a57007f8",
+      "source_environment_changes": [
+        "STEP_DIR",
+        "CURRENT_DEF",
+        "SAVE_SPEF"
+      ],
+      "per_net_count": 80836,
+      "source_spef_excluding_one_date": "72fcc807730753627562a67d0245c8d78f5abbe042ede1006c9d6fa98f6c7937",
+      "trial_spef_excluding_one_date": "72fcc807730753627562a67d0245c8d78f5abbe042ede1006c9d6fa98f6c7937",
+      "all_spef_data_equal_except_date": true,
+      "small_fixture_readback_fill_count": 15,
+      "connected_neighbor_positive_control_delta_pf": 0.0018655800000000004,
+      "reference_run": {
+        "command": [
+          "/workspace/scratch/packet-handoff/reset-por/openroad-native",
+          "-no_init",
+          "-threads",
+          "1",
+          "-exit",
+          "/workspace/scratch/packet-handoff/reset-por/native-drc-control/full-m5-rcx/reference-readback.tcl"
+        ],
+        "exit": 0,
+        "wall_s": 8.06,
+        "log": "b19b8eacfc42504de468ce7f2161dd5588ae6a812f7a661ea9880671553f1d0a",
+        "script": "870980e960c9a61fb8c4f386e907582e6f160e8fb5f1b5649ba19d1893e85358",
+        "max_child_rss_kib": 281044
+      },
+      "filled_run": {
+        "command": [
+          "/workspace/scratch/packet-handoff/reset-por/openroad-native",
+          "-no_init",
+          "-threads",
+          "1",
+          "-exit",
+          "/workspace/scratch/packet-handoff/reset-por/native-drc-control/full-m5-rcx/native-filled.tcl"
+        ],
+        "exit": 0,
+        "wall_s": 40.174,
+        "log": "36e91f29e159d750d4ab0b2aabfb0946e02923a16d277b1369320b8015f7dbab",
+        "script": "1816e947863763094f07d992bf4c4443ff794251c27feb19d7a16ef13ace2eb1",
+        "max_child_rss_kib": 498244
+      }
+    },
+    "matched_spef_audit": {
+      "sha256": "bc32c744b0ce1869df4691f68419a7678bfb81f7122acec00c555cf006012b92",
+      "top": "soc_top",
+      "distributed_nets": 80836,
+      "declared_terminals": 297053,
+      "single_terminal_nets": 0,
+      "disconnected_nets": {},
+      "physical_def": {
+        "sha256": "34252c38010ec00ca78f267f16fb7f7be7d678fdb4f36e9614692a0e89d4aad1",
+        "nets": 80954,
+        "routed_nets": 80836,
+        "routed_terminals": 297053
+      },
+      "terminal_mismatches": {}
+    },
+    "timing_after_fill": "Unavailable: every byte of the native SPEF except its single date was identical after importing and round-tripping the actual 281566 floating Metal5 rectangles. The connected-neighbor fixture was sensitive to a conductor move."
+  },
+  "topmetal_independent_arms": {
+    "TM1": {
+      "source_gds": "2f7f75d4b7de4cb5756b82708a084e672812075d74eb7320d5950b72c1a86dca",
+      "candidate_gds": "baab68221f7fa0c9b3febcc6dca5352553fbb5d313e0df641c7b4a82e0a7e7b0",
+      "layer_datatype": [
+        126,
+        22
+      ],
+      "added_shapes": 29742,
+      "added_area_um2": 2974200.0,
+      "original_material_um2": 573867.168,
+      "final_material_um2": 3548067.168,
+      "before_percent": 6.96793044545377,
+      "after_percent": 43.08084975236314,
+      "global_limits_percent": [
+        25,
+        70
+      ],
+      "original_extent_um2": 8235833.76,
+      "qualified_upper_density": {
+        "M5.j": {
+          "before": 0,
+          "after": 0,
+          "new": 0,
+          "removed": 0
+        },
+        "M5.k": {
+          "before": 0,
+          "after": 0,
+          "new": 0,
+          "removed": 0
+        },
+        "M5Fil.h": {
+          "before": 0,
+          "after": 0,
+          "new": 0,
+          "removed": 0
+        },
+        "M5Fil.k": {
+          "before": 0,
+          "after": 0,
+          "new": 0,
+          "removed": 0
+        },
+        "TM1.c": {
+          "before": 1,
+          "after": 0,
+          "new": 0,
+          "removed": 1
+        },
+        "TM1.d": {
+          "before": 0,
+          "after": 0,
+          "new": 0,
+          "removed": 0
+        },
+        "TM2.c": {
+          "before": 1,
+          "after": 1,
+          "new": 0,
+          "removed": 0
+        },
+        "TM2.d": {
+          "before": 0,
+          "after": 0,
+          "new": 0,
+          "removed": 0
+        }
+      },
+      "scoped_native_fill_rules": {
+        "TM1Fil.a1": 0,
+        "TM1Fil.c": 0,
+        "TM1Fil.a": 0,
+        "TM1Fil.b": 0,
+        "TM1Fil.d": 0
+      },
+      "overlaps": {
+        "26/0": {
+          "source_shapes": 0,
+          "intersecting_fill": 0,
+          "area_dbu2": 0
+        },
+        "125/0": {
+          "source_shapes": 62368,
+          "intersecting_fill": 0,
+          "area_dbu2": 0
+        },
+        "126/0": {
+          "source_shapes": 21699,
+          "intersecting_fill": 0,
+          "area_dbu2": 0
+        },
+        "126/23": {
+          "source_shapes": 0,
+          "intersecting_fill": 0,
+          "area_dbu2": 0
+        },
+        "126/24": {
+          "source_shapes": 0,
+          "intersecting_fill": 0,
+          "area_dbu2": 0
+        },
+        "133/0": {
+          "source_shapes": 3877,
+          "intersecting_fill": 0,
+          "area_dbu2": 0
+        },
+        "160/0": {
+          "source_shapes": 0,
+          "intersecting_fill": 0,
+          "area_dbu2": 0
+        }
+      },
+      "preserved_cells": 432,
+      "new_fill_cells": 1,
+      "full_input_hierarchy": 433,
+      "material_and_hierarchy_compare": true,
+      "density_report_sha256": "5329960c68c27c9170c9f5d19c7dc742ca21106a423628395499bddd7caf8fbc"
+    },
+    "TM2": {
+      "source_gds": "2f7f75d4b7de4cb5756b82708a084e672812075d74eb7320d5950b72c1a86dca",
+      "candidate_gds": "05cf70f4e1c047bffaf4f061046361ce56deed7060c72267a6dd8455e377bd2f",
+      "layer_datatype": [
+        134,
+        22
+      ],
+      "added_shapes": 32614,
+      "added_area_um2": 3261400.0,
+      "original_material_um2": 469401.52,
+      "final_material_um2": 3730801.52,
+      "before_percent": 5.699502123024883,
+      "after_percent": 45.29962149211715,
+      "global_limits_percent": [
+        25,
+        70
+      ],
+      "original_extent_um2": 8235833.76,
+      "qualified_upper_density": {
+        "M5.j": {
+          "before": 0,
+          "after": 0,
+          "new": 0,
+          "removed": 0
+        },
+        "M5.k": {
+          "before": 0,
+          "after": 0,
+          "new": 0,
+          "removed": 0
+        },
+        "M5Fil.h": {
+          "before": 0,
+          "after": 0,
+          "new": 0,
+          "removed": 0
+        },
+        "M5Fil.k": {
+          "before": 0,
+          "after": 0,
+          "new": 0,
+          "removed": 0
+        },
+        "TM1.c": {
+          "before": 1,
+          "after": 1,
+          "new": 0,
+          "removed": 0
+        },
+        "TM1.d": {
+          "before": 0,
+          "after": 0,
+          "new": 0,
+          "removed": 0
+        },
+        "TM2.c": {
+          "before": 1,
+          "after": 0,
+          "new": 0,
+          "removed": 1
+        },
+        "TM2.d": {
+          "before": 0,
+          "after": 0,
+          "new": 0,
+          "removed": 0
+        }
+      },
+      "scoped_native_fill_rules": {
+        "TM2Fil.a1": 0,
+        "TM2Fil.c": 0,
+        "TM2Fil.a": 0,
+        "TM2Fil.b": 0,
+        "TM2Fil.d": 0
+      },
+      "overlaps": {
+        "26/0": {
+          "source_shapes": 0,
+          "intersecting_fill": 0,
+          "area_dbu2": 0
+        },
+        "133/0": {
+          "source_shapes": 3877,
+          "intersecting_fill": 0,
+          "area_dbu2": 0
+        },
+        "134/0": {
+          "source_shapes": 4027,
+          "intersecting_fill": 0,
+          "area_dbu2": 0
+        },
+        "134/23": {
+          "source_shapes": 0,
+          "intersecting_fill": 0,
+          "area_dbu2": 0
+        },
+        "134/24": {
+          "source_shapes": 0,
+          "intersecting_fill": 0,
+          "area_dbu2": 0
+        },
+        "160/0": {
+          "source_shapes": 0,
+          "intersecting_fill": 0,
+          "area_dbu2": 0
+        }
+      },
+      "preserved_cells": 432,
+      "new_fill_cells": 1,
+      "full_input_hierarchy": 433,
+      "material_and_hierarchy_compare": true,
+      "density_report_sha256": "b18e7e273a83cf424498185ce2b5d047f926e1e8f60c44f0f42577b83cffe389"
+    }
+  },
+  "whole_design_selected_tables": {
+    "tm1_whole_gds_tiling": {
+      "state": "completed",
+      "returncode": 1,
+      "oom_killed": false,
+      "first_error": "std::bad_alloc in TilingProcessor::execute while merging cont_drw (6/0) in layers_def.drc:121, before either TopMetal filler rule executed",
+      "seconds": 630.6,
+      "address_and_container_limit_bytes": 3221225472
+    },
+    "tm2_whole_gds_tiling": {
+      "state": "not_started"
+    },
+    "source_whole_gds_deep": {
+      "gds": "2f7f75d4b7de4cb5756b82708a084e672812075d74eb7320d5950b72c1a86dca",
+      "counts": {
+        "TM1.a": 0,
+        "TM1.b": 0,
+        "TM1Fil.a1": 0,
+        "TM1Fil.c": 0,
+        "TM2.a": 0,
+        "TM2.b": 0,
+        "TM2.bR": 0,
+        "TM2Fil.a1": 0,
+        "TM2Fil.c": 0
+      },
+      "report": "b053589fdf7b6836876475f54f838a7932967a70828df11a0a3b7f91fa330e76"
+    },
+    "tm1_whole_gds_deep": {
+      "gds": "baab68221f7fa0c9b3febcc6dca5352553fbb5d313e0df641c7b4a82e0a7e7b0",
+      "counts": {
+        "TM1.a": 0,
+        "TM1.b": 0,
+        "TM1Fil.a1": 0,
+        "TM1Fil.c": 0,
+        "TM2.a": 0,
+        "TM2.b": 0,
+        "TM2.bR": 0,
+        "TM2Fil.a1": 0,
+        "TM2Fil.c": 0
+      },
+      "report": "b053589fdf7b6836876475f54f838a7932967a70828df11a0a3b7f91fa330e76"
+    },
+    "tm2_whole_gds_deep": {
+      "gds": "05cf70f4e1c047bffaf4f061046361ce56deed7060c72267a6dd8455e377bd2f",
+      "counts": {
+        "TM1.a": 0,
+        "TM1.b": 0,
+        "TM1Fil.a1": 0,
+        "TM1Fil.c": 0,
+        "TM2.a": 0,
+        "TM2.b": 0,
+        "TM2.bR": 0,
+        "TM2Fil.a1": 0,
+        "TM2Fil.c": 0
+      },
+      "report": "b053589fdf7b6836876475f54f838a7932967a70828df11a0a3b7f91fa330e76"
+    }
+  },
+  "ci_utc": "2026-12-03T01:18:06Z",
+  "hosted_parent_revision": {
+    "47002369506": {
+      "conclusion": "",
+      "jobs": [
+        {
+          "conclusion": "",
+          "name": "checks",
+          "status": "in_progress"
+        },
+        {
+          "conclusion": "",
+          "name": "formal-and-boot",
+          "status": "in_progress"
+        },
+        {
+          "conclusion": "success",
+          "name": "memory-parity",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "python-quality",
+          "status": "completed"
+        },
+        {
+          "conclusion": "",
+          "name": "formal-sweep (pilot)",
+          "status": "in_progress"
+        },
+        {
+          "conclusion": "",
+          "name": "rtl",
+          "status": "in_progress"
+        },
+        {
+          "conclusion": "",
+          "name": "formal-sweep (soc)",
+          "status": "in_progress"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "native-boot",
+          "status": "completed"
+        }
+      ],
+      "revision": "980cae78ac98872f9dfafffddae2359418c43941",
+      "status": "in_progress",
+      "url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47002369506"
+    },
+    "47002369552": {
+      "conclusion": "success",
+      "jobs": [
+        {
+          "conclusion": "success",
+          "name": "native-components",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "cpu-integration",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "gen3-tx-components (tx_path_v4)",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "gen3-tx-components (variable_tx)",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "gen3-tx-components (continuous_rx_integrity_v1)",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "gen3-tx-components (tx_path)",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "gen3-tx-components (receive_prefetch)",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "gen3-tx-components (tx_path_v2)",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "gen3-tx-components (receive_v2)",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "gen3-tx-components (receive_prefetch_v2)",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "gen3-tx-components (continuous_rx)",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "gen3-tx-components (framer)",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "gen3-tx-components (tx_path_v3)",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "gen3-tx-components (ingress)",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "gen3-tx-components (continuous_rx_wide)",
+          "status": "completed"
+        }
+      ],
+      "revision": "980cae78ac98872f9dfafffddae2359418c43941",
+      "status": "completed",
+      "url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47002369552"
+    },
+    "47002369634": {
+      "conclusion": "success",
+      "jobs": [
+        {
+          "conclusion": "success",
+          "name": "block-verification",
+          "status": "completed"
+        }
+      ],
+      "revision": "980cae78ac98872f9dfafffddae2359418c43941",
+      "status": "completed",
+      "url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47002369634"
+    }
+  },
+  "previous_hosted_disconnect": {
+    "revision": "fc7304a69e491a08fde1e2ddbdbfb7a78cf6296e",
+    "run": 46991147794,
+    "job": 143858167881,
+    "github_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/46991147794/job/143858167881",
+    "start": "2026-12-02T23:04:22Z",
+    "end": "2026-12-02T23:56:23Z",
+    "conclusion": "failure",
+    "annotation": "The hosted runner lost communication with the server. Anything in your workflow that terminates the runner process, starves it for CPU/Memory, or blocks its network access can cause this error.",
+    "last_in_progress_step": [
+      "Every check, from the same script the developer runs"
+    ],
+    "last_recorded_subcommand": null
+  },
+  "whole_gds_upper_rule_qualification": {
+    "tables": [
+      "topmetal1",
+      "topmetal1filler",
+      "topmetal2",
+      "topmetal2filler"
+    ],
+    "pdk_default": "deep",
+    "full_input_for_each_layout": true,
+    "identical_top_coordinate_marker_locations_on_clean_and_injected_controls": true,
+    "duplicate_ownership_on_hierarchical_fixture": [
+      "TM1.b",
+      "TM2.b"
+    ],
+    "sensitivity_limit": "The 4.999 µm gap over 70 µm between 8 µm and 3 µm stripes triggered TM2.bR. The same gap between 8 µm and 7 µm stripes did not trigger in either native mode. These are named rule results and not certification of all geometrical conditions.",
+    "product_rectangular_pair_check": {
+      "axis_eligible_rectangles": 146
+    },
+    "product_raw_TM2_shapes": 4027,
+    "scope_of_custom_check": "Exposed, axis-aligned rectangular faces longer than 50 µm with an actual clear gap below 5 µm; long, wide rectangles only. No signoff or arbitrary-polygon assertion."
+  },
+  "ci_console": {
+    "normal_script": "scripts/ci_local.sh",
+    "scope": "A complete pre-exit stdout line identifies the exact call site at the running revision. Completion and actual exit status remain separate. The previous hosted job supplied no last child command.",
+    "focused_new_tests": 2,
+    "existing_negative_gate": 1,
+    "old_driver_missing_start": 2
+  },
+  "evidence_archive": {
+    "name": "pcie-packet-detailed-76buf-upper-fill-20261203.tar.gz",
+    "sha256": "280acd46c736e168ed5e4469b25f24cbb7574df6f7412ee6dd14192a424087c0",
+    "bytes": 3201484,
+    "members_including_manifest": 226
+  },
+  "reproduction": [
+    "Use the original October 8 PCIe-enabled asynchronous packet layout and the matching control and 76-buffer ODB identities. The historical placement, control netlist, RCX technology and global routes are pinned in packet-por-guide-20261202.json. Reopen each first detailed ODB, write DEF/Verilog, use the recorded LibreLane rcx.tcl and the original propagated OpenSTA commands for three corners. The archive retains all six complete endpoint tables and both native antenna, power, DEF/SPEF and local DRT receipts.",
+    "Run hw/soc/flow/check_routed_spef_connectivity.py with the matched SPEF, --sha256, --top soc_top, --expect-nets, --def-file and --def-sha256 from each receipt. Reconcile the archived endpoint tables across names and finite path scope separately for min and max.",
+    "Use the independent layer YAMLs from the archive and the original gdsfill binary, commit and SG13G2 settings in packet-control-metal5-grid-20261203.json. Generate each standalone arm starting from the same original Metal5-filled GDS. Complete generation, source-view, raw preservation, drawing/fill/slot density and native rule arguments and hashes are retained in the archive.",
+    "The original density deck is unchanged. Run hw/soc/flow/check_ihp_density_coverage.py with the complete run log, report, original deck, top soc_top and actual native return code. Interpret the eight qualified upper categories only on the verified hierarchy-preserving view. The native whole-layout checks use separately listed tables, input and switch sets.",
+    "For the full-soc floating Metal5 sensitivity, run the original LibreLane rcx.tcl on the fixed, normalized unbuffered final DEF plus its exact 281566 added fill records. Verify all non-fill readback records, the complete coordinate census and the full signal terminal inventory before comparing SPEF.",
+    "make test PYTEST_ARGS='sw/tests/test_ci_local_progress.py sw/tests/test_soc_lint.py::test_explicit_lint_job_fails_when_toolchain_is_absent'"
+  ],
+  "remaining": [
+    "Antenna repairs and equivalent final-stage assessment of the buffered candidate.",
+    "Timing closure at all PVT corners, full DRC, strict top-level LVS, validated fill-aware parasitics, product top/pads/PHY, manufacturing test, and external foundry qualification."
+  ],
+  "focused_matched_endpoint_paths": {
+    "control-slow": {
+      "exact_endpoint": "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[3].u_mem/A_REN",
+      "start": "pcie_link_up_i (input port clocked by pcie_clk_i)",
+      "end": "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[3].u_mem (rising edge-triggered flip-flop clocked by clk_i)",
+      "path_group": "clk_i",
+      "path_delay": "max",
+      "slack_native_ns": -39.07445526,
+      "endpoint_census_ns": -39.07445389472741,
+      "odb": "a25cfffc71a5210b9a1f4cfcde265ba992237cb6e75fa28fa70e182334c24ef2",
+      "spef": "6e0e05070001d5f8a08fc8941c096add797eac10134813d38b235f8942bd43ca",
+      "source_sdc": "c8a87f538c19e248519bd07ae4821b4a23b0b3a5039c5ecee5c414554b8e0dfb",
+      "log": "b2d2c4f464c6ddcb4d0cb0b8341c6facb621595eb0079071113aa45bb7b8eaa7",
+      "script": "489f69eac857b5099b504b45dd795b5409a1337500ad1fa7d47e8f46422d7808"
+    },
+    "candidate-slow": {
+      "exact_endpoint": "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[3].u_mem/A_REN",
+      "start": "pcie_link_up_i (input port clocked by pcie_clk_i)",
+      "end": "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[3].u_mem (rising edge-triggered flip-flop clocked by clk_i)",
+      "path_group": "clk_i",
+      "path_delay": "max",
+      "slack_native_ns": -39.05619812,
+      "endpoint_census_ns": -39.05619649913206,
+      "odb": "b92bfc00db074737d5eb78e40fd8249e37912156e454c8c52336fec9341dccb3",
+      "spef": "75a163f5d99d8964425e0367a156731a77420e6d392c18ccbceec06359e5997f",
+      "source_sdc": "c8a87f538c19e248519bd07ae4821b4a23b0b3a5039c5ecee5c414554b8e0dfb",
+      "log": "ed7eb50c229d1dabd870431c3de654e10e4540660ee0d89e5a1d2fbbd270244d",
+      "script": "23be0ed9781e0a5ca8e98dab18bfbdd33e237652ff73e82b0bbcf85293d1bde0"
+    },
+    "control-fast": {
+      "exact_endpoint": "$auto$ff.cc:337:slice$1174201/D",
+      "start": "pcie_rx_eop_i (input port clocked by pcie_clk_i)",
+      "end": "$auto$ff.cc:337:slice$1174201 (rising edge-triggered flip-flop clocked by pcie_clk_i)",
+      "path_group": "pcie_clk_i",
+      "path_delay": "min",
+      "slack_native_ns": -0.59935391,
+      "endpoint_census_ns": -0.5993538998438908,
+      "odb": "a25cfffc71a5210b9a1f4cfcde265ba992237cb6e75fa28fa70e182334c24ef2",
+      "spef": "6e0e05070001d5f8a08fc8941c096add797eac10134813d38b235f8942bd43ca",
+      "source_sdc": "c8a87f538c19e248519bd07ae4821b4a23b0b3a5039c5ecee5c414554b8e0dfb",
+      "log": "bdb20bdce289aab58ae208edf61db7b595e0c048196b25e7cccb779a64ed3ac7",
+      "script": "d6879fcfd858836acc31ea2ffe28be7b17d5b71c9401b497daf6a6c512cc973c"
+    },
+    "candidate-fast": {
+      "exact_endpoint": "$auto$ff.cc:337:slice$1174201/D",
+      "start": "pcie_rx_eop_i (input port clocked by pcie_clk_i)",
+      "end": "$auto$ff.cc:337:slice$1174201 (rising edge-triggered flip-flop clocked by pcie_clk_i)",
+      "path_group": "pcie_clk_i",
+      "path_delay": "min",
+      "slack_native_ns": -0.60436374,
+      "endpoint_census_ns": -0.6043637257313605,
+      "odb": "b92bfc00db074737d5eb78e40fd8249e37912156e454c8c52336fec9341dccb3",
+      "spef": "75a163f5d99d8964425e0367a156731a77420e6d392c18ccbceec06359e5997f",
+      "source_sdc": "c8a87f538c19e248519bd07ae4821b4a23b0b3a5039c5ecee5c414554b8e0dfb",
+      "log": "9282c8e74ec6b9743ef6c0372b418633b66a2027f24f92fddb6d09160dc616c0",
+      "script": "ce40cf7d1e902b537ed9dee3e3dee6db985451c79c005e4fe80c42ec235865f7"
+    }
+  }
+}

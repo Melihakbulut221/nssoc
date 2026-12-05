@@ -77,15 +77,18 @@ module soc_pcie_lcrc_tx #(parameter integer MAX_TLP_DWORDS=8) (
     wire [31:0] fold_state=fold_first ? prefix_crc : crc;
     wire [31:0] fold_next;
     genvar fold_bit,fold_input;
+    // Each input basis vector supplies one column shared by all output bits.
+    generate for(fold_input=0;fold_input<32;fold_input=fold_input+1) begin: fold_columns
+        wire [31:0] state_column=crc_word(32'd1<<fold_input,32'd0,1'b1);
+        wire [31:0] msb_column=crc_word(32'd0,32'd1<<fold_input,1'b1);
+        wire [31:0] lsb_column=crc_word(32'd0,32'd1<<fold_input,1'b0);
+    end endgenerate
     generate for(fold_bit=0;fold_bit<32;fold_bit=fold_bit+1) begin: fold_parity
         wire [31:0] state_mask,msb_mask,lsb_mask;
         for(fold_input=0;fold_input<32;fold_input=fold_input+1) begin: fold_mask
-            wire [31:0] state_column=crc_word(32'd1<<fold_input,32'd0,1'b1);
-            wire [31:0] msb_column=crc_word(32'd0,32'd1<<fold_input,1'b1);
-            wire [31:0] lsb_column=crc_word(32'd0,32'd1<<fold_input,1'b0);
-            assign state_mask[fold_input]=state_column[fold_bit];
-            assign msb_mask[fold_input]=msb_column[fold_bit];
-            assign lsb_mask[fold_input]=lsb_column[fold_bit];
+            assign state_mask[fold_input]=fold_columns[fold_input].state_column[fold_bit];
+            assign msb_mask[fold_input]=fold_columns[fold_input].msb_column[fold_bit];
+            assign lsb_mask[fold_input]=fold_columns[fold_input].lsb_column[fold_bit];
         end
         assign fold_next[fold_bit]=(^(fold_state & state_mask)) ^
             (fold_msb_first ? ^(fold_word & msb_mask) : ^(fold_word & lsb_mask));

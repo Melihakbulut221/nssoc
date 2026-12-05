@@ -54,6 +54,8 @@ generator rather than editing it.
 """
 
 import argparse
+import hashlib
+import json
 import re
 import subprocess
 import sys
@@ -76,6 +78,48 @@ THIRD_PARTY = {
     "pcie-pll-acquisition-v3-20261005/numerical-convergence-plan01/dctran.c": "BSD-3-Clause",
     "hw/soc/pcie-evidence/20261006-compact-rc-and-repair/records/"
     "pcie-pll-acquisition-v3-20261005/numerical-convergence-plan01/traninit.c": "BSD-3-Clause",
+}
+
+# These captures retain their upstream grants. Each identity is checked before
+# reading any tag or accepting a path-covered file. The source URL or checked-in
+# transformation manifest identifies the original bytes and any permitted edit.
+UPSTREAM_CAPTURES = {
+    path: (entry["license"], entry["sha256"], entry["copyright"])
+    for entry in json.loads((ROOT / "scripts/upstream_source_licences.json").read_text())
+    for path in entry["paths"]
+}
+
+# These project drivers and regression harnesses already carry explicit Apache
+# grants. Keep checking those grants, including the frozen copy of the codec
+# harness. An unlisted hardware source still takes the ordinary hardware rule.
+APACHE_DRIVERS_AND_HARNESSES = {
+    "hw/soc/flow/corrpre_targeted_unbuffer.tcl",
+    "hw/soc/flow/interface_sink_hold_eco.tcl",
+    "hw/soc/flow/mainchip_placement_timing_wrapper.tcl",
+    "hw/soc/flow/mainchip_postroute_repair.tcl",
+    "hw/soc/flow/mainchip_postroute_repair_deep.tcl",
+    "hw/soc/flow/onehot_native_fanout.tcl",
+    "hw/soc/flow/onehot_native_resizer.tcl",
+    "hw/soc/flow/onehot_native_router_init.tcl",
+    "hw/soc/flow/qspi_output_hold_eco.tcl",
+    "hw/soc/flow/qspi_sck_hold_eco.tcl",
+    "hw/soc/flow/replay_onehot_targeted_unbuffer.tcl",
+    "hw/soc/pcie-evidence/20261025-gen12-record-qualified-source/sw/tests/rtl/tb_pcie_gen12_codec.v",
+    "hw/soc/pnr/post_route_hold.tcl",
+    "hw/soc/pnr/report_sized52_antenna.tcl",
+    "hw/soc/tb/pcie_shared_front_events_compare.v",
+    "hw/soc/tb/tb_pcie_replay_ahead.v",
+    "hw/soc/tb/tb_pcie_tlp_stream_word_reg.v",
+    "scripts/mainchip_process_checkpoint_probe.tcl",
+    "scripts/pcie_timing/por_antenna_diodes.tcl",
+    "scripts/pcie_timing/por_route_guides.tcl",
+    "scripts/pcie_timing/reset_cts_env.tcl",
+    "scripts/pcie_timing/reset_endpoint_slacks.tcl",
+    "scripts/pcie_timing/reset_global_guides.tcl",
+    "scripts/pcie_timing/reset_macro_supplies.tcl",
+    "scripts/pcie_timing/reset_physical_clocks.tcl",
+    "scripts/pcie_timing/reset_tree.tcl",
+    "sw/tests/rtl/tb_pcie_gen12_codec.v",
 }
 
 # Path prefixes covered by REUSE.toml instead of an inline tag.
@@ -139,8 +183,13 @@ def strip_template(name):
 
 def classify(rel):
     """Return (licence, syntax) or (licence, None) for path-covered files."""
+    syntax = SYNTAX.get(strip_template(Path(rel).name))
+    if rel in UPSTREAM_CAPTURES:
+        return UPSTREAM_CAPTURES[rel][0], syntax
+    if rel in APACHE_DRIVERS_AND_HARNESSES:
+        return SW, syntax
     if rel in THIRD_PARTY:
-        return THIRD_PARTY[rel], SYNTAX.get(strip_template(Path(rel).name))
+        return THIRD_PARTY[rel], syntax
     name = Path(rel).name
     # REUSE metadata is not an executable Makefile, even when its companion is.
     # The companion source still goes through the inline/sidecar licence check.
@@ -163,6 +212,8 @@ def classify(rel):
 
 def path_licence(rel):
     """The licence a path-covered (untagged) file is under, for LICENSES.md."""
+    if rel in UPSTREAM_CAPTURES:
+        return UPSTREAM_CAPTURES[rel][0]
     if rel in {"docs/evidence/prepared-sources-20260920.tar.gz",
                "docs/evidence/prepared-sources-20260920-NOTICES.txt",
                "docs/evidence/prepared-sources-20260921.tar.gz",
@@ -222,7 +273,7 @@ def read_tag(text):
     return None
 
 
-def read_sidecar_tag(path):
+def read_sidecar_tag(path, required_owner=None):
     """Read REUSE's plain sidecar without modifying an immutable capture.
 
     Inline headers still take precedence. Require one complete identifier
@@ -234,11 +285,13 @@ def read_sidecar_tag(path):
     lines = sidecar.read_text(encoding="utf-8").splitlines()
     tags = [match.group(1) for line in lines
             if (match := TAG_RE.fullmatch(line.strip()))]
-    copyright_present = any(
-        line.startswith("SPDX-FileCopyrightText:")
-        and line.partition(":")[2].strip() for line in lines
-    )
-    return tags[0] if len(tags) == 1 and copyright_present else None
+    owners = [
+        line.partition(":")[2].strip() for line in lines
+        if line.startswith("SPDX-FileCopyrightText:") and line.partition(":")[2].strip()
+    ]
+    if required_owner is not None and owners != [required_owner]:
+        return None
+    return tags[0] if len(tags) == 1 and owners else None
 
 
 def header_lines(lic, syn):
@@ -301,10 +354,16 @@ def main():
     ap.add_argument("--list", action="store_true")
     args = ap.parse_args()
 
-    missing, wrong, ok, covered = [], [], 0, 0
+    missing, wrong, changed, ok, covered = [], [], [], 0, 0
     for rel in tracked():
         lic, syn = classify(rel)
         p = ROOT / rel
+        if rel in UPSTREAM_CAPTURES:
+            expected = UPSTREAM_CAPTURES[rel][1]
+            actual = hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else "missing"
+            if actual != expected:
+                changed.append((rel, actual, expected))
+                continue
         if lic is None or syn is None:
             covered += 1
             if args.list:
@@ -316,13 +375,14 @@ def main():
             covered += 1
             continue
         have = read_tag(text)
-        sidecar = have is None and read_sidecar_tag(p)
+        owner = UPSTREAM_CAPTURES[rel][2] if rel in UPSTREAM_CAPTURES else None
+        sidecar = have is None and read_sidecar_tag(p, owner)
         if sidecar:
             have = sidecar
         if args.list:
             print(f"{'sidecar' if sidecar else 'inline':<18} {lic:<18} {rel}")
         if have is None:
-            if args.apply and rel not in THIRD_PARTY:
+            if args.apply and rel not in THIRD_PARTY and rel not in UPSTREAM_CAPTURES:
                 p.write_text(insert(text, lic, syn), encoding="utf-8")
                 ok += 1
             else:
@@ -335,13 +395,15 @@ def main():
     if args.list:
         return 0
 
+    for rel, actual, expected in changed:
+        print(f"CHANGED  expected SHA-256 {expected}, got {actual}: {rel}")
     for rel, lic in missing:
         print(f"MISSING  {lic:<18} {rel}")
     for rel, have, lic in wrong:
         print(f"WRONG    got {have}, expected {lic}: {rel}")
     print(f"\n{ok} tagged, {covered} covered by path, "
           f"{len(missing)} missing, {len(wrong)} wrong")
-    return 1 if (missing or wrong) else 0
+    return 1 if (missing or wrong or changed) else 0
 
 
 if __name__ == "__main__":

@@ -35,11 +35,15 @@ class Bench:
     def v(self, n):
         return int(getattr(self.d, n).value)
 
+    def sample_ports(self):
+        """Observe settled ports immediately before the active clock edge."""
+
     async def tick(self, **kw):
         self.d.clk_i.value = 0
         for n, v in kw.items():
             getattr(self.d, n).value = v
         await Timer(5, unit="ns")
+        self.sample_ports()
         taken = self.v("rx_valid_i") and self.v("rx_ready_o")
         if self.v("rst_ni") and self.v("link_up_i") and not self.v("retrain_done_i"):
             beat = tuple(

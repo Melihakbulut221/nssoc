@@ -53,7 +53,7 @@ def canonical_source_review():
         result=check()
     assert all((ROOT/p).read_bytes()==raw for p,raw in actual.items()),'Actual working sources changed'
     result['root_nettype_guard_view']=dict(actual_sha256=sha(actual[align]),canonical_sha256=sha(old),
-      only_two_nettype_directives_removed=True,original_checker_unmodified=True,actual_simulation_uses_guarded_root_file=True)
+      only_two_nettype_directives_removed=True,original_checker_unmodified=True,oracle='LiteX 2024.12',actual_simulation_uses_guarded_root_file=True)
     return result
 
 def pins():
@@ -65,7 +65,7 @@ def pins():
     for p,h in m['protected'].items():
         assert sha((ROOT/p).read_bytes())==h,'Integration source pin: '+p
     original=canonical_source_review()
-    assert original['protected_count']==27
+    assert m['original_source_pin_count']==27 and original['protected_count']==m['current_source_pin_count']==28
     return m,original
 
 def binding(module):

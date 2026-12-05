@@ -410,3 +410,29 @@ async def early_ack_is_classified_before_waiting_for_transmit_end(dut):
     assert sum(e[2] for e in b.events) == 2
     await b.ack(2049)
     assert sum(e[2] for e in b.events) == 2
+
+    # Keep frame 1's capture open while frame 0 reaches the output. The
+    # future ACK(0) is presented before EOP(0), but accepted strictly after
+    # it. Reclassifying at consumption would free the wrong slot.
+    await b.reset()
+    await b.tick(tx_ready_i=0)
+    await b.send(packet(0))
+    await b.idle(4)
+    second = packet(1)
+    taken, _ = await b.tick(in_valid_i=1, in_data_i=second[0], in_sop_i=1, in_eop_i=0)
+    assert taken
+    await b.tick(in_valid_i=0, in_sop_i=0, ack_valid_i=1, ack_sequence_i=0,
+                 tx_ready_i=1, reserve_ready_i=0)
+    await b.until_frames(1, limit=100)
+    assert b.v("outstanding_o") == 1 and not b.v("ack_ready_o")
+    for i, byte in enumerate(second[1:], 1):
+        taken, acked = await b.tick(in_valid_i=1, in_data_i=byte, in_sop_i=0,
+                                    in_eop_i=i == len(second) - 1)
+        assert taken and not acked
+    _, acked = await b.tick(in_valid_i=0)
+    assert acked
+    await b.tick(ack_valid_i=0)
+    assert (b.v("acknowledged_sequence_o"), b.v("outstanding_o"),
+            b.v("buffered_o"), sum(e[2] for e in b.events)) == (4095, 1, 2, 1), "EARLY_ACK_RECLASSIFIED"
+    await b.ack(0)
+    assert b.v("buffered_o") == 1 and not b.v("outstanding_o")
