@@ -10,21 +10,49 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import sys
 
 from pcie_apb_cdc_constraints import constraints
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "hw/soc/flow"))
+from sim_logic_boot_gl import PCIE_INPUT_WIDTHS, PCIE_OUTPUT_WIDTHS
+
+
+def port_range(port):
+    """Return the declared left and right indices from a Yosys JSON port."""
+    low = port.get("offset", 0)
+    high = low + len(port["bits"]) - 1
+    return (low, high) if port.get("upto", 0) else (high, low)
+
+
+def check_timing_ports(ports):
+    packet_inputs = dict(PCIE_INPUT_WIDTHS, pcie_clk_i=1)
+    packet_names = set(packet_inputs) | set(PCIE_OUTPUT_WIDTHS)
+    mapped_names = {name for name in ports if name.startswith("pcie_")}
+    if mapped_names != packet_names:
+        raise ValueError(f"Packet port inventory differs: missing={sorted(packet_names - mapped_names)}, "
+                         f"extra={sorted(mapped_names - packet_names)}")
+
+    # Every named or wildcarded port used by the packet and GMII exceptions
+    # must have its real direction and bit indices before those exceptions bind.
+    inputs = dict(packet_inputs, clk_i=1, rst_ni=1, irq_external_i=1,
+                  eth_rx_clk_i=1, eth_tx_clk_i=1, eth_rxd_i=8, eth_rx_dv_i=1, eth_rx_er_i=1)
+    outputs = dict(PCIE_OUTPUT_WIDTHS, eth_gtx_clk_o=1, eth_txd_o=8, eth_tx_en_o=1, eth_tx_er_o=1)
+    for direction, group in (("input", inputs), ("output", outputs)):
+        for name, width in group.items():
+            port = ports.get(name)
+            if port is None or port["direction"] != direction or port_range(port) != (width - 1, 0):
+                raise ValueError(f"Expected timing port {name}: {direction} [{width - 1}:0]")
 
 
 def bind(module):
     ports = module["ports"]
+    check_timing_ports(ports)
     clock_names = ("clk_i", "pcie_clk_i", "eth_rx_clk_i", "eth_tx_clk_i")
     clocks = []
     for name in clock_names:
-        p = ports[name]
-        if p["direction"] != "input" or len(p["bits"]) != 1:
-            raise ValueError("Invalid clock port: " + name)
-        clocks.extend(p["bits"])
+        clocks.extend(ports[name]["bits"])
     if len(set(clocks)) != 4 or any(not isinstance(b, int) for b in clocks):
         raise ValueError("Independent clock ports are aliased or constant")
     nets = {
@@ -80,8 +108,6 @@ def render(module, base):
         names = [n for n, p in module["ports"].items()
                  if n.startswith("pcie_") and n != "pcie_clk_i"
                  and p["direction"] == direction]
-        if not names or any(not n.replace("_", "").isalnum() for n in names):
-            raise ValueError("Invalid packet port inventory")
         patterns = " ".join(n + ("*" if len(module["ports"][n]["bits"]) > 1 else "")
                             for n in names)
         lines += [f"unset_{delay}_delay -clock clk_i [get_ports {{{patterns}}}]",
@@ -126,7 +152,8 @@ def main():
     (a.out / "development.sdc").write_text(sdc)
     (a.out / "inventory.json").write_text(json.dumps(inventory, indent=2) + "\n")
     inputs = [a.mapped_json, base, Path(__file__),
-              ROOT / "scripts/pcie_apb_cdc_constraints.py"]
+              ROOT / "scripts/pcie_apb_cdc_constraints.py",
+              ROOT / "hw/soc/flow/sim_logic_boot_gl.py"]
     pins = {str(f): hashlib.sha256(f.read_bytes()).hexdigest() for f in inputs}
     (a.out / "result.json").write_text(json.dumps({
         "status": "PASS_MAPPED_CDC_BINDING", "inputs": pins,

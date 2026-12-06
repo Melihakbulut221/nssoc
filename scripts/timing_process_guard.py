@@ -149,6 +149,42 @@ No fallback to numeric-PID os.kill is used on systems without pidfd support.
         os.close(descriptor)
 
 
+def _children_by_parent(pid, proc):
+    """Use PPIDs only when this procfs exposes the complete current PID namespace."""
+    mount_lines = (proc / "self/mountinfo").read_text().splitlines()
+    mounts = []
+    for line in mount_lines:
+        left, right = line.split(" - ", 1)
+        fields = left.split()
+        if fields[4] == "/proc":
+            mounts.append((fields, right.split()))
+        elif fields[4].startswith("/proc/") and fields[4].split("/")[2].isdigit():
+            raise ProcessGuardError("Cannot enumerate children across masked process entries")
+    if len(mounts) != 1:
+        raise ProcessGuardError("Cannot identify the active procfs mount")
+    fields, fs = mounts[0]
+    if fields[3] != "/" or fs[0] != "proc":
+        raise ProcessGuardError("Cannot enumerate children from a partial procfs")
+    options = (fields[5] + "," + fs[2]).split(",")
+    if any(v.startswith("hidepid=") and v not in ("hidepid=0", "hidepid=off") for v in options):
+        raise ProcessGuardError("Cannot enumerate children on a restricted procfs")
+    if _parse_stat((proc / "self/stat").read_text())["pid"] != os.getpid():
+        raise ProcessGuardError("Cannot enumerate children in a different PID namespace")
+    result = set()
+    for directory in proc.iterdir():
+        if not directory.name.isdigit():
+            continue
+        try:
+            child = _parse_stat((directory / "stat").read_text())
+        except (FileNotFoundError, ProcessLookupError):
+            continue
+        if child["pid"] != int(directory.name):
+            raise ProcessGuardError("Unexpected PID while enumerating children")
+        if child["parent"] == pid:
+            result.add(child["pid"])
+    return result
+
+
 def children(pid):
     """Observe direct children created by every thread of one live process."""
     parent = snapshot(pid)
@@ -157,11 +193,20 @@ def children(pid):
     directory = Path("/proc") / str(pid) / "task"
     child_pids = set()
     try:
-        for task in directory.iterdir():
+        proc = directory.parent.parent
+        try:
+            (proc / "self/task" / str(os.getpid()) / "children").read_text()
+        except FileNotFoundError:
             try:
-                child_pids.update(int(value) for value in (task / "children").read_text().split())
-            except FileNotFoundError:
-                continue  # A thread ended while inspecting the task directory.
+                child_pids = _children_by_parent(pid, proc)
+            except (OSError, ValueError, IndexError) as error:
+                raise ProcessGuardError(f"Cannot inspect process table for children of {pid}") from error
+        else:
+            for task in directory.iterdir():
+                try:
+                    child_pids.update(int(value) for value in (task / "children").read_text().split())
+                except FileNotFoundError:
+                    continue  # The kernel provides children files, but this thread ended.
     except FileNotFoundError:
         return []
     except OSError as error:

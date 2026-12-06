@@ -9,13 +9,44 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import re
 import sys
 
-from pcie_soc_constraints import render
+from pcie_soc_constraints import port_range, render
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "hw/soc/flow"))
 from select_pnr_profile import configured_macros, mapped_macros
+
+
+def check_top_ports(netlist, ports):
+    """Check the external interface of the flattened Yosys write_verilog file."""
+    text = re.sub(r"/\*.*?\*/|//[^\n]*", " ", netlist.read_text(), flags=re.S)
+    header = re.search(r"\bmodule\s+soc_top\s*\(([^;]*)\)\s*;", text)
+    if not header:
+        raise ValueError("Missing mapped Verilog soc_top port list")
+    names = [entry.strip() for entry in header[1].split(",")]
+    if len(names) != len(ports) or set(names) != ports.keys():
+        raise ValueError("Mapped Verilog soc_top port list differs from mapped JSON")
+
+    signatures = {}
+    declarations = re.compile(r"(?:^|(?<=;))\s*(input|output|inout)\s+([^;]+);", re.M)
+    for match in declarations.finditer(text, header.end()):
+        direction, declaration = match.groups()
+        fields = re.fullmatch(r"(?:signed\s+)?(?:\[\s*(-?\d+)\s*:\s*(-?\d+)\s*\]\s*)?"
+                              r"([A-Za-z_]\w*)\s*", declaration)
+        if not fields:
+            raise ValueError(f"Unsupported mapped Verilog port declaration: {declaration}")
+        left, right, name = fields.groups()
+        if name in signatures or name not in ports:
+            raise ValueError(f"Duplicate or unexpected mapped Verilog port: {name}")
+        indices = (int(left), int(right)) if left is not None else (0, 0)
+        if direction != ports[name]["direction"] or indices != port_range(ports[name]):
+            raise ValueError(f"Mapped Verilog port differs from mapped JSON: {name}")
+        signatures[name] = dict(direction=direction, left=indices[0], right=indices[1])
+    if signatures.keys() != ports.keys():
+        raise ValueError(f"Missing mapped Verilog declarations: {sorted(ports.keys() - signatures.keys())}")
+    return signatures
 
 
 def prepare(mapped_json, netlist, out):
@@ -43,6 +74,7 @@ def prepare(mapped_json, netlist, out):
               if c["type"].startswith("RM_IHPSG13")}
     if len(actual) != 20 or actual != configured_macros(config) or actual != mapped_macros(netlist):
         raise ValueError("Native map/netlist/floorplan SRAM inventory mismatch")
+    top_ports = check_top_ports(netlist, module["ports"])
     # OpenROAD's Verilog reader retains an internal backslash before literal
     # array brackets in instance names. Bind this observed representation
     # explicitly for PDN regexes. LibreLane's macro placer performs its own
@@ -85,9 +117,10 @@ def prepare(mapped_json, netlist, out):
     inputs = [mapped_json, netlist, base_path, base_sdc, Path(__file__),
               ROOT / "scripts/pcie_soc_constraints.py",
               ROOT / "scripts/pcie_apb_cdc_constraints.py",
+              ROOT / "hw/soc/flow/sim_logic_boot_gl.py",
               ROOT / "hw/soc/flow/select_pnr_profile.py"]
     result = dict(status="PREPARED_NOT_ROUTED", macros=actual, fifo_renames=renames,
-                  odb_macro_names=odb_names,
+                  odb_macro_names=odb_names, top_ports=top_ports,
                   inputs={str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in inputs},
                   serial_phy=False, physical_timing_acceptance=False,
                   scope="Packet PCIe ports, native vendor SRAM; all acceptance still requires actual physical reports.")

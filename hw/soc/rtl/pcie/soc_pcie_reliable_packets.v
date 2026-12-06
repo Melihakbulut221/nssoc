@@ -8,7 +8,8 @@
 module soc_pcie_reliable_packets #(
     parameter [15:0] VENDOR_ID=16'hffff,DEVICE_ID=16'h0000,
     parameter integer APB_TIMEOUT=256,MAX_TLP_DWORDS=8,
-    parameter integer REPLAY_DEPTH=4,REPLAY_TIMEOUT_CYCLES=1024,MAX_REPLAYS=3
+    parameter integer REPLAY_DEPTH=4,REPLAY_TIMEOUT_CYCLES=1024,MAX_REPLAYS=3,
+    parameter EXTERNAL_TX_EOP=0
 ) (
     input wire clk_i,rst_ni,link_up_i,training_i,retrain_done_i,
     input wire [15:0] function_id_i,
@@ -41,7 +42,10 @@ module soc_pcie_reliable_packets #(
     input wire pready_i,pslverr_i,
     input wire [31:0] prdata_i,
     output wire error_o,memory_enable_o,
-    output wire [31:0] bar0_o
+    output wire [31:0] bar0_o,
+    // When the parent buffers this stream, retire only on its delivered EOP.
+    input wire original_eop_i,first_replay_eop_i,
+    output wire tx_first_replay_o
 );
     wire local_reset=rst_ni && link_up_i;
     // Registered link/reset copies for the replay store and the link layer,
@@ -139,7 +143,8 @@ module soc_pcie_reliable_packets #(
     assign rx_tlp_seen_o=packet_accepted_o || packet_duplicate_o;
     wire [7:0] retry_data;
     wire retry_sop,retry_eop,retry_valid,retry_ready,retry_kind;
-    soc_pcie_replay_tx #(.DEPTH(REPLAY_DEPTH),.MAX_BYTES(MAX_TLP_DWORDS*4+6),
+    wire local_eop=retry_valid && retry_ready && retry_eop;
+    soc_pcie_replay_store #(.DEPTH(REPLAY_DEPTH),.MAX_BYTES(MAX_TLP_DWORDS*4+6),
         .TIMEOUT_CYCLES(REPLAY_TIMEOUT_CYCLES),.MAX_REPLAYS(MAX_REPLAYS)) retry(
 `ifdef SOC_PCIE_RESET_COPIES
         .clk_i(clk_i),.rst_ni(up_retry),.link_up_i(up_retry_link),.rst_copy_ni(up_retry_copy),
@@ -148,6 +153,9 @@ module soc_pcie_reliable_packets #(
         .clk_i(clk_i),.rst_ni(up_retry),.link_up_i(up_retry),.training_i(training_i),.retrain_done_i(retrain_done_i),
 `endif
         .in_data_i(link_data),.in_sop_i(link_sop),.in_eop_i(link_eop),.in_valid_i(link_valid && !link_dllp),.in_ready_o(store_ready),
+        .original_eop_i(EXTERNAL_TX_EOP ? original_eop_i : (local_eop && !retry_kind)),
+        .first_replay_eop_i(EXTERNAL_TX_EOP ? first_replay_eop_i : (local_eop && retry_kind && tx_first_replay_o)),
+        .tx_first_replay_o(tx_first_replay_o),
         .ack_valid_i(ack_valid),.ack_nak_i(ack_nak),.ack_sequence_i(ack_sequence),.ack_ready_o(ack_ready),
         .reserve_valid_o(reserve_valid_o),.reserve_ready_i(reserve_ready_i),.reserve_class_o(reserve_class_o),
         .reserve_payload_dw_o(reserve_payload_dw_o),.reserve_replay_o(reserve_replay_o),

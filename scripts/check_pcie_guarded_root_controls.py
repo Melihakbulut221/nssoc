@@ -51,7 +51,7 @@ def main():
     for label,bad in [('missing-guards',canonical),('extra-body',actual+b"\n"),('changed-body',actual.replace(b'module ',b'module changed_',1))]:
         rejected.append(reject(lambda:gen12.canonical_alignment(bad),'gen12-view:'+label))
     frozen=gen12.canonical_source_review()
-    assert frozen['protected_count']==27 and frozen['root_nettype_guard_view']['actual_simulation_uses_guarded_root_file']
+    assert frozen['protected_count']==28 and frozen['root_nettype_guard_view']['actual_simulation_uses_guarded_root_file']
     assert align.read_bytes()==actual
     target.pins()
     out=target.ROOT/'hw/soc/out/guarded-root-controls';out.mkdir(parents=True)

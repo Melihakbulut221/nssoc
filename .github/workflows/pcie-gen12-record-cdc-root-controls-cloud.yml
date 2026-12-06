@@ -30,8 +30,9 @@ jobs:
       - name: Original source pins and actual generic-runner handoff controls
         run: |
           set -euo pipefail
-          python3 scripts/check_pcie_gen12_record_cdc_source.py | tee gen12-root-source.log
           python3 -u scripts/check_pcie_gen12_record_cdc_root_controls.py | tee gen12-root-controls.log
+          jq -e '.original | select(.status == "PASS_SOURCE_IDENTITIES_AND_DECLARED_TEST_STRUCTURE_ONLY")' \
+            gen12-root-controls.log | tee gen12-root-source.log
       - name: Preserve source control output including failures
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

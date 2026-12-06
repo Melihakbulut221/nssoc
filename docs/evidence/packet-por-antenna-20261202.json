@@ -1,0 +1,495 @@
+{
+  "profile": "October 8 PCIe-enabled asynchronous packet soc_top, fixed CTS and global-route guides",
+  "stage": "Global-route guide antenna and timing. Detailed routing and RCX produce separate artifacts.",
+  "parent_receipt": "packet-por-guide-20261202.json",
+  "source_tooling_revision": "f544e3128f42de500911bb4face35ac9cde0143f",
+  "tools": {
+    "openroad": "OpenROAD dcf36133a369abc8f3c5e5738cd4d82e4903c0e0",
+    "opensta": "OpenSTA 2.7.0 857316ff00",
+    "librelane": "3.0.5",
+    "ihp_source": "c4b8b4e5e7a05f375cca3815d51b3a37721fbf5c",
+    "nominal_openrcx_rule_sha256": "ffda02d57a6ecb39b02268be9511d89ef072911f17bd2dcd095f3f3cbeb5a905"
+  },
+  "physical_sdc_sha256": "c8a87f538c19e248519bd07ae4821b4a23b0b3a5039c5ecee5c414554b8e0dfb",
+  "original_unbuffered_odb": "6e7ec033329a8bd3446edf849ea57abaa0437bf8c0ab7f81b7be3c1d176de12d",
+  "candidate_before_diodes": "f2ec219afada0d19c84fa69af43845a89682eb7c1deb595aceec1b8172c1c1a5",
+  "one_diode": {
+    "odb": {
+      "control": "f2ec219afada0d19c84fa69af43845a89682eb7c1deb595aceec1b8172c1c1a5",
+      "incremental": "6653fca0d154ea60daabdf8294f6a6572def2a6f6ad2624dafed789f261bdf73",
+      "candidate": "0624404d634ab41604e3cd92204ca84a394d661b53b9978a0569a65eccdad773"
+    },
+    "def_sha256": "39ef0036518486785f05ec77ca08190b4b8af437db7e08fc8bd2438f24804978",
+    "postplacement": [
+      "nssoc_por_protection_0074"
+    ],
+    "original_component_records_unchanged": 81020,
+    "original_other_net_records_unchanged": 81029,
+    "other_routed_guide_nets": 80911,
+    "other_native_guide_records": 757558,
+    "other_native_guides_sha256": "0285a9b3c0922a8f52336d626ee647ecbabb5603a380f6f926870968bdb695b0",
+    "root_guide_records": 38,
+    "guide_odb_audit_sha256": "e69c3a635aa8d3b0ee53ecba670b44e43e73137e782668a31065f6d3ddd5301b",
+    "root_antenna_report_sha256": "073fee22bb75900ad3bc51c8b2f4290b4ed1308c5395f2143f3fc4da5796e739",
+    "native_root_antenna_net_count": 1,
+    "native_root_antenna_violating_gate_inputs": [
+      "nssoc_por_buf_0073/A"
+    ],
+    "metal2": {
+      "nssoc_por_buf_0070/A": {
+        "ratio": 60.63,
+        "limit": 200.0,
+        "violated": false
+      },
+      "nssoc_por_buf_0071/A": {
+        "ratio": 0.73,
+        "limit": 200.0,
+        "violated": false
+      },
+      "nssoc_por_buf_0072/A": {
+        "ratio": 11.25,
+        "limit": 200.0,
+        "violated": false
+      },
+      "nssoc_por_buf_0073/A": {
+        "ratio": 363.43,
+        "limit": 200.0,
+        "violated": true
+      },
+      "nssoc_por_buf_0074/A": {
+        "ratio": 1.98,
+        "limit": 200.0,
+        "violated": false
+      },
+      "nssoc_por_buf_0075/A": {
+        "ratio": 14.63,
+        "limit": 200.0,
+        "violated": false
+      },
+      "nssoc_por_buf_0076/A": {
+        "ratio": 1.58,
+        "limit": 200.0,
+        "violated": false
+      }
+    }
+  },
+  "two_diodes": {
+    "odb": {
+      "control": "f2ec219afada0d19c84fa69af43845a89682eb7c1deb595aceec1b8172c1c1a5",
+      "incremental": "694fdab0f0d47929a1fe44d5bdc5e83ce4c81800ecaa886f6f4ccbf321ffa4e3",
+      "candidate": "14ab54b9e70f7f9a243f5c2f9c060a77b3ad510738f43707331c05f84a0968d0"
+    },
+    "def_sha256": "bb3bb3773e67ff193c65ed8fde45db2735920305824e0114beddcccfb8f7ca42",
+    "postplacement": [
+      "nssoc_por_protection_0073",
+      "nssoc_por_protection_0074"
+    ],
+    "original_component_records_unchanged": 81020,
+    "original_other_net_records_unchanged": 81029,
+    "other_routed_guide_nets": 80911,
+    "other_native_guide_records": 757558,
+    "other_native_guides_sha256": "0285a9b3c0922a8f52336d626ee647ecbabb5603a380f6f926870968bdb695b0",
+    "root_guide_records": 38,
+    "guide_odb_audit_sha256": "d945eb342d2ecaa5d8bc4dda45443bec3a9be00a30e445ae3eda70173aa7aed4",
+    "root_antenna_report_sha256": "0720bdd7d1c4baee845bf8890ae22d5b731484a75ed18da48d54eb9b91cc62cb",
+    "native_root_antenna_net_count": 0,
+    "native_root_antenna_violating_gate_inputs": [],
+    "metal2": {
+      "nssoc_por_buf_0070/A": {
+        "ratio": 60.63,
+        "limit": 200.0,
+        "violated": false
+      },
+      "nssoc_por_buf_0071/A": {
+        "ratio": 0.73,
+        "limit": 200.0,
+        "violated": false
+      },
+      "nssoc_por_buf_0072/A": {
+        "ratio": 11.25,
+        "limit": 200.0,
+        "violated": false
+      },
+      "nssoc_por_buf_0073/A": {
+        "ratio": 363.5,
+        "limit": 40308.0,
+        "violated": false
+      },
+      "nssoc_por_buf_0074/A": {
+        "ratio": 1.98,
+        "limit": 200.0,
+        "violated": false
+      },
+      "nssoc_por_buf_0075/A": {
+        "ratio": 14.63,
+        "limit": 200.0,
+        "violated": false
+      },
+      "nssoc_por_buf_0076/A": {
+        "ratio": 1.58,
+        "limit": 200.0,
+        "violated": false
+      }
+    }
+  },
+  "pdk": {
+    "tech_lef": "e3470344dfac5347b176fb3f8e0f0548d17a66b8f433626a8987dcb2ae4828b6",
+    "stdcell_lef": "c7575039af0b124e1834c407bfb9ac7a2db576d1e3533d98474dad3fbc2af589",
+    "diode_macro": "sg13g2_antennanp",
+    "diffusion_area_um2": 2.0154,
+    "metal2_base_cumulative_limit": 200,
+    "metal2_cumulative_diffusion_area_pwl": [
+      [
+        0,
+        200
+      ],
+      [
+        0.159,
+        200
+      ],
+      [
+        0.16,
+        3200
+      ],
+      [
+        100,
+        2000000
+      ]
+    ]
+  },
+  "screen_inputs": {
+    "odb": "14ab54b9e70f7f9a243f5c2f9c060a77b3ad510738f43707331c05f84a0968d0",
+    "netlist": "9c4c66a197a1285ed7c009c72378000ce55e805ee145c6047f5e61c2405e6984",
+    "source_sdc": "c8a87f538c19e248519bd07ae4821b4a23b0b3a5039c5ecee5c414554b8e0dfb",
+    "route_segments": "6cbaa5f75dd9dae09dcbe5931ae9bdd40767c3575730bd2c26081a876612adfa",
+    "slow": {
+      "spef": "adb762c1d1087caf84df3c5768631f7e4770e4eaee9f0f6e26ba0dbac1bed65c",
+      "census": "a3b5c3b320837bb7bb1d4f8fdaa50c1976040783cb4cedb7493ac570beded5db",
+      "applied_sdc": "67b0257852ea15f9f1518f6e4a5814803ff05f99157ff2cdae2f17e24d8669e5",
+      "diode_input_capacitance_pf": 0.00111883
+    },
+    "typical": {
+      "spef": "adb762c1d1087caf84df3c5768631f7e4770e4eaee9f0f6e26ba0dbac1bed65c",
+      "census": "1a3673b63ef3c1afedb54393aa2254f5dc0ec8e7304694accaa618006683c9ed",
+      "applied_sdc": "67b0257852ea15f9f1518f6e4a5814803ff05f99157ff2cdae2f17e24d8669e5",
+      "diode_input_capacitance_pf": 0.0010804
+    },
+    "fast": {
+      "spef": "adb762c1d1087caf84df3c5768631f7e4770e4eaee9f0f6e26ba0dbac1bed65c",
+      "census": "576f375e3b7f736a7daa2c5f3552ef194aa16a9c056447db0284fda15104c965",
+      "applied_sdc": "67b0257852ea15f9f1518f6e4a5814803ff05f99157ff2cdae2f17e24d8669e5",
+      "diode_input_capacitance_pf": 0.00104572
+    }
+  },
+  "three_corner_global_guide_sta": {
+    "slow": {
+      "original_functional_endpoints": 22065,
+      "protected_total_native_rows": 22067,
+      "finite_min_max": [
+        21076,
+        21121
+      ],
+      "additional_passive_antenna_inputs": {
+        "nssoc_por_protection_0073/A": {
+          "min": null,
+          "max": null
+        },
+        "nssoc_por_protection_0074/A": {
+          "min": null,
+          "max": null
+        }
+      },
+      "timing": {
+        "min": {
+          "worst_ns": -1.7346884,
+          "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+          "violations": 738
+        },
+        "max": {
+          "worst_ns": -38.9855423,
+          "endpoint": "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[3].u_mem/A_REN",
+          "violations": 12250
+        }
+      },
+      "vs_control": {
+        "max": {
+          "newly_negative": 0,
+          "recovered": 874,
+          "comparison_sha256": "ca5a086554f1f8ccfd9afb786ddccab5cfbd987aa1e7789b39b1f86dd0d2b76a"
+        },
+        "min": {
+          "newly_negative": 0,
+          "recovered": 0,
+          "comparison_sha256": "ca5a086554f1f8ccfd9afb786ddccab5cfbd987aa1e7789b39b1f86dd0d2b76a"
+        }
+      },
+      "vs_candidate": {
+        "max": {
+          "newly_negative": 0,
+          "recovered": 1,
+          "comparison_sha256": "cf177ae26022b5b91f9552ebcdb89a91995a546d212d1f6457949541cbd4b7d8"
+        },
+        "min": {
+          "newly_negative": 0,
+          "recovered": 0,
+          "comparison_sha256": "cf177ae26022b5b91f9552ebcdb89a91995a546d212d1f6457949541cbd4b7d8"
+        }
+      },
+      "changed_violation_status_vs_buffered": {
+        "max": {
+          "entered": {},
+          "recovered": {
+            "u_ram.g_ram_2048x64_ecc.u_b3/A_DIN[63]": [
+              -0.03025313,
+              0.00822897
+            ]
+          }
+        },
+        "min": {
+          "entered": {},
+          "recovered": {}
+        }
+      }
+    },
+    "typical": {
+      "original_functional_endpoints": 22065,
+      "protected_total_native_rows": 22067,
+      "finite_min_max": [
+        21076,
+        21121
+      ],
+      "additional_passive_antenna_inputs": {
+        "nssoc_por_protection_0073/A": {
+          "min": null,
+          "max": null
+        },
+        "nssoc_por_protection_0074/A": {
+          "min": null,
+          "max": null
+        }
+      },
+      "timing": {
+        "min": {
+          "worst_ns": -1.27686596,
+          "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+          "violations": 1108
+        },
+        "max": {
+          "worst_ns": -23.52618408,
+          "endpoint": "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[3].u_mem/A_REN",
+          "violations": 9964
+        }
+      },
+      "vs_control": {
+        "max": {
+          "newly_negative": 0,
+          "recovered": 812,
+          "comparison_sha256": "ca5a086554f1f8ccfd9afb786ddccab5cfbd987aa1e7789b39b1f86dd0d2b76a"
+        },
+        "min": {
+          "newly_negative": 0,
+          "recovered": 0,
+          "comparison_sha256": "ca5a086554f1f8ccfd9afb786ddccab5cfbd987aa1e7789b39b1f86dd0d2b76a"
+        }
+      },
+      "vs_candidate": {
+        "max": {
+          "newly_negative": 0,
+          "recovered": 0,
+          "comparison_sha256": "cf177ae26022b5b91f9552ebcdb89a91995a546d212d1f6457949541cbd4b7d8"
+        },
+        "min": {
+          "newly_negative": 0,
+          "recovered": 0,
+          "comparison_sha256": "cf177ae26022b5b91f9552ebcdb89a91995a546d212d1f6457949541cbd4b7d8"
+        }
+      },
+      "changed_violation_status_vs_buffered": {
+        "max": {
+          "entered": {},
+          "recovered": {}
+        },
+        "min": {
+          "entered": {},
+          "recovered": {}
+        }
+      }
+    },
+    "fast": {
+      "original_functional_endpoints": 22065,
+      "protected_total_native_rows": 22067,
+      "finite_min_max": [
+        21076,
+        21121
+      ],
+      "additional_passive_antenna_inputs": {
+        "nssoc_por_protection_0073/A": {
+          "min": null,
+          "max": null
+        },
+        "nssoc_por_protection_0074/A": {
+          "min": null,
+          "max": null
+        }
+      },
+      "timing": {
+        "min": {
+          "worst_ns": -1.00349069,
+          "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+          "violations": 8449
+        },
+        "max": {
+          "worst_ns": -14.57251549,
+          "endpoint": "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[3].u_mem/A_REN",
+          "violations": 7858
+        }
+      },
+      "vs_control": {
+        "max": {
+          "newly_negative": 0,
+          "recovered": 415,
+          "comparison_sha256": "ca5a086554f1f8ccfd9afb786ddccab5cfbd987aa1e7789b39b1f86dd0d2b76a"
+        },
+        "min": {
+          "newly_negative": 0,
+          "recovered": 0,
+          "comparison_sha256": "ca5a086554f1f8ccfd9afb786ddccab5cfbd987aa1e7789b39b1f86dd0d2b76a"
+        }
+      },
+      "vs_candidate": {
+        "max": {
+          "newly_negative": 0,
+          "recovered": 0,
+          "comparison_sha256": "cf177ae26022b5b91f9552ebcdb89a91995a546d212d1f6457949541cbd4b7d8"
+        },
+        "min": {
+          "newly_negative": 0,
+          "recovered": 0,
+          "comparison_sha256": "cf177ae26022b5b91f9552ebcdb89a91995a546d212d1f6457949541cbd4b7d8"
+        }
+      },
+      "changed_violation_status_vs_buffered": {
+        "max": {
+          "entered": {},
+          "recovered": {}
+        },
+        "min": {
+          "entered": {},
+          "recovered": {}
+        }
+      }
+    }
+  },
+  "residual_slow_report": {
+    "source_report_sha256": "38cbfa7f5bab7ed2d8a4adcbc2d082be0f55c50bfd8527f79e1c6a5a07d3a113",
+    "stage": "buffered and unbuffered identical guide-stage report",
+    "after_external_delay_ns": {
+      "input_port": 0.18146019,
+      "wire": 3.50988932,
+      "cell": 31.6585449
+    },
+    "two_largest_cell_increments_ns": [
+      {
+        "instance_suffix": "1660109/Y",
+        "master": "sg13g2_inv_1",
+        "delay": 8.06691265,
+        "loads": 8
+      },
+      {
+        "instance_suffix": "1660108/Y",
+        "master": "sg13g2_o21ai_1",
+        "delay": 7.01681566,
+        "loads": 10
+      }
+    ]
+  },
+  "targeted_make_test": {
+    "tests": 56,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "junit_sha256": "b7d04dddc625ee3b06ce99c758714ce2447385d1c6d4f10779517a2c3a60573a",
+    "selection": [
+      "sw/tests/test_pcie_por_guides.py",
+      "sw/tests/test_pcie_placed_reset_tree.py",
+      "sw/tests/test_pcie_soc_constraints.py"
+    ]
+  },
+  "provisional_detailed_routing_control_iteration_1": {
+    "iteration": 1,
+    "source_odb_sha256": "6e7ec033329a8bd3446edf849ea57abaa0437bf8c0ab7f81b7be3c1d176de12d",
+    "native_total": 26691,
+    "native_categories": {
+      "Metal Spacing": 8548,
+      "Min Area": 2,
+      "Off Grid": 1,
+      "Recheck": 13,
+      "Short": 18127
+    },
+    "report_sha256": "4cf8263043f44d54509461b936538860bc81a46acbccd4af4bf46f0f93292fbf",
+    "serialized_total": 18565,
+    "serialized_categories": {
+      "Metal Spacing": 8548,
+      "Short": 10000,
+      "Recheck": 13,
+      "Off Grid": 1,
+      "Cut Short": 1,
+      "Min Area": 2
+    },
+    "source_root_visible_markers": {
+      "Metal Spacing": 7,
+      "Short": 16
+    },
+    "visible_root_layers": {
+      "Metal2": 23
+    }
+  },
+  "all_por_nets_fresh_native_antenna": {
+    "buffered": {
+      "odb_sha256": "f2ec219afada0d19c84fa69af43845a89682eb7c1deb595aceec1b8172c1c1a5",
+      "nets": 77,
+      "gate_inputs": 766,
+      "violating_nets": 1,
+      "violating_pins": 1,
+      "summary_sha256": "0692e4cfe99d5458564aba600f0b4b93918fb3f5bc1e909b12728df9f2b6c9bf",
+      "normal_entry_point_exit": 1,
+      "elapsed_seconds": 38.858
+    },
+    "protected": {
+      "odb_sha256": "14ab54b9e70f7f9a243f5c2f9c060a77b3ad510738f43707331c05f84a0968d0",
+      "nets": 77,
+      "gate_inputs": 766,
+      "violating_nets": 0,
+      "violating_pins": 0,
+      "summary_sha256": "e6956ed79d1ff4729bdaa3df6b6ab82381fc0a56d7205c701c68a5c05cb90c8d",
+      "normal_entry_point_exit": 0,
+      "elapsed_seconds": 35.938
+    }
+  },
+  "whole_layout_native_antenna": {
+    "initial_control_wall_limit_s": 1200,
+    "initial_control_report_bytes_at_timeout": 0,
+    "source_odb": "6e7ec033329a8bd3446edf849ea57abaa0437bf8c0ab7f81b7be3c1d176de12d",
+    "initial_control_address_space_limit_bytes": 4294967296,
+    "cgroup_oom_kill_delta": 0,
+    "status": "The all-net native guide command did not finish within the bound. A separate per-net process checkpoints measured nets. Only a terminal inventory covering every native non-special net can establish a full-layout comparison."
+  },
+  "expanded_make_test_tranche": {
+    "returncode": 0,
+    "wall_s": 4.293,
+    "peak_rss_kib": 39228,
+    "tests": 175,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "junit_sha256": "97aaa4916f3a8b22798b8948b084a839bc1ddc59e7577cfccadca8a38f2a2f72",
+    "selection": [
+      "sw/tests/test_pcie_por_guides.py",
+      "sw/tests/test_pcie_placed_reset_tree.py",
+      "sw/tests/test_pcie_soc_constraints.py",
+      "sw/tests/test_explicit_hold.py",
+      "sw/tests/test_cloud_combined_repair.py"
+    ],
+    "checkout": "Restored 18 tracked sparse-checkout inputs from Git, including the frozen producer fixture 96182eb98876ed2da513f5caf041357520bbcaa7. The five-suite tranche contains the 56 targeted tests."
+  }
+}

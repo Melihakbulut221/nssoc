@@ -1,0 +1,1704 @@
+{
+  "title": "PCIe-enabled routed SoC: fourth antenna repair, independent SRAM mask driver, and named-port LVS verification",
+  "references": {
+    "prior_archive": "pcie-third-antenna-sram-mask-20261203.tar.gz",
+    "prior_archive_sha256": "50dd7a5ce29bb316184423ee928f69e2b488c04818adb67695348b78eea53319",
+    "prior_document_revision": "58b32d5ef65b9ca6c19815de3ee4a3bf3de94606",
+    "design_source_revision": "3ab7575deabb98f0457446088a05d104828d9c9c",
+    "port_gate_revision": "3a810c991640a14be124229fae51cefbff4d4b9d",
+    "openroad": "dcf36133a369abc8f3c5e5738cd4d82e4903c0e0",
+    "pdk": "c4b8b4e5e7a05f375cca3815d51b3a37721fbf5c",
+    "rcx_sha256": "ffda02d57a6ecb39b02268be9511d89ef072911f17bd2dcd095f3f3cbeb5a905",
+    "source_sdc_sha256": "c8a87f538c19e248519bd07ae4821b4a23b0b3a5039c5ecee5c414554b8e0dfb",
+    "tool_hashes": {
+      "openroad_binary": "25a5e9ba1cbb76b820af97cfc8d87b7a2d1bc1203091d83ee4eee859c2e9a04b",
+      "openroad_launcher": "1298fabe839d6bc7413412c760d1058abf789204dbf956b32eb0b8716453af80",
+      "openroad_dependencies_launcher": "484db40b7006e4d75f00eb89348fde7f2faca2c9151fa813a0691db7d9cddcd5",
+      "opensta_binary": "ed8dd2743ea0025096524cb35813d6b5cf89c1bf92944b51f174faa7afa21548",
+      "klayout_stock_pinned_launcher": "9871282c43f561b7e3094f15f71fbd825bb0bf4f376f4651999cad15e115d67a",
+      "native_drc_image": "sha256:15ec2268fbcf7d0684b3f22be56e965bebe06163ec43e11f34e03ab3ed58d34d"
+    },
+    "liberties_by_corner": {
+      "fast": {
+        "sg13g2_stdcell_fast_1p32V_m40C.lib": "547c5fb3ef0eabe0362de7fb361ff736f6791987996b4b1af39b70deb569a72e",
+        "RM_IHPSG13_1P_2048x64_c2_bm_bist_fast_1p32V_m55C.lib": "32ad633416cb9f107b57136ea4305290510400fa065eb136e912f9616400f7f9",
+        "RM_IHPSG13_2P_256x16_c2_bm_bist_fast_1p32V_m55C.lib": "66fe1b1783f2578c8f5c4a65eaa102b8cc888c8456170503789b9e84c9b0aa01"
+      },
+      "typical": {
+        "sg13g2_stdcell_typ_1p20V_25C.lib": "968b0cfdcefc49a88d9a5c48874769eaad9aba3509e1240b5e14a821bb07a3c4",
+        "RM_IHPSG13_1P_2048x64_c2_bm_bist_typ_1p20V_25C.lib": "9aefb0cb245b15ced86b10401e71bf2002da31c4e1356b23bf6f4c789bee254f",
+        "RM_IHPSG13_2P_256x16_c2_bm_bist_typ_1p20V_25C.lib": "491d34328c5b4225277ccb72f1c254ba34e1f18eb1664ace80c890376cf83c23"
+      },
+      "slow": {
+        "sg13g2_stdcell_slow_1p08V_125C.lib": "ed1cff6e4d66d89d200e94c2213b8926a71c451218ca2df9b1157c98460e4b1d",
+        "RM_IHPSG13_1P_2048x64_c2_bm_bist_slow_1p08V_125C.lib": "19b234ed4c46cd0a9bde91fea2b916b8b05dae27b0a9a7ca538cb4702a5ba571",
+        "RM_IHPSG13_2P_256x16_c2_bm_bist_slow_1p08V_125C.lib": "f01ed86cfbc2a173abf5dd6994b24660225fde3f626fa01296878909e05942ac"
+      }
+    }
+  },
+  "profile": "PCIe-enabled digital soc_top, original propagated clocks, no floating fill, one nominal extracted SPEF evaluated against three PVT libraries per layout",
+  "archive": {
+    "path": "docs/evidence/pcie-fourth-antenna-mask8-port-lvs-20261203.tar.gz",
+    "sha256": "0685b0505741e3a295c7d535a1f3dd4cc1f799473ac5b36cf5b89e09ea6d5743",
+    "bytes": 3672997,
+    "hashed_files": 223,
+    "independent_verification": "PASS 223 hashed files, 2 routed comparisons, 3 operating corners, 22065 matched endpoints, native power/antenna, qualified geometry, named ports, 100 targeted tests",
+    "archived_native_fixture_recheck": "12 external names passed; counterfeit compound text rejected",
+    "modified_member_negative": "Rejected a one-byte change to the archived fixture"
+  },
+  "fourth_round": {
+    "native_route": {
+      "identities": {
+        "raw": "053d8cb6d25a7650e97f147093e128bd56b84442d1ad4c4ad5b893aa25653306",
+        "final": "19c01ee925aae9604d79c63e179d9408826546f86d8b3632db96d559c692c398",
+        "def": "2ec208cfc63775b8c0ad58c3646d21db870647c9a70cd2d4608557f13c58a859",
+        "netlist": "28a92747561c399f63532e2c314e8f65a5cd805650d3d4dbdb13c09d722191d5"
+      },
+      "terminal": {
+        "returncode": 0,
+        "wall_s": 27989.22,
+        "max_rss_kib": 7267972
+      },
+      "flow_sha256": "91a513c232a8e289711c4e356698305074c2758a0b12cd2530df559ea4c16efd",
+      "new_diodes": 17,
+      "antenna_nets": 0,
+      "antenna_pins": 0,
+      "routing_markers": 0,
+      "control": {
+        "odb_sha256": "2c65b4077e12eabc906de2401da9e960f0edc5da1e61faedfad00d9f0b3b50fd",
+        "new_diodes": 21,
+        "router_markers": 0,
+        "antenna_nets": 0,
+        "antenna_pins": 0
+      }
+    },
+    "source": {
+      "odb": "19c01ee925aae9604d79c63e179d9408826546f86d8b3632db96d559c692c398",
+      "definition": "2ec208cfc63775b8c0ad58c3646d21db870647c9a70cd2d4608557f13c58a859",
+      "netlist": "219e9bc1bade6c4389874d2d06ccd4ed8ab799d4fb835618f224b3b8f398e348",
+      "spef": "ed9dd14c6c26785d984cccf57da43deda1004f9fd5cec929741852abc3826316",
+      "rules": "ffda02d57a6ecb39b02268be9511d89ef072911f17bd2dcd095f3f3cbeb5a905",
+      "sdc": "c8a87f538c19e248519bd07ae4821b4a23b0b3a5039c5ecee5c414554b8e0dfb",
+      "gate": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "/workspace/nssoc/hw/soc/flow/check_routed_spef_connectivity.py",
+        "/workspace/scratch/packet-handoff/reset-por/native-drc-control/fourth-antenna-mask8/final/extracted.spef",
+        "--top",
+        "soc_top",
+        "--expect-nets",
+        "80912",
+        "--sha256",
+        "ed9dd14c6c26785d984cccf57da43deda1004f9fd5cec929741852abc3826316",
+        "--def-file",
+        "/workspace/scratch/packet-handoff/reset-por/native-drc-control/fourth-antenna-mask8/final/supplies.def",
+        "--def-sha256",
+        "2ec208cfc63775b8c0ad58c3646d21db870647c9a70cd2d4608557f13c58a859"
+      ],
+      "exit": 0,
+      "unreachable": {},
+      "terminal_mismatches": {}
+    },
+    "signal_connectivity": {
+      "sha256": "ed9dd14c6c26785d984cccf57da43deda1004f9fd5cec929741852abc3826316",
+      "top": "soc_top",
+      "distributed_nets": 80912,
+      "declared_terminals": 297580,
+      "single_terminal_nets": 0,
+      "disconnected_nets": {},
+      "physical_def": {
+        "sha256": "2ec208cfc63775b8c0ad58c3646d21db870647c9a70cd2d4608557f13c58a859",
+        "nets": 81030,
+        "routed_nets": 80912,
+        "routed_terminals": 297580
+      },
+      "terminal_mismatches": {}
+    },
+    "power": {
+      "odb": "19c01ee925aae9604d79c63e179d9408826546f86d8b3632db96d559c692c398",
+      "counts": {
+        "as_exported": {
+          "diodes": 4309,
+          "bpins": 152,
+          "bufs": 76,
+          "bbad": 0,
+          "wrong": 0,
+          "all": 170678,
+          "dpins": 8618,
+          "missing": 0,
+          "nosignal": 0,
+          "dbad": 0
+        },
+        "after_authoritative_global_connect": {
+          "diodes": 4309,
+          "bpins": 152,
+          "bufs": 76,
+          "bbad": 0,
+          "wrong": 0,
+          "all": 170678,
+          "dpins": 8618,
+          "missing": 0,
+          "nosignal": 0,
+          "dbad": 0
+        }
+      },
+      "signal_routed": true,
+      "placement_legal": true,
+      "connected_rails": [
+        "VGND",
+        "VPWR"
+      ],
+      "sram_pins": 60,
+      "log": "1ae61337ef43d86f6af097875f2117a37e5a154adafadf4385c16634bea5a8b4"
+    },
+    "before_after_route": {
+      "round3": {
+        "common_nets": 81030,
+        "changed_common_route_records": 81,
+        "def_use_clock_count": 1704,
+        "def_use_clock_changed": 3,
+        "source_def": "372974c19d6b31c07c25fb6af97fd5da075f43b547362176ba27afbdc6ebe625",
+        "original_component_records_identical": 85312,
+        "added_single_input_diodes": 17,
+        "functional_signal_terminals_unchanged": true
+      },
+      "zero_control": {
+        "common_nets": 80954,
+        "changed_common_route_records": 44406,
+        "def_use_clock_count": 1704,
+        "def_use_clock_changed": 1293,
+        "source_def": "16a2f9d21a27d6f0c2e863f28864c36c54b59935b8f9b0aaf451c6c4a8f234ee"
+      }
+    },
+    "geometric_clock_changes": {
+      "control": 1151,
+      "round3": 3
+    },
+    "total_clock_nets": 1704,
+    "three_corner_results": {
+      "slow": {
+        "endpoints": 22065,
+        "finite": {
+          "min": 21076,
+          "max": 21121
+        },
+        "metrics": {
+          "final_control": {
+            "min": {
+              "worst_ns": -1.2304132,
+              "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+              "violations": 518
+            },
+            "max": {
+              "worst_ns": -40.43518829,
+              "endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_DIN[7]",
+              "violations": 12931
+            }
+          },
+          "round3": {
+            "min": {
+              "worst_ns": -1.25299215,
+              "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+              "violations": 511
+            },
+            "max": {
+              "worst_ns": -39.51839066,
+              "endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_BM[0]",
+              "violations": 12071
+            }
+          },
+          "round4": {
+            "min": {
+              "worst_ns": -1.25344503,
+              "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+              "violations": 510
+            },
+            "max": {
+              "worst_ns": -39.48812103,
+              "endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_BM[0]",
+              "violations": 12067
+            }
+          }
+        },
+        "applied_sdc": "67b0257852ea15f9f1518f6e4a5814803ff05f99157ff2cdae2f17e24d8669e5",
+        "annotation_sha256": "c2ed98f5a2fa9cc36ab8486584395452705d8cc3337ae2b8d49c126535fd7243",
+        "transitions": {
+          "final_control": {
+            "min": {
+              "newly_failing_ns": 1,
+              "newly_passing_ns": 9
+            },
+            "max": {
+              "newly_failing_ns": 26,
+              "newly_passing_ns": 890
+            }
+          },
+          "round3": {
+            "min": {
+              "newly_failing_ns": 0,
+              "newly_passing_ns": 1
+            },
+            "max": {
+              "newly_failing_ns": 2,
+              "newly_passing_ns": 6
+            }
+          }
+        }
+      },
+      "typical": {
+        "endpoints": 22065,
+        "finite": {
+          "min": 21076,
+          "max": 21121
+        },
+        "metrics": {
+          "final_control": {
+            "min": {
+              "worst_ns": -0.82826203,
+              "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+              "violations": 770
+            },
+            "max": {
+              "worst_ns": -19.11922264,
+              "endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_DIN[7]",
+              "violations": 10758
+            }
+          },
+          "round3": {
+            "min": {
+              "worst_ns": -0.84122247,
+              "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+              "violations": 741
+            },
+            "max": {
+              "worst_ns": -16.97072983,
+              "endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_BM[0]",
+              "violations": 9960
+            }
+          },
+          "round4": {
+            "min": {
+              "worst_ns": -0.84149754,
+              "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+              "violations": 740
+            },
+            "max": {
+              "worst_ns": -16.9526577,
+              "endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_BM[0]",
+              "violations": 9952
+            }
+          }
+        },
+        "applied_sdc": "67b0257852ea15f9f1518f6e4a5814803ff05f99157ff2cdae2f17e24d8669e5",
+        "annotation_sha256": "c2ed98f5a2fa9cc36ab8486584395452705d8cc3337ae2b8d49c126535fd7243",
+        "transitions": {
+          "final_control": {
+            "min": {
+              "newly_failing_ns": 11,
+              "newly_passing_ns": 41
+            },
+            "max": {
+              "newly_failing_ns": 35,
+              "newly_passing_ns": 841
+            }
+          },
+          "round3": {
+            "min": {
+              "newly_failing_ns": 0,
+              "newly_passing_ns": 1
+            },
+            "max": {
+              "newly_failing_ns": 2,
+              "newly_passing_ns": 10
+            }
+          }
+        }
+      },
+      "fast": {
+        "endpoints": 22065,
+        "finite": {
+          "min": 21076,
+          "max": 21121
+        },
+        "metrics": {
+          "final_control": {
+            "min": {
+              "worst_ns": -0.59905958,
+              "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+              "violations": 8606
+            },
+            "max": {
+              "worst_ns": -9.75010777,
+              "endpoint": "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[3].u_mem/A_REN",
+              "violations": 8103
+            }
+          },
+          "round3": {
+            "min": {
+              "worst_ns": -0.60677129,
+              "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+              "violations": 8579
+            },
+            "max": {
+              "worst_ns": -10.13895798,
+              "endpoint": "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[3].u_mem/A_REN",
+              "violations": 7843
+            }
+          },
+          "round4": {
+            "min": {
+              "worst_ns": -0.60696214,
+              "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+              "violations": 8579
+            },
+            "max": {
+              "worst_ns": -10.15270615,
+              "endpoint": "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[3].u_mem/A_REN",
+              "violations": 7844
+            }
+          }
+        },
+        "applied_sdc": "67b0257852ea15f9f1518f6e4a5814803ff05f99157ff2cdae2f17e24d8669e5",
+        "annotation_sha256": "c2ed98f5a2fa9cc36ab8486584395452705d8cc3337ae2b8d49c126535fd7243",
+        "transitions": {
+          "final_control": {
+            "min": {
+              "newly_failing_ns": 83,
+              "newly_passing_ns": 110
+            },
+            "max": {
+              "newly_failing_ns": 5,
+              "newly_passing_ns": 264
+            }
+          },
+          "round3": {
+            "min": {
+              "newly_failing_ns": 1,
+              "newly_passing_ns": 1
+            },
+            "max": {
+              "newly_failing_ns": 1,
+              "newly_passing_ns": 0
+            }
+          }
+        }
+      }
+    },
+    "original_88_fast_hold_group_in_order_final_control_third_fourth": {
+      "('cross', 'fail', 'fail')": 77,
+      "('cross', 'cross', 'cross')": 9,
+      "('fail', 'fail', 'fail')": 2
+    },
+    "gds_via2": {
+      "source": "2883dcefa2b90e2ca797394633e5c45e68568ab7d946f0b06e1ba594ef49e684",
+      "projection": "374fd7b89e6a874075b37422d1e054400caf2311f6470fdb6f9c43b9b1800b84",
+      "def_sha256": "2ec208cfc63775b8c0ad58c3646d21db870647c9a70cd2d4608557f13c58a859",
+      "final_odb": "19c01ee925aae9604d79c63e179d9408826546f86d8b3632db96d559c692c398",
+      "pdk_sha": "c4b8b4e5e7a05f375cca3815d51b3a37721fbf5c",
+      "source_script": "ca9df9875a28314363230f3db597945c927e1cb273de804b65ba83c6eb262eb4",
+      "via2_cuts": 3348428,
+      "cells": 412,
+      "bounds": "(0,0;3326400,2475900)",
+      "native_report": "82735a76e5136d1ac347597e8c1ca81392976b6459f57760082a4025f6526135",
+      "findings": {
+        "V2.a": 0,
+        "V2.b": 0,
+        "V2.c": 0
+      }
+    },
+    "native_local_m5_interior": {
+      "source": "2883dcefa2b90e2ca797394633e5c45e68568ab7d946f0b06e1ba594ef49e684",
+      "qualified_view": "e34ab0e983288c564ba553c05d3b8a2ab295c21b0fe07baacc84ef80d19c07ad",
+      "native_rule": "M5Fil.h",
+      "all_native_findings": 63,
+      "fully_in_die": 35,
+      "overlap_die_boundary": 28,
+      "full_window_required_um2": 160000.0,
+      "minimum_fraction": 0.25,
+      "overlapping_deficits_summed": false
+    },
+    "unfilled_upper_metal_density": {
+      "source": "2883dcefa2b90e2ca797394633e5c45e68568ab7d946f0b06e1ba594ef49e684",
+      "projected": "e34ab0e983288c564ba553c05d3b8a2ab295c21b0fe07baacc84ef80d19c07ad",
+      "qualified_rules": [
+        "M5.j",
+        "M5.k",
+        "M5Fil.h",
+        "M5Fil.k",
+        "TM1.c",
+        "TM1.d",
+        "TM2.c",
+        "TM2.d"
+      ],
+      "counts": {
+        "M5.j": 1,
+        "M5.k": 0,
+        "M5Fil.h": 63,
+        "M5Fil.k": 0,
+        "TM1.c": 1,
+        "TM1.d": 0,
+        "TM2.c": 1,
+        "TM2.d": 0
+      },
+      "chip_area_um2": 8235833.76,
+      "global_measurements": {
+        "Metal5": {
+          "source_union_area_um2": 202379.3958,
+          "actual_fraction": 0.024573030697015916,
+          "native_area_um2": 202379.4,
+          "native_percent": 2.46,
+          "lower_fraction": 0.35,
+          "upper_fraction": 0.6,
+          "lower_rule": "M5.j",
+          "upper_rule": "M5.k"
+        },
+        "TopMetal1": {
+          "source_union_area_um2": 578501.0843,
+          "actual_fraction": 0.07024195742144267,
+          "native_area_um2": 578501.08,
+          "native_percent": 7.02,
+          "lower_fraction": 0.25,
+          "upper_fraction": 0.7,
+          "lower_rule": "TM1.c",
+          "upper_rule": "TM1.d"
+        },
+        "TopMetal2": {
+          "source_union_area_um2": 467528.72,
+          "actual_fraction": 0.05676762470251706,
+          "native_area_um2": 467528.72,
+          "native_percent": 5.68,
+          "lower_fraction": 0.25,
+          "upper_fraction": 0.7,
+          "lower_rule": "TM2.c",
+          "upper_rule": "TM2.d"
+        }
+      },
+      "pdk_files": {
+        "deck": "0b806331fd6e8ec3d79b273a8ff852612bc780139d2d4e4a7caf7038f3fbfe91",
+        "default": "e881a3e3f931dd24b0bb06334619d2e87c97434d701a8587202b8a66bd3b3451",
+        "technology": "cfb576915468d94d01dc26b6f3dded18ffa004e8c978777141d3866661e33c8f"
+      },
+      "native_xml": "745766e9757aa04a9ad05cbc33cc2d89a8ada0650052488144da7932547073fb"
+    },
+    "reversible_def_delta": {
+      "before_def": "372974c19d6b31c07c25fb6af97fd5da075f43b547362176ba27afbdc6ebe625",
+      "after_def": "2ec208cfc63775b8c0ad58c3646d21db870647c9a70cd2d4608557f13c58a859",
+      "patch": "33e4cb8887ee2894be649b43d47d4a7a857a8557f3cd84b7fa3ca47f4d856b90",
+      "bytes": 1661380,
+      "checked": [
+        [
+          "forward",
+          "2ec208cfc63775b8c0ad58c3646d21db870647c9a70cd2d4608557f13c58a859"
+        ],
+        [
+          "reverse",
+          "372974c19d6b31c07c25fb6af97fd5da075f43b547362176ba27afbdc6ebe625"
+        ]
+      ]
+    },
+    "asynchronous_interrupt_source_and_capture": {
+      "rtl_commit": "3ab7575deabb98f0457446088a05d104828d9c9c",
+      "rtl_path": "hw/soc/rtl/soc_top.v",
+      "rtl_sha256": "2695f6318f494bfa04eb7bafdcaccb2994d9dc072c127a30bfca78335510e217",
+      "sdc_sha256": "c8a87f538c19e248519bd07ae4821b4a23b0b3a5039c5ecee5c414554b8e0dfb",
+      "original_sdc_line": [
+        82,
+        "set_false_path -from [get_ports {rst_ni irq_external_i}]"
+      ],
+      "native_first_stage_endpoint": "$auto$ff.cc:337:slice$1183685/D",
+      "second_stage_endpoint": "$auto$ff.cc:337:slice$1183686/D",
+      "measurements": {
+        "final": {
+          "netlist_sha256": "219e9bc1bade6c4389874d2d06ccd4ed8ab799d4fb835618f224b3b8f398e348",
+          "instances": {
+            "$auto$ff.cc:337:slice$1183685": {
+              "RESET_B": "nssoc_reset_net_0220",
+              "D": "irq_external_i",
+              "Q": "external_irq_sync_q[0]",
+              "CLK": "clknet_leaf_259_clk_i_regs"
+            },
+            "$auto$ff.cc:337:slice$1183686": {
+              "RESET_B": "nssoc_reset_net_0222",
+              "D": "external_irq_sync_q[0]",
+              "Q": "u_ibex.irq_external_i",
+              "CLK": "clknet_leaf_255_clk_i_regs"
+            }
+          },
+          "corners": {
+            "fast": {
+              "second_stage_hold_ns": -0.11003653543895098,
+              "second_stage_setup_ns": 19.514541094167726
+            },
+            "typical": {
+              "second_stage_hold_ns": -0.03913624979645647,
+              "second_stage_setup_ns": 19.397193185000106
+            },
+            "slow": {
+              "second_stage_hold_ns": 0.08393441497389631,
+              "second_stage_setup_ns": 19.182904154035896
+            }
+          }
+        },
+        "mask8": {
+          "netlist_sha256": "86732065a3bfc020e4e91294ba284a201fbe75dafbe45f0ff082957d21d3463f",
+          "instances": {
+            "$auto$ff.cc:337:slice$1183685": {
+              "RESET_B": "nssoc_reset_net_0220",
+              "D": "irq_external_i",
+              "Q": "external_irq_sync_q[0]",
+              "CLK": "clknet_leaf_259_clk_i_regs"
+            },
+            "$auto$ff.cc:337:slice$1183686": {
+              "RESET_B": "nssoc_reset_net_0222",
+              "D": "external_irq_sync_q[0]",
+              "Q": "u_ibex.irq_external_i",
+              "CLK": "clknet_leaf_255_clk_i_regs"
+            }
+          },
+          "corners": {
+            "fast": {
+              "second_stage_hold_ns": -0.10988743248674382,
+              "second_stage_setup_ns": 19.51440964376161
+            },
+            "typical": {
+              "second_stage_hold_ns": -0.03892286493112351,
+              "second_stage_setup_ns": 19.397010220245647
+            },
+            "slow": {
+              "second_stage_hold_ns": 0.0842625968999755,
+              "second_stage_setup_ns": 19.18262348965527
+            }
+          }
+        }
+      },
+      "scope": "The pre-existing asynchronous-input exception reaches the first synchronizer D. The next stage has finite extracted setup and hold. This check does not establish metastability reliability or external interrupt pulse capture."
+    },
+    "second_irq_stage_minimum_delay": {
+      "odb": "19c01ee925aae9604d79c63e179d9408826546f86d8b3632db96d559c692c398",
+      "spef": "ed9dd14c6c26785d984cccf57da43deda1004f9fd5cec929741852abc3826316",
+      "source_sdc": "c8a87f538c19e248519bd07ae4821b4a23b0b3a5039c5ecee5c414554b8e0dfb",
+      "corners": {
+        "fast": {
+          "first_stage_clock": "$auto$ff.cc:337:slice$1183685/CLK",
+          "second_stage_data": "$auto$ff.cc:337:slice$1183686/D",
+          "slack_ns": -0.11003654,
+          "arrival_ns": 1.35453629,
+          "required_ns": 1.46457279,
+          "native_log": "b5ed62f47979bab967ce50a1585445dc2e094269fa6f9a357a49c826d7040fa7"
+        },
+        "typical": {
+          "first_stage_clock": "$auto$ff.cc:337:slice$1183685/CLK",
+          "second_stage_data": "$auto$ff.cc:337:slice$1183686/D",
+          "slack_ns": -0.03913625,
+          "arrival_ns": 1.94273674,
+          "required_ns": 1.98187292,
+          "native_log": "43c87ac161b7dfd2ddc9cee19b6d3c8c877269d64a1341b3117a66ec10e09dc3"
+        },
+        "slow": {
+          "first_stage_clock": "$auto$ff.cc:337:slice$1183685/CLK",
+          "second_stage_data": "$auto$ff.cc:337:slice$1183686/D",
+          "slack_ns": 0.08393442,
+          "arrival_ns": 2.97943592,
+          "required_ns": 2.89550138,
+          "native_log": "2ce6721d97df046719078614e329aa09025bb87c07a6420dc58c66b84670f84e"
+        }
+      }
+    }
+  },
+  "separate_mask8_branch": {
+    "parent": "third antenna pass plus previous accepted masking experiment on A_BM[0]",
+    "stream": {
+      "gds": "de0b842eb3ce12469e3c2dbf614cefe38a5adad7c17f320264959f61e97db7f3",
+      "odb": "4dd383199578f2ba02992ad34ab9252d21d71256b58e33a322431e236a83c5f7",
+      "def_sha256": "27c9310507e3fe13efc746f213ec6ead1f6d20945a241bb005634712881a1e81",
+      "baseline": "80f87421a9b6d0c85f7fa2e03c9a35bddc5fba706633daae7c9211268a9b3b4b"
+    },
+    "odb_and_equivalence": {
+      "netlist": "86732065a3bfc020e4e91294ba284a201fbe75dafbe45f0ff082957d21d3463f",
+      "reference_netlist": "5bcf64dc6e5ec4dca85fd98daaf63f397b13951e27fbd802a5ec681fb697bbea",
+      "native_def_writer": "feaadf7e8a14ac9b597d3565fb915e216afc0398dc8b562f720ad070caf0f8df",
+      "odb": "4dd383199578f2ba02992ad34ab9252d21d71256b58e33a322431e236a83c5f7",
+      "def_sha256": "27c9310507e3fe13efc746f213ec6ead1f6d20945a241bb005634712881a1e81",
+      "native_log": "c07d01607c152b1f3817c6e06480ebc73fad52cddfe96bfdba8502ea2a1416aa",
+      "four_state": 64,
+      "wrong_wire_detected": 37
+    },
+    "reconnected_macro_inputs": 64,
+    "bounded_changes": {
+      "original_def": "a48ac5ceb07d6d393592ee36d9752e44ed7185ab900ce0be84d31a226f9588a2",
+      "candidate_def": "27c9310507e3fe13efc746f213ec6ead1f6d20945a241bb005634712881a1e81",
+      "unmodified_instances": 85313,
+      "unmodified_other_routes": 81030,
+      "all_other_sections_identical": true,
+      "added": "nssoc_bm8_driver",
+      "inserted_net": "nssoc_bm8_source",
+      "modified": "u_ram.g_ram_2048x64_ecc.row_bm[8]"
+    },
+    "routed_spef_gate": {
+      "sha256": "24d4198fff4a7158af9f5d7fbd6478bfbfd23d754dbf8f8677090ee2fb4aa5a9",
+      "top": "soc_top",
+      "distributed_nets": 80914,
+      "declared_terminals": 297567,
+      "single_terminal_nets": 0,
+      "disconnected_nets": {},
+      "physical_def": {
+        "sha256": "27c9310507e3fe13efc746f213ec6ead1f6d20945a241bb005634712881a1e81",
+        "nets": 81032,
+        "routed_nets": 80914,
+        "routed_terminals": 297567
+      },
+      "terminal_mismatches": {}
+    },
+    "local_geometry": {
+      "base": {
+        "ref": {
+          "categories": 43,
+          "markers": 53,
+          "report_sha256": "d346be1b2b8fdc5d680f4f8ac28e7f6b492f8143f7cf657626a965b8ff0e85b0",
+          "gds": "2443530ecba0f7b0406a06f6e6cfbe575bcb41f7fa37783233cbd1f97e74a617"
+        },
+        "new": {
+          "categories": 43,
+          "markers": 53,
+          "report_sha256": "0af37b5c870081441e579bcaf5f71666182aab261e5da406454dd0a5053b2d33",
+          "gds": "f539d1803fb88e76907659e497a5abad38eb935bf9ff565a709f97d5bb082774"
+        },
+        "bad": {
+          "categories": 43,
+          "markers": 55,
+          "report_sha256": "160a29d295ad6da4faeb71b9f85aa09a9977e3abd4e9751e200f258bb26c5112",
+          "gds": "5839ed8a09ea33b266849713e461fc2d58849597d51c4d85eda0202041932453"
+        },
+        "new_markers": [],
+        "removed": [],
+        "negative_extra": [
+          {
+            "rule": "V2.a",
+            "cell": "soc_top",
+            "geometry": [
+              "polygon: (1152.2,800.92;1152.2,800.97;1152.25,800.97;1152.25,800.92)"
+            ],
+            "multiplicity": 2
+          }
+        ]
+      },
+      "maximal": {
+        "ref": {
+          "categories": 351,
+          "markers": 271,
+          "report_sha256": "813832bec00d954aa3a89d5567efc6a960a8ad7c38ffd303077fb3834180ed87",
+          "gds": "2443530ecba0f7b0406a06f6e6cfbe575bcb41f7fa37783233cbd1f97e74a617"
+        },
+        "new": {
+          "categories": 351,
+          "markers": 271,
+          "report_sha256": "b2f24037bc4bd09dbbebc2e6aaa7562d0bd57d1b7c80f0781c777c34481ded11",
+          "gds": "f539d1803fb88e76907659e497a5abad38eb935bf9ff565a709f97d5bb082774"
+        },
+        "new_markers": [],
+        "removed": []
+      },
+      "eligible": true
+    },
+    "physical_open_and_short_faults_rejected": true,
+    "three_corner_results": {
+      "slow": {
+        "metrics": {
+          "base": {
+            "min": {
+              "worst_ns": -1.25299215,
+              "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+              "violations": 511
+            },
+            "max": {
+              "worst_ns": -39.03924561,
+              "endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_BM[8]",
+              "violations": 12071
+            }
+          },
+          "candidate": {
+            "min": {
+              "worst_ns": -1.25299215,
+              "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+              "violations": 511
+            },
+            "max": {
+              "worst_ns": -38.83138657,
+              "endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_BM[24]",
+              "violations": 12071
+            }
+          }
+        },
+        "crossing_counts": {
+          "min": {
+            "newly_failing_ns": 0,
+            "newly_passing_ns": 0
+          },
+          "max": {
+            "newly_failing_ns": 0,
+            "newly_passing_ns": 0
+          }
+        },
+        "endpoints": 22065,
+        "applied_sdc": "67b0257852ea15f9f1518f6e4a5814803ff05f99157ff2cdae2f17e24d8669e5",
+        "finite": {
+          "min": 21076,
+          "max": 21121
+        },
+        "target": {
+          "min": [
+            9.114698329426574,
+            2.4548212351760412
+          ],
+          "max": [
+            -39.03924294945682,
+            -18.56490250418119
+          ]
+        },
+        "all_64_target_range": {
+          "min": {
+            "base": [
+              8.815130847494856,
+              9.114698329426574
+            ],
+            "candidate": [
+              1.8994661399318602,
+              2.4548212351760412
+            ]
+          },
+          "max": {
+            "base": [
+              -39.03924294945682,
+              -38.695240789365926
+            ],
+            "candidate": [
+              -18.56490250418119,
+              -17.96333215509094
+            ]
+          }
+        },
+        "prior_mask0": {
+          "min": [
+            2.7699884608267666,
+            2.7700948201925257
+          ],
+          "max": [
+            -18.887559960489853,
+            -18.887698516323326
+          ]
+        }
+      },
+      "typical": {
+        "metrics": {
+          "base": {
+            "min": {
+              "worst_ns": -0.84122247,
+              "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+              "violations": 741
+            },
+            "max": {
+              "worst_ns": -16.81513786,
+              "endpoint": "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[3].u_mem/A_REN",
+              "violations": 9960
+            }
+          },
+          "candidate": {
+            "min": {
+              "worst_ns": -0.84122247,
+              "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+              "violations": 741
+            },
+            "max": {
+              "worst_ns": -16.81513786,
+              "endpoint": "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[3].u_mem/A_REN",
+              "violations": 9960
+            }
+          }
+        },
+        "crossing_counts": {
+          "min": {
+            "newly_failing_ns": 0,
+            "newly_passing_ns": 0
+          },
+          "max": {
+            "newly_failing_ns": 0,
+            "newly_passing_ns": 0
+          }
+        },
+        "endpoints": 22065,
+        "applied_sdc": "67b0257852ea15f9f1518f6e4a5814803ff05f99157ff2cdae2f17e24d8669e5",
+        "finite": {
+          "min": 21076,
+          "max": 21121
+        },
+        "target": {
+          "min": [
+            5.427331473129016,
+            1.6845448369551264
+          ],
+          "max": [
+            -16.66119331389382,
+            -4.507233697381707
+          ]
+        },
+        "all_64_target_range": {
+          "min": {
+            "base": [
+              5.106777667407414,
+              5.427331473129016
+            ],
+            "candidate": [
+              1.0686554974270734,
+              1.6845448369551264
+            ]
+          },
+          "max": {
+            "base": [
+              -16.66119331389382,
+              -16.327735608001603
+            ],
+            "candidate": [
+              -4.507233697381707,
+              -3.855321395462852
+            ]
+          }
+        },
+        "prior_mask0": {
+          "min": [
+            2.018609501774904,
+            2.018703870731997
+          ],
+          "max": [
+            -4.838737410750582,
+            -4.838813794094676
+          ]
+        }
+      },
+      "fast": {
+        "metrics": {
+          "base": {
+            "min": {
+              "worst_ns": -0.60677129,
+              "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+              "violations": 8579
+            },
+            "max": {
+              "worst_ns": -10.13895798,
+              "endpoint": "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[3].u_mem/A_REN",
+              "violations": 7779
+            }
+          },
+          "candidate": {
+            "min": {
+              "worst_ns": -0.60677129,
+              "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+              "violations": 8579
+            },
+            "max": {
+              "worst_ns": -10.13895798,
+              "endpoint": "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[3].u_mem/A_REN",
+              "violations": 7715
+            }
+          }
+        },
+        "crossing_counts": {
+          "min": {
+            "newly_failing_ns": 0,
+            "newly_passing_ns": 0
+          },
+          "max": {
+            "newly_failing_ns": 0,
+            "newly_passing_ns": 64
+          }
+        },
+        "endpoints": 22065,
+        "applied_sdc": "67b0257852ea15f9f1518f6e4a5814803ff05f99157ff2cdae2f17e24d8669e5",
+        "finite": {
+          "min": 21076,
+          "max": 21121
+        },
+        "target": {
+          "min": [
+            3.594543329654698,
+            1.2436336405130533
+          ],
+          "max": [
+            -3.5250362628858056,
+            3.695287631444444
+          ]
+        },
+        "all_64_target_range": {
+          "min": {
+            "base": [
+              3.2481732858968826,
+              3.594543329654698
+            ],
+            "candidate": [
+              0.5999951646629142,
+              1.2436336405130533
+            ]
+          },
+          "max": {
+            "base": [
+              -3.5250362628858056,
+              -3.1850717618908675
+            ],
+            "candidate": [
+              3.695287631444444,
+              4.3423540319054155
+            ]
+          }
+        },
+        "prior_mask0": {
+          "min": [
+            1.5766280503370922,
+            1.5766874472689096
+          ],
+          "max": [
+            3.367741641113753,
+            3.367688350408571
+          ]
+        }
+      }
+    },
+    "whole_design_antenna": {
+      "reference_odb": "244ef2f8b945ed8dffcd45a181d5727a8a051032d7cd9caa336246abcb2a2f16",
+      "reference_report": "2302c7065c461399ae10e09d01ff21835b0fb79aeec630b6003343ad9367467f",
+      "reference_nets": 7,
+      "reference_pins": 8,
+      "candidate_odb": "4dd383199578f2ba02992ad34ab9252d21d71256b58e33a322431e236a83c5f7",
+      "candidate_report": "2302c7065c461399ae10e09d01ff21835b0fb79aeec630b6003343ad9367467f",
+      "candidate_nets": 7,
+      "candidate_pins": 8,
+      "tested_nets": [
+        "nssoc_bm8_source",
+        "u_ram.g_ram_2048x64_ecc.row_bm[8]"
+      ],
+      "target_hits": [],
+      "removed_ratios": [],
+      "added_ratios": []
+    },
+    "slow_target_max_transition_ns": {
+      "limit": 0.595200002,
+      "observed": 1.275111794,
+      "margin": -0.679911792
+    },
+    "reversible_def_delta": {
+      "before_def": "a48ac5ceb07d6d393592ee36d9752e44ed7185ab900ce0be84d31a226f9588a2",
+      "after_def": "27c9310507e3fe13efc746f213ec6ead1f6d20945a241bb005634712881a1e81",
+      "patch": "129296648025fde454a82aa18f2f4c358ca270bb22b8fc77e9cac8add70eae6f",
+      "bytes": 4810,
+      "checked": [
+        [
+          "forward",
+          "27c9310507e3fe13efc746f213ec6ead1f6d20945a241bb005634712881a1e81"
+        ],
+        [
+          "reverse",
+          "a48ac5ceb07d6d393592ee36d9752e44ed7185ab900ce0be84d31a226f9588a2"
+        ]
+      ]
+    },
+    "remaining_mask_groups": {
+      "odb": "4dd383199578f2ba02992ad34ab9252d21d71256b58e33a322431e236a83c5f7",
+      "spef": "24d4198fff4a7158af9f5d7fbd6478bfbfd23d754dbf8f8677090ee2fb4aa5a9",
+      "source_sdc": "c8a87f538c19e248519bd07ae4821b4a23b0b3a5039c5ecee5c414554b8e0dfb",
+      "native_log": "858b5fa65afc98c1c086a2257fe837942bd0aad23c9157f13cb7f59dce66df5a",
+      "masks": {
+        "0": {
+          "net": "u_ram.g_ram_2048x64_ecc.row_bm[0]",
+          "driver": "nssoc_bm_driver/X",
+          "master": "sg13g2_buf_8",
+          "cap_pf": {
+            "Pin": [
+              0.16883342
+            ],
+            "Wire": [
+              0.713177264
+            ],
+            "Total": [
+              0.882010639
+            ]
+          },
+          "pins": 64,
+          "setup_failing": 64,
+          "slow_worst_endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_BM[0]",
+          "slow_worst_ns": -18.887698516323326,
+          "slow_best_ns": -17.899996151982123,
+          "slew_failing": 64,
+          "worst_slew_ns": 1.542007327
+        },
+        "1": {
+          "net": "u_ram.g_ram_2048x64_ecc.row_bm[8]",
+          "driver": "nssoc_bm8_driver/X",
+          "master": "sg13g2_buf_8",
+          "cap_pf": {
+            "Pin": [
+              0.16883342
+            ],
+            "Wire": [
+              0.701711416
+            ],
+            "Total": [
+              0.870544851
+            ]
+          },
+          "pins": 64,
+          "setup_failing": 64,
+          "slow_worst_endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_BM[8]",
+          "slow_worst_ns": -18.56490250418119,
+          "slow_best_ns": -17.96333215509094,
+          "slew_failing": 64,
+          "worst_slew_ns": 1.275111794
+        },
+        "2": {
+          "net": "u_ram.g_ram_2048x64_ecc.row_bm[16]",
+          "driver": "$abc$1639699$auto$blifparse.cc:397:parse_blif$1657182/Y",
+          "master": "sg13g2_nor2_1",
+          "cap_pf": {
+            "Pin": [
+              0.169912457,
+              0.169992015
+            ],
+            "Wire": [
+              0.694840372,
+              0.694840372
+            ],
+            "Total": [
+              0.864752829,
+              0.864832401
+            ]
+          },
+          "pins": 64,
+          "setup_failing": 64,
+          "slow_worst_endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_BM[16]",
+          "slow_worst_ns": -38.75810961062598,
+          "slow_best_ns": -38.3993068453492,
+          "slew_failing": 64,
+          "worst_slew_ns": 14.486100197
+        },
+        "3": {
+          "net": "u_ram.g_ram_2048x64_ecc.row_bm[24]",
+          "driver": "$abc$1639699$auto$blifparse.cc:397:parse_blif$1662012/Y",
+          "master": "sg13g2_a21oi_1",
+          "cap_pf": {
+            "Pin": [
+              0.16883342
+            ],
+            "Wire": [
+              0.695551217
+            ],
+            "Total": [
+              0.864384651
+            ]
+          },
+          "pins": 64,
+          "setup_failing": 64,
+          "slow_worst_endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_BM[24]",
+          "slow_worst_ns": -38.83138433025124,
+          "slow_best_ns": -38.511906552685105,
+          "slew_failing": 64,
+          "worst_slew_ns": 14.549290657
+        }
+      }
+    },
+    "fourth_pass_transfer_preflight": {
+      "source_gds": "4184618162ec4472d0c2fb0de7e7d8d1946d519f1b590e0f5e5a1cdc9540be00",
+      "fourth_gds": "2883dcefa2b90e2ca797394633e5c45e68568ab7d946f0b06e1ba594ef49e684",
+      "source_def": "372974c19d6b31c07c25fb6af97fd5da075f43b547362176ba27afbdc6ebe625",
+      "fourth_def": "2ec208cfc63775b8c0ad58c3646d21db870647c9a70cd2d4608557f13c58a859",
+      "window_nm": [
+        1146480,
+        793800,
+        1206000,
+        851340
+      ],
+      "initial_driver_records_equal": {
+        "$abc$1639699$auto$blifparse.cc:397:parse_blif$1657191": true,
+        "$abc$1639699$auto$blifparse.cc:397:parse_blif$1657188": true
+      },
+      "initial_target_route_records_equal": {
+        "u_ram.g_ram_2048x64_ecc.row_bm[0]": true,
+        "u_ram.g_ram_2048x64_ecc.row_bm[8]": true
+      },
+      "all_layer_datatypes": 38,
+      "equal_polygon_layers": 37,
+      "geometry_difference": {
+        "(30, 0)": {
+          "polygons": 1,
+          "area_dbu2": 8728000
+        }
+      },
+      "label_difference": {},
+      "electrical_trial": false
+    },
+    "local_geometry_proximity": {
+      "original": "4184618162ec4472d0c2fb0de7e7d8d1946d519f1b590e0f5e5a1cdc9540be00",
+      "fourth": "2883dcefa2b90e2ca797394633e5c45e68568ab7d946f0b06e1ba594ef49e684",
+      "independent_both_buffer_gds": "de0b842eb3ce12469e3c2dbf614cefe38a5adad7c17f320264959f61e97db7f3",
+      "window_nm": [
+        1146480,
+        793800,
+        1206000,
+        851340
+      ],
+      "fourth_change_m3_bbox_nm": [
+        1173500,
+        810920,
+        1195300,
+        811540
+      ],
+      "fourth_change_area_nm2": 8728000,
+      "mask_metal_via_changes": {
+        "8": {
+          "mask_change_area_nm2": 15940250,
+          "mask_change_bbox_nm": [
+            1176160,
+            817215,
+            1183040,
+            827600
+          ],
+          "projected_overlap_area_nm2_by_dilation_nm": {
+            "0": 0,
+            "210": 0,
+            "500": 0,
+            "1000": 0,
+            "2000": 0,
+            "5000": 0,
+            "10000": 7416000
+          }
+        },
+        "19": {
+          "mask_change_area_nm2": 216600,
+          "mask_change_bbox_nm": [
+            1176865,
+            817225,
+            1182335,
+            825815
+          ],
+          "projected_overlap_area_nm2_by_dilation_nm": {
+            "0": 0,
+            "210": 0,
+            "500": 0,
+            "1000": 0,
+            "2000": 0,
+            "5000": 0,
+            "10000": 6222800
+          }
+        },
+        "10": {
+          "mask_change_area_nm2": 2026600,
+          "mask_change_bbox_nm": [
+            1176375,
+            817175,
+            1182345,
+            825865
+          ],
+          "projected_overlap_area_nm2_by_dilation_nm": {
+            "0": 0,
+            "210": 0,
+            "500": 0,
+            "1000": 0,
+            "2000": 0,
+            "5000": 0,
+            "10000": 7542000
+          }
+        },
+        "29": {
+          "mask_change_area_nm2": 252700,
+          "mask_change_bbox_nm": [
+            1176385,
+            820165,
+            1182335,
+            821615
+          ],
+          "projected_overlap_area_nm2_by_dilation_nm": {
+            "0": 0,
+            "210": 0,
+            "500": 0,
+            "1000": 0,
+            "2000": 0,
+            "5000": 0,
+            "10000": 7538000
+          }
+        },
+        "30": {
+          "mask_change_area_nm2": 1882000,
+          "mask_change_bbox_nm": [
+            1176335,
+            820160,
+            1182385,
+            821620
+          ],
+          "projected_overlap_area_nm2_by_dilation_nm": {
+            "0": 0,
+            "210": 0,
+            "500": 0,
+            "1000": 0,
+            "2000": 0,
+            "5000": 0,
+            "10000": 7558000
+          }
+        }
+      },
+      "scope": "Clipped conductor geometry and projected square dilations. No electrical or DRC result for a composed candidate."
+    }
+  },
+  "named_port_lvs": {
+    "source_commit": "3a810c991640a14be124229fae51cefbff4d4b9d",
+    "synthetic_native_cases": {
+      "qualified-positive": {
+        "exit": 0,
+        "log_sha256": "68d140f05bb827e80c966237b298e154dea5c1ecaa63d5a8cfe68fe1e3328c74",
+        "database": "ab04037ad94bdaa4de5e224880f3f4597fc4b3d568cf9222d90f1934053288f1",
+        "extracted_devices": 4,
+        "schematic_devices": 4,
+        "gds_sha256": "6fa9a9c4c21fd81653e6f9b840d6f1b104ef239112d612f91dcb53bd420ebef2",
+        "encoded_cdl_sha256": "cadae720bcb908d9b3111735f546e2882985e8a45167e0c530209d7b9ea93085"
+      },
+      "qualified-moved": {
+        "exit": 2,
+        "log_sha256": "60b8526714a80e83453a8df35325a4ca287f4616938bb5e03993106b46196bf8",
+        "database": "ea2eaf72fbbfa78b3eafa11c3a53c32cd8d98a6e811d05926d288f2335fe13fa",
+        "extracted_devices": 4,
+        "schematic_devices": 4,
+        "gds_sha256": "abce80d31edd60cfc06d62db18e730e602c05d1e5378c0483e59527ef4276cc2",
+        "encoded_cdl_sha256": "cadae720bcb908d9b3111735f546e2882985e8a45167e0c530209d7b9ea93085"
+      },
+      "qualified-absent": {
+        "exit": 2,
+        "log_sha256": "60b8526714a80e83453a8df35325a4ca287f4616938bb5e03993106b46196bf8",
+        "database": "c9bf3b149d6520a860b72d4a4b28781ed2ea549c6260b8a0cbca18cc7cfd1cc2",
+        "extracted_devices": 4,
+        "schematic_devices": 4,
+        "gds_sha256": "71e2b8fbec50f899e410f2d46d9c9b84285e5edd95e47a4e1cafe317d51b71c3",
+        "encoded_cdl_sha256": "cadae720bcb908d9b3111735f546e2882985e8a45167e0c530209d7b9ea93085"
+      },
+      "qualified-compound": {
+        "exit": 2,
+        "log_sha256": "6ce79472159d7f20fee4c18fc0c68b3729380e38b3f09264b735f6500b6226dc",
+        "database": "6176d6b1724ae67bb2f0a3e8f9b1f89bafd52ae15cff1258605b19165b42b736",
+        "extracted_devices": 4,
+        "schematic_devices": 4,
+        "gds_sha256": "c482e21d20fcac9c82d3c11f953fa7a4ab40ca7ee2d548ca903fb086acfc593e",
+        "encoded_cdl_sha256": "cadae720bcb908d9b3111735f546e2882985e8a45167e0c530209d7b9ea93085"
+      },
+      "qualified-device": {
+        "exit": 2,
+        "log_sha256": "2f9fb453aad597cff8869fea74b5f4039d33fd2ef18c1f0a8d6dec797d25ddf8",
+        "database": "2152e887b5f0a24833de7e1d918e593d91f52ee431280560322fcd15626ee731",
+        "extracted_devices": 4,
+        "schematic_devices": 3,
+        "gds_sha256": "6fa9a9c4c21fd81653e6f9b840d6f1b104ef239112d612f91dcb53bd420ebef2",
+        "encoded_cdl_sha256": "74976b99e5e043dc0b048b7683eaee967967dc3f7b6f0c6af1dd93cd0ee6535e"
+      },
+      "no_source_manifest": {
+        "exit": 2,
+        "log_sha256": "a42dffa2321f547b1e9a4de8737928c061a344b0034f5edf71d6c1c1be6656bd",
+        "database": "ab04037ad94bdaa4de5e224880f3f4597fc4b3d568cf9222d90f1934053288f1"
+      },
+      "tampered_manifest": {
+        "exit": 2,
+        "log_sha256": "dca11327af26fd84ae3a0fb81ec9b1e94e87c5fed6a37619360897dbbda0a429",
+        "database": "ab04037ad94bdaa4de5e224880f3f4597fc4b3d568cf9222d90f1934053288f1"
+      }
+    },
+    "fourth_full_source_and_gds_pin_measurements": {
+      "top": "soc_top",
+      "odb": "19c01ee925aae9604d79c63e179d9408826546f86d8b3632db96d559c692c398",
+      "gds": "2883dcefa2b90e2ca797394633e5c45e68568ab7d946f0b06e1ba594ef49e684",
+      "verilog": "219e9bc1bade6c4389874d2d06ccd4ed8ab799d4fb835618f224b3b8f398e348",
+      "original_cdl": "35d8e9d89fe104d2d256c1a9c2d567fb1f5dae04d8bbe7a8a6604c8591b168ad",
+      "grouped_cdl": "39e2d92ea0d5212c646ee52972000ca05924c333cb7b808d784a45848ea3bd43",
+      "model_library": "6e44e886ca248df9b41df5df38b45adc8d69337e95b3b09c41f3664b8bfc4e3e",
+      "gds_names_on_physical_metal": 354,
+      "labels_per_layer": {
+        "metal2": 343,
+        "metal3": 9,
+        "topmetal1": 2,
+        "topmetal2": 2
+      },
+      "native": {
+        "case_sensitive": false,
+        "circuits": 436,
+        "instances": 85329,
+        "instance_terminals": 468844,
+        "sram_instances": 20,
+        "sram_terminals": 4860,
+        "distinct_masters": 47,
+        "master_census": "486a7cbc670cc274aad1d94337114a77f0ebbe07429456adef671c9db4433bfe",
+        "electrical_instance_topology": "5c3a4d6d621f818ba976586e756c52becdd333fa087bd9a63f3ab8f268c156c1",
+        "named_ports": 354,
+        "comparison_pins": 346,
+        "groups": [
+          [
+            "alert_major_bus_o",
+            "alert_major_internal_o",
+            "alert_minor_o",
+            "can_bus_off_o",
+            "can_irq_o",
+            "spw_do_o",
+            "spw_irq_o",
+            "spw_so_o"
+          ],
+          [
+            "eth_gtx_clk_o",
+            "eth_tx_clk_i"
+          ]
+        ],
+        "original_cdl": "35d8e9d89fe104d2d256c1a9c2d567fb1f5dae04d8bbe7a8a6604c8591b168ad",
+        "comparison_cdl": "39e2d92ea0d5212c646ee52972000ca05924c333cb7b808d784a45848ea3bd43"
+      },
+      "alias_contacts": {
+        "alert_major_bus_o": [
+          [
+            "metal3",
+            3326040,
+            198660
+          ]
+        ],
+        "alert_major_internal_o": [
+          [
+            "metal3",
+            3326040,
+            199500
+          ]
+        ],
+        "alert_minor_o": [
+          [
+            "metal3",
+            3326040,
+            200340
+          ]
+        ],
+        "can_bus_off_o": [
+          [
+            "metal3",
+            3326040,
+            201180
+          ]
+        ],
+        "can_irq_o": [
+          [
+            "metal3",
+            3326040,
+            202020
+          ]
+        ],
+        "spw_do_o": [
+          [
+            "metal3",
+            3326040,
+            202860
+          ]
+        ],
+        "spw_irq_o": [
+          [
+            "metal3",
+            3326040,
+            203700
+          ]
+        ],
+        "spw_so_o": [
+          [
+            "metal3",
+            3326040,
+            204540
+          ]
+        ],
+        "eth_gtx_clk_o": [
+          [
+            "metal2",
+            1731360,
+            360
+          ]
+        ],
+        "eth_tx_clk_i": [
+          [
+            "metal2",
+            1732320,
+            360
+          ]
+        ]
+      },
+      "pin_layer_definition": "31b0d23d65c900e9ad265520276866d953bc4988020e700092ff8aef7aacbef5",
+      "connections": "d8698e0b7f38cddd1750341e8e72ad020bb9c89fa6d68b82a63c9ddcf1e74ebb",
+      "full_device_lvs_completed": false
+    },
+    "separate_prior_mask_source": {
+      "case_sensitive": false,
+      "circuits": 436,
+      "instances": 85313,
+      "instance_terminals": 468797,
+      "sram_instances": 20,
+      "sram_terminals": 4860,
+      "distinct_masters": 47,
+      "master_census": "d20bed81d9c42a85ac9988fed1f415b84562f4da4bd025ae9953b981c4184a19",
+      "electrical_instance_topology": "38f7dcf81fbb9a2f6471cd337d0fcefbe70f0e6a060711708ea6aeba9f95b4cd",
+      "named_ports": 354,
+      "comparison_pins": 346,
+      "groups": [
+        [
+          "alert_major_bus_o",
+          "alert_major_internal_o",
+          "alert_minor_o",
+          "can_bus_off_o",
+          "can_irq_o",
+          "spw_do_o",
+          "spw_irq_o",
+          "spw_so_o"
+        ],
+        [
+          "eth_gtx_clk_o",
+          "eth_tx_clk_i"
+        ]
+      ],
+      "original_cdl": "58f5d99c9282d91c4cdc3665d068d5ff91a36bf911117501343ac13f197194a5",
+      "comparison_cdl": "57947d6252a14a1e1a0df991b51f92bdc4d7333f36835616b6683231b1c03a1d"
+    },
+    "chip_device_comparison": "Not established by either source inventory. Full layout device and pin LVS including both SRAM types remains open."
+  },
+  "targeted_normal_tests": {
+    "cases": 100,
+    "errors": 0,
+    "failures": 0,
+    "skips": 0,
+    "xml_sha256": "75cbba587b75a65d3ab057d8379886b9a6a45b6621617b51a70435b460d36e09",
+    "modules": 6
+  },
+  "hosted": {
+    "captured_utc": "2026-12-03T06:36:21.254317+00:00",
+    "runs": {
+      "47027280738": {
+        "id": 47027280738,
+        "head_sha": "3ab7575deabb98f0457446088a05d104828d9c9c",
+        "status": "in_progress",
+        "conclusion": null,
+        "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47027280738",
+        "updated_at": "2026-12-03T04:49:47Z",
+        "run_attempt": 1,
+        "jobs": [
+          {
+            "id": 144019222121,
+            "name": "formal-sweep (pilot)",
+            "status": "in_progress",
+            "conclusion": null,
+            "completed_at": null
+          },
+          {
+            "id": 144019222401,
+            "name": "formal-sweep (soc)",
+            "status": "completed",
+            "conclusion": "success",
+            "completed_at": "2026-12-03T06:18:53Z"
+          },
+          {
+            "id": 144019222414,
+            "name": "rtl",
+            "status": "completed",
+            "conclusion": "success",
+            "completed_at": "2026-12-03T05:46:51Z"
+          },
+          {
+            "id": 144019222455,
+            "name": "formal-and-boot",
+            "status": "completed",
+            "conclusion": "success",
+            "completed_at": "2026-12-03T05:26:35Z"
+          },
+          {
+            "id": 144019222480,
+            "name": "python-quality",
+            "status": "completed",
+            "conclusion": "success",
+            "completed_at": "2026-12-03T04:50:54Z"
+          },
+          {
+            "id": 144019222513,
+            "name": "memory-parity",
+            "status": "completed",
+            "conclusion": "success",
+            "completed_at": "2026-12-03T04:52:55Z"
+          },
+          {
+            "id": 144019222558,
+            "name": "checks",
+            "status": "completed",
+            "conclusion": "failure",
+            "completed_at": "2026-12-03T04:56:21Z"
+          },
+          {
+            "id": 144019223892,
+            "name": "native-boot",
+            "status": "completed",
+            "conclusion": "skipped",
+            "completed_at": "2026-12-03T04:49:35Z"
+          }
+        ]
+      },
+      "47040467435": {
+        "id": 47040467435,
+        "head_sha": "58b32d5ef65b9ca6c19815de3ee4a3bf3de94606",
+        "status": "pending",
+        "conclusion": null,
+        "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47040467435",
+        "updated_at": "2026-12-03T05:09:15Z",
+        "run_attempt": 1,
+        "jobs": []
+      },
+      "47040467515": {
+        "id": 47040467515,
+        "head_sha": "58b32d5ef65b9ca6c19815de3ee4a3bf3de94606",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47040467515",
+        "updated_at": "2026-12-03T05:34:07Z",
+        "run_attempt": 1,
+        "jobs": [
+          {
+            "id": 144027239225,
+            "name": "block-verification",
+            "status": "completed",
+            "conclusion": "success",
+            "completed_at": "2026-12-03T05:34:07Z"
+          }
+        ]
+      },
+      "47040467517": {
+        "id": 47040467517,
+        "head_sha": "58b32d5ef65b9ca6c19815de3ee4a3bf3de94606",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47040467517",
+        "updated_at": "2026-12-03T05:31:39Z",
+        "run_attempt": 1,
+        "jobs": [
+          {
+            "id": 144027239248,
+            "name": "cpu-integration",
+            "status": "completed",
+            "conclusion": "success",
+            "completed_at": "2026-12-03T05:18:28Z"
+          },
+          {
+            "id": 144027239581,
+            "name": "gen3-tx-components (receive_prefetch_v2)",
+            "status": "completed",
+            "conclusion": "success",
+            "completed_at": "2026-12-03T05:11:28Z"
+          },
+          {
+            "id": 144027239592,
+            "name": "native-components",
+            "status": "completed",
+            "conclusion": "success",
+            "completed_at": "2026-12-03T05:21:37Z"
+          },
+          {
+            "id": 144027239712,
+            "name": "gen3-tx-components (tx_path_v4)",
+            "status": "completed",
+            "conclusion": "success",
+            "completed_at": "2026-12-03T05:14:24Z"
+          },
+          {
+            "id": 144027239713,
+            "name": "gen3-tx-components (framer)",
+            "status": "completed",
+            "conclusion": "success",
+            "completed_at": "2026-12-03T05:16:19Z"
+          },
+          {
+            "id": 144027239724,
+            "name": "gen3-tx-components (continuous_rx)",
+            "status": "completed",
+            "conclusion": "success",
+            "completed_at": "2026-12-03T05:12:42Z"
+          },
+          {
+            "id": 144027239800,
+            "name": "gen3-tx-components (ingress)",
+            "status": "completed",
+            "conclusion": "success",
+            "completed_at": "2026-12-03T05:13:05Z"
+          },
+          {
+            "id": 144027239851,
+            "name": "gen3-tx-components (tx_path_v2)",
+            "status": "completed",
+            "conclusion": "success",
+            "completed_at": "2026-12-03T05:13:31Z"
+          },
+          {
+            "id": 144027239854,
+            "name": "gen3-tx-components (tx_path)",
+            "status": "completed",
+            "conclusion": "success",
+            "completed_at": "2026-12-03T05:17:13Z"
+          },
+          {
+            "id": 144027239887,
+            "name": "gen3-tx-components (tx_path_v3)",
+            "status": "completed",
+            "conclusion": "success",
+            "completed_at": "2026-12-03T05:14:02Z"
+          },
+          {
+            "id": 144027239897,
+            "name": "gen3-tx-components (receive_prefetch)",
+            "status": "completed",
+            "conclusion": "success",
+            "completed_at": "2026-12-03T05:11:02Z"
+          },
+          {
+            "id": 144027239984,
+            "name": "gen3-tx-components (continuous_rx_integrity_v1)",
+            "status": "completed",
+            "conclusion": "success",
+            "completed_at": "2026-12-03T05:31:39Z"
+          },
+          {
+            "id": 144027239994,
+            "name": "gen3-tx-components (receive_v2)",
+            "status": "completed",
+            "conclusion": "success",
+            "completed_at": "2026-12-03T05:11:14Z"
+          },
+          {
+            "id": 144027240010,
+            "name": "gen3-tx-components (continuous_rx_wide)",
+            "status": "completed",
+            "conclusion": "success",
+            "completed_at": "2026-12-03T05:29:30Z"
+          },
+          {
+            "id": 144027240075,
+            "name": "gen3-tx-components (variable_tx)",
+            "status": "completed",
+            "conclusion": "success",
+            "completed_at": "2026-12-03T05:16:51Z"
+          }
+        ]
+      }
+    },
+    "checks": {
+      "id": 144019222558,
+      "name": "checks",
+      "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47027280738/job/144019222558",
+      "head_sha": "3ab7575deabb98f0457446088a05d104828d9c9c",
+      "started_at": "2026-12-03T04:49:39Z",
+      "completed_at": "2026-12-03T04:56:21Z",
+      "conclusion": "failure",
+      "status": "completed"
+    },
+    "source_archive": "pcie-third-antenna-sram-mask-20261203.tar.gz",
+    "source_member": "ci-intake/hosted-job.json",
+    "source_member_sha256": "90097360790461f512fe095bfee2a1954b0efeadb39477dea1d7af4a157c5034",
+    "selected_lines_sha256": "01e2933cc4ef57de6d0edd90092d4e6bb7bbbf392f9b50ff3e97902b517a0c6e"
+  },
+  "open": [
+    "PCIe-enabled full-interface setup, hold and maximum transition with original constraints and all available endpoints; one unconstrained endpoint and 938 unannotated drivers remain in the reference setup",
+    "Complete applicable IHP DRC and SRAM-inclusive top-level device/pin LVS on the chosen final layout",
+    "Electrically qualified floating fill and matched post-fill timing on final die/pad plan",
+    "Physical PHY, pad ring and packaging, production test and external foundry acceptance"
+  ]
+}

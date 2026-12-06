@@ -13,6 +13,7 @@ module tb_eth_fifo_mbist;
     reg wen=0, ren=0;
     reg [10:0] wa=0, ra=0;
     reg [15:0] wd=0;
+    integer signature_writes=0, signature_reads=0;
     wire [15:0] rd;
     wire done, failed;
     integer mode=0, fault_bank=0, i, counta=0, countb=0, xa=0, xb=0;
@@ -24,15 +25,36 @@ module tb_eth_fifo_mbist;
         .rnext_i(1'b1),
 `endif
         .waddr_i(wa),.raddr_i(ra),.wdata_i(wd),.rdata_o(rd),.done_o(done),.failed_o(failed));
+`ifdef NSSOC_TB_SHARED_A7
+    reg saw_alias_low=0, saw_alias_high=0;
+`endif
     always @(posedge wc) if (por) begin
+`ifdef NSSOC_TB_SHARED_A7
+        if (mode==11 && dut.areq && !dut.a_test_we && dut.u_a.phase_q==1 &&
+            (dut.aa==11'd1024 || dut.aa==11'd1152)) begin
+            if (dut.g_bank[4].u_mem.A_ADDR !== 8'h00)
+                $fatal(1,"Unexpected physical row at bank 4 address pins");
+            if (dut.aa==11'd1024) saw_alias_low=1;
+            else saw_alias_high=1;
+        end
+`endif
         if (dut.areq) counta=counta+1;
         if (dut.axreq) xa=xa+1;
+        if (dut.signature_write) begin
+            if (dut.addr_a !== 11'(signature_writes) || dut.a_test_data !== 16'(signature_writes))
+                $fatal(1,"Incorrect address-signature write %0d",signature_writes);
+            signature_writes=signature_writes+1;
+        end
         if (dut.am && dut.bm && (!dut.a_functional || !dut.b_functional))
             $fatal(1,"Test port ownership overlaps");
     end
     always @(posedge rc) if (por) begin
         if (dut.breq) countb=countb+1;
         if (dut.bxreq) xb=xb+1;
+        if (dut.signature_req) begin
+            if (dut.addr_b !== 11'(signature_reads)) $fatal(1,"Incorrect address-signature read %0d",signature_reads);
+            signature_reads=signature_reads+1;
+        end
     end
     // Inject into physical output bus including an unused FIFO payload bit.
     wire [15:0] corrupt_a = dut.bank_a[dut.sel_a] ^ ((dut.sel_a==3'(fault_bank)) ? 16'h8000 : 0);
@@ -42,10 +64,10 @@ module tb_eth_fifo_mbist;
         if ($value$plusargs("BANK=%d",fault_bank)) begin end
         #1; por=1; #1; por=0; #91; por=1;
         if (mode==1) force dut.aq=corrupt_a;
-        if (mode==2) begin wait(dut.bxdone); force dut.bq=corrupt_b; end
+        if (mode==2) begin wait(dut.signature_done); force dut.bq=corrupt_b; end
         if (mode==3) begin
             repeat(100) @(negedge wc);
-            por=0; #53; counta=0; countb=0; xa=0; xb=0; por=1;
+            por=0; #53; counta=0; countb=0; xa=0; xb=0; signature_writes=0; signature_reads=0; por=1;
         end
         if (mode==4) begin
             run_r=0;
@@ -60,10 +82,49 @@ module tb_eth_fifo_mbist;
             @(negedge wc); release dut.u_a.state_q;
         end
         if (mode==8) begin
-            wait(dut.bxdone); repeat(5) @(negedge rc); force dut.u_b.state_q=2'b11;
+            wait(dut.signature_done); repeat(5) @(negedge rc); force dut.u_b.state_q=2'b11;
             @(negedge rc); release dut.u_b.state_q;
         end
         wait(done); #1;
+`ifdef NSSOC_TB_SHARED_A7
+        if (mode==11) begin
+            $display("MARCH shared address alias row=%0d phase=%0d background=%0d expected=%04h actual=%04h failed=%b A_failed=%b A_aborted=%b",
+                     dut.u_a.fail_addr_o,dut.u_a.fail_phase_o,dut.u_a.fail_background_o,
+                     dut.u_a.fail_expected_o,dut.u_a.fail_actual_o,failed,dut.afail,dut.aabort);
+            if ({failed,dut.afail,dut.aabort} !== 3'b110 || dut.u_a.fail_addr_o !== 11'd1152 ||
+                dut.u_a.fail_phase_o !== 3'd1 || dut.u_a.fail_background_o !== 8'd0 ||
+                dut.u_a.fail_expected_o !== 16'h0000 || dut.u_a.fail_actual_o !== 16'hffff ||
+                !saw_alias_low || !saw_alias_high || signature_writes!=0 || signature_reads!=0 ||
+                countb!=0 || xa!=0 || xb!=0)
+                $fatal(1,"Unexpected first shared-address failure");
+            wrst=0; rrst=0; wen=1; ren=1;
+            repeat(16) begin
+                @(negedge wc);
+                if ({done,failed,dut.a_functional,dut.b_functional,dut.am,dut.bm} !== 6'b110000)
+                    $fatal(1,"Shared-address failure released the memory");
+            end
+            $display("PASS shared address alias row=1152 isolated=1 t_ns=%.0f",$realtime);
+            $finish;
+        end
+`endif
+        if (mode==9) begin
+            if (failed !== 1'b1) $fatal(1,"Address-pin fault escaped MBIST");
+            if (dut.signature_failed !== 1'b1 || dut.signature_read_addr !== 11'd1025 ||
+                dut.u_check_signature.expected !== 16'h0401 ||
+                dut.u_check_signature.compare_data !== 16'h0402 ||
+                signature_writes!=2048 || signature_reads!=1026 || xb!=2048 || countb!=0)
+                $fatal(1,"Unexpected address-pin failure or March phase");
+            wrst=0; rrst=0; wen=1; ren=1;
+            repeat(16) begin
+                @(negedge wc);
+                if ({done,failed,dut.a_functional,dut.b_functional,dut.am,dut.bm} !== 6'b110000)
+                    $fatal(1,"Address-pin failure released the memory");
+            end
+            $display("PASS address fault row=%0d expected=%04h actual=%04h t_ns=%.0f",
+                     dut.signature_read_addr,dut.u_check_signature.expected,
+                     dut.u_check_signature.compare_data,$realtime);
+            $finish;
+        end
         if (mode==1 || mode==2 || mode==5 || mode==6 || mode==7 || mode==8) begin
             if (!failed) $fatal(1,"Fault escaped");
             wrst=0; rrst=0; wen=1; ren=1;
@@ -72,6 +133,8 @@ module tb_eth_fifo_mbist;
             $display("PASS detected mode=%0d bank=%0d",mode,fault_bank);
             $finish;
         end else begin
+            if (signature_writes!=2048 || signature_reads!=2048)
+                $fatal(1,"Address-signature coverage fail writes=%0d reads=%0d",signature_writes,signature_reads);
             if (failed || counta!=122880 || countb!=122880 || xa!=2048 || xb!=2048)
                 $fatal(1,"Coverage fail a=%0d b=%0d xa=%0d xb=%0d",counta,countb,xa,xb);
             repeat(5) @(negedge wc);
@@ -101,7 +164,7 @@ module tb_eth_fifo_mbist;
             wrst=1; rrst=1;
             repeat(10) @(negedge wc);
             if(!done || failed || counta!=122880 || countb!=122880) $fatal(1,"Functional reset reran test");
-            $display("PASS complete mode=%0d accesses=%0d",mode,counta+countb+xa+xb);
+            $display("PASS complete mode=%0d accesses=%0d",mode,counta+countb+xa+xb+signature_writes+signature_reads);
             $finish;
         end
     end

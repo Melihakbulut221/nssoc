@@ -78,11 +78,14 @@ failed_names=""
 
 run() {   # run <name> <command...>
     local name=$1; shift
-    printf '  %-46s ' "$name"
+    # A runner may disconnect before the child exits. Emit a complete line
+    # that identifies the invocation in the checked-out revision.
+    printf '  start %s (scripts/ci_local.sh:%d)\n' "$name" "${BASH_LINENO[0]}"
     if out=$("$@" 2>&1); then
-        echo "ok"; pass=$((pass+1))
+        printf '  %-46s ok\n' "$name"; pass=$((pass+1))
     else
-        echo "FAIL"; fail=$((fail+1)); failed_names="$failed_names $name"
+        printf '  %-46s FAIL (exit %d)\n' "$name" "$?"
+        fail=$((fail+1)); failed_names="$failed_names $name"
         printf '%s\n' "$out" | tail -12 | sed 's/^/      /'
     fi
 }
@@ -382,11 +385,13 @@ job_mirror() {
     # files it claims to, and still refuses what it is supposed to refuse.
     # Regenerating and pushing is a separate act, by a person.
     run "the mirror generator runs and selects its files" bash -c '
-        set -eu
+        set -euo pipefail
         out=$(mktemp -d)
         trap "rm -rf $out" EXIT
+        echo "    mirror: writing files and computing the tree digest" >&3
         "$PY" scripts/gen_public_mirror.py --out "$out" | tail -2
-        "$PY" scripts/gen_public_mirror.py --out "$out" --check'
+        echo "    mirror: checking file contents and executable modes" >&3
+        "$PY" scripts/gen_public_mirror.py --out "$out" --check' 3>&1
 }
 
 case "$JOB" in

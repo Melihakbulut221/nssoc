@@ -59,10 +59,54 @@ module soc_pcie_replay_tx #(
     output wire tx_sop_o,tx_eop_o,tx_valid_o,tx_replay_o,
     input wire tx_ready_i,
     output wire [4:0] buffered_o,outstanding_o,
+    output wire [11:0] acknowledged_sequence_o,
+    output wire replay_started_o,timeout_o,protocol_error_o,
+    output wire retry_exhausted_o,source_error_o,
+    output wire retrain_request_o
+);
+    // At this standalone boundary, the transmit slice drains directly to the link.
+    wire tx_first_replay_o;
+    wire eop_taken=tx_valid_o && tx_ready_i && tx_eop_o;
+    soc_pcie_replay_store #(.DEPTH(DEPTH),.MAX_BYTES(MAX_BYTES),
+        .TIMEOUT_CYCLES(TIMEOUT_CYCLES),.MAX_REPLAYS(MAX_REPLAYS)) store(
+        .original_eop_i(eop_taken && !tx_replay_o),
+        .first_replay_eop_i(eop_taken && tx_replay_o && tx_first_replay_o), .*);
+endmodule
+
+module soc_pcie_replay_store #(
+    parameter integer DEPTH=4,MAX_BYTES=38,
+    parameter integer TIMEOUT_CYCLES=1024,MAX_REPLAYS=3
+) (
+    input wire clk_i,rst_ni,link_up_i,training_i,retrain_done_i,
+`ifdef SOC_PCIE_RESET_COPIES
+    // docs/combined-timing.md section 14: a second registered copy of
+    // rst_ni, equal to it at all times (the parent releases both from the
+    // same reset in the same cycle). It is the asynchronous reset of the
+    // replay read cursor and of the transmit slice, so they have a reset
+    // tree of their own.
+    input wire rst_copy_ni,
+`endif
+    input wire [7:0] in_data_i,
+    input wire in_sop_i,in_eop_i,in_valid_i,
+    output wire in_ready_o,
+    input wire ack_valid_i,ack_nak_i,
+    input wire [11:0] ack_sequence_i,
+    output wire ack_ready_o,
+    output wire reserve_valid_o,
+    input wire reserve_ready_i,
+    output wire [1:0] reserve_class_o,
+    output wire [10:0] reserve_payload_dw_o,
+    output wire reserve_replay_o,
+    output wire [7:0] tx_data_o,
+    output wire tx_sop_o,tx_eop_o,tx_valid_o,tx_replay_o,
+    input wire tx_ready_i,
+    output wire [4:0] buffered_o,outstanding_o,
     output reg [11:0] acknowledged_sequence_o,
     output reg replay_started_o,timeout_o,protocol_error_o,
     output reg retry_exhausted_o,source_error_o,
-    output wire retrain_request_o
+    output wire retrain_request_o,
+    input wire original_eop_i, first_replay_eop_i,
+    output wire tx_first_replay_o
 );
     localparam integer PW=(DEPTH<=2 ? 1 : $clog2(DEPTH));
     localparam integer CW=$clog2(DEPTH+1);
@@ -71,7 +115,7 @@ module soc_pcie_replay_tx #(
     reg [7:0] bytes [0:DEPTH*MAX_BYTES-1];
     reg [BW-1:0] lengths [0:DEPTH-1];
     reg [PW-1:0] head,tail,send_slot,replay_slot;
-    reg [CW-1:0] count,sent_count,replay_left;
+    reg [CW-1:0] count,sent_count,issued_count,replay_left;
     reg [BW-1:0] write_pos,read_pos;
     localparam integer READ_CHOICES=(1<<BW);
     (* keep = 1 *) reg [READ_CHOICES-1:0] replay_read_onehot;
@@ -150,8 +194,10 @@ module soc_pcie_replay_tx #(
         reg [CW+1:0] sum;
         begin sum=(CW+2)'(pointer)+(CW+2)'(amount);advance=PW'((32'(sum)>=DEPTH) ? 32'(sum)-DEPTH : 32'(sum));end
     endfunction
-    // ACK retirement moves head forward and sent_count backward equally.
-    // Only an original transmitted EOP advances their modulo sum. Keep that
+    // issued_count includes originals still waiting in an egress register slice.
+    // sent_count includes only originals whose final byte the link accepted.
+    // ACK retirement moves head forward and issued_count backward equally.
+    // Only an original EOP issued by the store advances their modulo sum. Keep that
     // frontier directly, removing the adder from credit reservation metadata.
     reg [PW-1:0] new_slot;
     wire [11:0] ack_delta=ack_sequence_i-acknowledged_sequence_o;
@@ -202,7 +248,7 @@ module soc_pcie_replay_tx #(
     assign reserve_replay_o=0;
     wire timer_expiring=timer_running && !training_i && 32'(timer)==TIMEOUT_CYCLES-1;
     assign reserve_valid_o=rst_ni && link_up_i && !training_i && !halt && !sending &&
-        !capturing && !timer_expiring && !replay_active && !replay_pending && !ack_valid_i && count>sent_count;
+        !capturing && !timer_expiring && !replay_active && !replay_pending && !ack_valid_i && count>issued_count;
     assign in_ready_o=rst_ni && link_up_i && !halt &&
         (capturing || (!replay_active && !replay_pending && !ack_valid_i && 32'(count)<DEPTH));
     assign ack_ready_o=rst_ni && link_up_i && ack_observed && !sending && !capturing && !replay_active;
@@ -304,6 +350,7 @@ module soc_pcie_replay_tx #(
     // The replay timer still starts when the last byte leaves on the wire:
     // the first-replayed-frame mark travels with the bytes.
     wire tx_first;
+    assign tx_first_replay_o=tx_first;
     soc_pcie_stream_skid #(.W(12)) transmit_slice(
 `ifdef SOC_PCIE_RESET_COPIES
         .clk_i(clk_i),.rst_ni(rst_copy_ni),.clear_i(!link_up_i),
@@ -313,6 +360,14 @@ module soc_pcie_replay_tx #(
         .s_data_i({core_data,core_sop,core_eop,sending_replay,sending_replay && replay_first}),.s_valid_i(core_valid),.s_ready_o(core_ready),
         .m_data_o({tx_data_o,tx_sop_o,tx_eop_o,tx_replay_o,tx_first}),.m_valid_o(tx_valid_o),.m_ready_i(tx_ready_i));
     assign buffered_o=5'(count);
+    wire retire=ack_valid_i && ack_ready_o && ack_allowed && ack_delta_q!=0;
+    // Another original may finish on the same edge as a cumulative ACK.
+    always @(posedge clk_i or negedge rst_ni) begin
+        if(!rst_ni) sent_count<=0;
+        else if(!link_up_i) sent_count<=0;
+        else if(retire || original_eop_i)
+            sent_count<=sent_count+CW'(original_eop_i)-(retire ? CW'(ack_delta_q) : CW'(0));
+    end
     assign outstanding_o=5'(sent_count);
     assign retrain_request_o=halt;
     initial begin
@@ -321,7 +376,7 @@ module soc_pcie_replay_tx #(
     end
     always @(posedge clk_i or negedge rst_ni) begin
         if(!rst_ni) begin
-            head<=0;tail<=0;new_slot<=0;send_slot<=0;send_last<=0;replay_slot<=0;count<=0;sent_count<=0;replay_left<=0;
+            head<=0;tail<=0;new_slot<=0;send_slot<=0;send_last<=0;replay_slot<=0;count<=0;issued_count<=0;replay_left<=0;
 `ifndef SOC_PCIE_RESET_COPIES
             write_pos<=0;read_pos<=0;replay_read_onehot<={{(READ_CHOICES-1){1'b0}},1'b1};capturing<=0;sending<=0;sending_replay<=0;
 `else
@@ -337,7 +392,7 @@ module soc_pcie_replay_tx #(
             acknowledged_sequence_o<=12'hfff;replay_started_o<=0;timeout_o<=0;
             protocol_error_o<=0;retry_exhausted_o<=0;source_error_o<=0;
         end else if(!link_up_i) begin
-            head<=0;tail<=0;new_slot<=0;count<=0;sent_count<=0;capturing<=0;sending<=0;write_valid<=0;
+            head<=0;tail<=0;new_slot<=0;count<=0;issued_count<=0;capturing<=0;sending<=0;write_valid<=0;
 `ifdef SOC_PCIE_REPLAY_WRITE_PREDECODE
             write_group<=0;
 `endif
@@ -399,12 +454,12 @@ write_pos<=write_pos+1'b1;
                 if(ack_allowed) begin
                     if(ack_delta_q!=0) begin
                         head<=advance(head,ack_delta_q[CW:0]);count<=CW'(12'(count)-ack_delta_q);
-                        sent_count<=CW'(12'(sent_count)-ack_delta_q);acknowledged_sequence_o<=ack_sequence_i;
-                        retries<=0;timer<=0;timer_running<=12'(sent_count)!=ack_delta_q;
+                        issued_count<=CW'(12'(issued_count)-ack_delta_q);acknowledged_sequence_o<=ack_sequence_i;
+                        retries<=0;timer<=0;timer_running<=12'(sent_count)!=ack_delta_q || original_eop_i;
                         replay_pending<=0;
                     end
                     if(ack_nak_i) begin
-                        replay_pending<=12'(sent_count)!=ack_delta_q;timer_running<=0;timer<=0;
+                        replay_pending<=12'(sent_count)!=ack_delta_q || original_eop_i;timer_running<=0;timer<=0;
                     end
                 end else if(!ack_stale) protocol_error_o<=1;
                 // Older acknowledgments outside our small forward window are stale.
@@ -440,7 +495,7 @@ write_pos<=write_pos+1'b1;
                         if(replay_left==1) replay_active<=0;
                         else begin replay_left<=replay_left-1'b1;replay_slot<=advance(replay_slot,1);end
                     end else begin
-                        sent_count<=sent_count+1'b1;new_slot<=advance(new_slot,1);
+                        issued_count<=issued_count+1'b1;new_slot<=advance(new_slot,1);
                     end
 `ifndef SOC_PCIE_RESET_COPIES
                 end else begin read_pos<=read_pos+1'b1;replay_read_onehot<={replay_read_onehot[READ_CHOICES-2:0],replay_read_onehot[READ_CHOICES-1]};end
@@ -448,7 +503,7 @@ write_pos<=write_pos+1'b1;
                 end else read_pos<=read_pos+1'b1;
 `endif
             end
-            if(tx_valid_o && tx_ready_i && tx_eop_o && (tx_replay_o ? tx_first : !timer_running)) begin
+            if(first_replay_eop_i || (original_eop_i && !timer_running)) begin
                 timer<=0;timer_running<=1;
             end
         end

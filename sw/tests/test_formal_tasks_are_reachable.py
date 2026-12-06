@@ -23,7 +23,12 @@ its reason, rather than being the silent default for anything anyone
 forgets.
 """
 
+from collections import Counter
 import pathlib
+import shutil
+import subprocess
+
+import pytest
 import re
 import json
 
@@ -57,17 +62,58 @@ def _tasks(sby_text):
     return out
 
 
+def _calls_config(makefile, filename):
+    command = re.compile(r"\$\(SBY\)\s+-f\s+" + re.escape(filename) + r"(?=\s|$)")
+    return any(line.startswith("\t") and command.search(line.partition("#")[0])
+               for line in makefile.splitlines())
+
+
+def test_config_at_recipe_end():
+    recipe = "\t$(SBY) -f pcie_stream_skid.sby"
+    assert _calls_config(recipe, "pcie_stream_skid.sby")
+    assert not _calls_config(recipe + ".backup", "pcie_stream_skid.sby")
+    assert not _calls_config("\t# " + recipe, "pcie_stream_skid.sby")
+
+
+@pytest.mark.parametrize("omit_input_tasks", [False, True])
+def test_bus_task_dispatch(tmp_path, omit_input_tasks):
+    formal = tmp_path / "hw/soc/formal"
+    formal.mkdir(parents=True)
+    shutil.copyfile(ROOT / "tools.mk", tmp_path / "tools.mk")
+    makefile = (FORMAL / "Makefile").read_text()
+    missing = ["prove_input_rr", "cover_input_rr"]
+    if omit_input_tasks:
+        makefile, count = re.subn(
+            r"(?m)^(BUS_TASKS := [^\n]+) prove_input_rr cover_input_rr$",
+            r"\1 # prove_input_rr cover_input_rr", makefile)
+        assert count == 1
+    (formal / "Makefile").write_text(makefile)
+    recorder = formal / "record"
+    recorder.write_text(
+        '#!/bin/sh\n[ "$#" = 3 ] && [ "$1" = -f ] && [ "$2" = soc_bus.sby ] || exit 1\n'
+        'echo "$3" >> calls\n')
+    recorder.chmod(0o700)
+    subprocess.run(["make", "bus", "SBY=./record"], cwd=formal, check=True)
+    expected = Counter(_tasks((FORMAL / "soc_bus.sby").read_text()))
+    actual = Counter((formal / "calls").read_text().splitlines())
+    if omit_input_tasks:
+        assert expected - actual == Counter(missing)
+        assert not actual - expected
+    else:
+        assert actual == expected
+
+
 def test_every_formal_task_is_reachable_from_the_makefile():
     mk = (FORMAL / "Makefile").read_text()
     unreachable = []
     for sby in sorted(FORMAL.glob("*.sby")):
         if sby.name in OPTED_OUT:
-            assert "-f %s " % sby.name not in mk, (
+            assert not _calls_config(mk, sby.name), (
                 "{} is listed as deliberately out of the sweep but the "
                 "Makefile runs it; remove it from OPTED_OUT or from the "
                 "Makefile".format(sby.name))
             continue
-        if "-f %s " % sby.name not in mk:
+        if not _calls_config(mk, sby.name):
             unreachable.append("%s: no target runs this job" % sby.name)
             continue
         for task in _tasks(sby.read_text()):

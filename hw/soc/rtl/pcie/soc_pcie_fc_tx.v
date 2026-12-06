@@ -29,6 +29,7 @@ module soc_pcie_fc_tx #(
     reg [15:0] crc;
     reg [31:0] refresh;
     reg first_triplet,second_triplet;
+    reg refresh_round;
     wire [7:0] current_header=header_limit_i[class_index*8 +: 8];
     wire [11:0] current_data=data_limit_i[class_index*12 +: 12];
     // Each class's limits are compared with its sent values directly; the
@@ -63,11 +64,11 @@ module soc_pcie_fc_tx #(
         if(!rst_ni) begin
             active<=0;index<=0;phase<=0;class_index<=0;frame_phase<=0;frame_class<=0;
             header<=0;data_credit<=0;crc<=16'hffff;refresh<=0;
-            first_triplet<=0;second_triplet<=0;local_init_done_o<=0;
+            first_triplet<=0;second_triplet<=0;refresh_round<=0;local_init_done_o<=0;
             sent_header_o<=0;sent_data_o<=0;sent_valid_o<=0;sent_phase_o<=0;sent_class_o<=0;
         end else if(!link_up_i) begin
             active<=0;index<=0;phase<=0;class_index<=0;refresh<=0;
-            first_triplet<=0;second_triplet<=0;local_init_done_o<=0;
+            first_triplet<=0;second_triplet<=0;refresh_round<=0;local_init_done_o<=0;
             sent_header_o<=0;sent_data_o<=0;sent_valid_o<=0;
         end else begin
             sent_valid_o<=0;
@@ -82,7 +83,11 @@ module soc_pcie_fc_tx #(
                     phase<=1;class_index<=0;
                 end else if(phase==1 && second_triplet && peer_init2_seen_i) begin
                     phase<=2;class_index<=0;local_init_done_o<=1;refresh<=REFRESH_CYCLES;
-                end else if(phase!=2 || dirty || refresh>=REFRESH_CYCLES) begin
+                end else if(phase==2 && !refresh_round && refresh>=REFRESH_CYCLES) begin
+                    // An expiry serves all three classes. The idle scan may
+                    // currently point at any class, including completion.
+                    class_index<=0;refresh_round<=1;
+                end else if(phase!=2 || dirty || refresh_round) begin
                     active<=1;
                     frame_phase<=phase;frame_class<=class_index;
                 end else class_index<=class_index==2 ? 0 : class_index+1'b1;
@@ -98,7 +103,9 @@ module soc_pcie_fc_tx #(
                     if(frame_class==2) begin
                         if(frame_phase==0) first_triplet<=1;
                         if(frame_phase==1) second_triplet<=1;
-                        if(frame_phase==2) refresh<=0;
+                        if(frame_phase==2 && refresh_round) begin
+                            refresh<=0;refresh_round<=0;
+                        end
                     end
                 end else index<=index+1'b1;
             end

@@ -20,8 +20,8 @@ ROOT = Path(__file__).resolve().parents[2]
         ("corrupt_gmii", ".rxd_i(eth_rxd_i),", ".rxd_i(eth_rxd_i ^ 8'h01),"),
         (
             "stale_cdc",
-            ".reset_ni(rst_sys_n && pcie_link_up_i && !pcie_retrain_done_i),",
-            ".reset_ni(rst_sys_n),",
+            ".reset_ni(pcie_sys_rst_n && pcie_link_up_i && !pcie_retrain_done_i),",
+            ".reset_ni(pcie_sys_rst_n),",
         ),
     ],
 )

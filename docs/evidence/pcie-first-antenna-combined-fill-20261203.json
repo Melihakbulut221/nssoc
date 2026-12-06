@@ -1,0 +1,876 @@
+{
+  "observation_utc": "2026-12-03T02:39:55.728814+00:00",
+  "verification_source_commit": "a22259b2fee314a4b4372860db6486cea2a73b3c",
+  "physical_source_commit": "8ca416f6c944d15bd51ca79c129d9c4810ef3093",
+  "draft_pr": "https://github.com/Melihakbulut221/nssoc/pull/2",
+  "profile": "October 8 PCIe-enabled asynchronous packet soc_top, copied post-CTS and PDN global routing checkpoint",
+  "tool_versions": {
+    "openroad": "OpenROAD dcf36133a369abc8f3c5e5738cd4d82e4903c0e0",
+    "opensta": "OpenSTA 2.7.0 857316ff00",
+    "librelane": "3.0.5",
+    "ihp_source": "c4b8b4e5e7a05f375cca3815d51b3a37721fbf5c",
+    "nominal_openrcx_rule_sha256": "ffda02d57a6ecb39b02268be9511d89ef072911f17bd2dcd095f3f3cbeb5a905"
+  },
+  "native_source_identity": {
+    "pinned_input_sdc": "c8a87f538c19e248519bd07ae4821b4a23b0b3a5039c5ecee5c414554b8e0dfb",
+    "source_sdc_derate": {
+      "early": 0.95,
+      "late": 1.05
+    },
+    "propagated": true,
+    "library_set_by_pvt": {
+      "slow": [
+        [
+          "sg13g2_stdcell_slow_1p08V_125C.lib",
+          "ed1cff6e4d66d89d200e94c2213b8926a71c451218ca2df9b1157c98460e4b1d"
+        ],
+        [
+          "RM_IHPSG13_1P_2048x64_c2_bm_bist_slow_1p08V_125C.lib",
+          "19b234ed4c46cd0a9bde91fea2b916b8b05dae27b0a9a7ca538cb4702a5ba571"
+        ],
+        [
+          "RM_IHPSG13_2P_256x16_c2_bm_bist_slow_1p08V_125C.lib",
+          "f01ed86cfbc2a173abf5dd6994b24660225fde3f626fa01296878909e05942ac"
+        ]
+      ],
+      "typical": [
+        [
+          "sg13g2_stdcell_typ_1p20V_25C.lib",
+          "968b0cfdcefc49a88d9a5c48874769eaad9aba3509e1240b5e14a821bb07a3c4"
+        ],
+        [
+          "RM_IHPSG13_1P_2048x64_c2_bm_bist_typ_1p20V_25C.lib",
+          "9aefb0cb245b15ced86b10401e71bf2002da31c4e1356b23bf6f4c789bee254f"
+        ],
+        [
+          "RM_IHPSG13_2P_256x16_c2_bm_bist_typ_1p20V_25C.lib",
+          "491d34328c5b4225277ccb72f1c254ba34e1f18eb1664ace80c890376cf83c23"
+        ]
+      ],
+      "fast": [
+        [
+          "sg13g2_stdcell_fast_1p32V_m40C.lib",
+          "547c5fb3ef0eabe0362de7fb361ff736f6791987996b4b1af39b70deb569a72e"
+        ],
+        [
+          "RM_IHPSG13_1P_2048x64_c2_bm_bist_fast_1p32V_m55C.lib",
+          "32ad633416cb9f107b57136ea4305290510400fa065eb136e912f9616400f7f9"
+        ],
+        [
+          "RM_IHPSG13_2P_256x16_c2_bm_bist_fast_1p32V_m55C.lib",
+          "66fe1b1783f2578c8f5c4a65eaa102b8cc888c8456170503789b9e84c9b0aa01"
+        ]
+      ]
+    },
+    "sta_annotation_blocks": {
+      "control-slow": "c2ed98f5a2fa9cc36ab8486584395452705d8cc3337ae2b8d49c126535fd7243",
+      "candidate-slow": "c2ed98f5a2fa9cc36ab8486584395452705d8cc3337ae2b8d49c126535fd7243",
+      "control-typical": "c2ed98f5a2fa9cc36ab8486584395452705d8cc3337ae2b8d49c126535fd7243",
+      "candidate-typical": "c2ed98f5a2fa9cc36ab8486584395452705d8cc3337ae2b8d49c126535fd7243",
+      "control-fast": "c2ed98f5a2fa9cc36ab8486584395452705d8cc3337ae2b8d49c126535fd7243",
+      "candidate-fast": "c2ed98f5a2fa9cc36ab8486584395452705d8cc3337ae2b8d49c126535fd7243"
+    },
+    "pdk_decks": {
+      "ihp-sg13g2.drc": "af908e94dd3effcfc00bc0ff14a725ebcbcf60fe4fbb6f1c765ec53989ca4d08",
+      "rule_decks/density.drc": "0b806331fd6e8ec3d79b273a8ff852612bc780139d2d4e4a7caf7038f3fbfe91",
+      "rule_decks/layers_def.drc": "83cdf3c0b69dc52c6433d5876b5154c0f9001ce50997e82102fa4f041f8acf98",
+      "rule_decks/sg13g2_maximal.drc": "ace9bb83b3e7762f0df7c65140e1f2532567e41ffe7408bafa2bab111921a1ee",
+      "rule_decks/sg13g2_tech_default.json": "e881a3e3f931dd24b0bb06334619d2e87c97434d701a8587202b8a66bd3b3451",
+      "rule_decks/beol/5_22_topmetal1.drc": "6ef50ca0a1c0bc58e99b3a600a4d8557024eaa2e45d3bf5123f2bc6778c15505",
+      "rule_decks/beol/5_23_topmetal1filler.drc": "0a3bf97c0a34cd5be5cefb3259994f53800a16ba86f69d54aa80e7aa366375fa",
+      "rule_decks/beol/5_25_topmetal2.drc": "008ec879f4b0f91ed1f635a5a4ee94a92bf59f4edcf15ebad5835f3a86e8d507",
+      "rule_decks/beol/5_26_topmetal2filler.drc": "da26c6b473924538a0d9fc3e98b1fb77d5496c494de7d3738520d5daed39793e"
+    }
+  },
+  "first_repair_pair": {
+    "stage": "Separate unfilled control and 76-buffer candidate after the first native antenna repair and detailed reroute of each. The nominal RCX flow with the three original Liberty/SDC corners ran on supply-restored copies of these checkpoints.",
+    "native_antenna_and_router": {
+      "control": {
+        "raw_odb": "81c446f4483c213b65ee3644a62f43e41fbd9d8f16d8f03ab98c78e887bdf687",
+        "router_markers": 0,
+        "inserted_diodes": 3708,
+        "antenna_nets": 71,
+        "antenna_pins": 90
+      },
+      "candidate": {
+        "raw_odb": "9cdf1b598f58dd6223b5efc203a7d79a10e302f28e48b9cd702470f6e3501719",
+        "router_markers": 0,
+        "inserted_diodes": 1743,
+        "antenna_nets": 66,
+        "antenna_pins": 90
+      }
+    },
+    "control_supply_audit": {
+      "restored_odb": "5008583a66315b513c19ceade3831d27b8c8793dd4af6ace78ac5043d5d2451f",
+      "unchanged_component_records": 84652,
+      "unchanged_regular_net_records": 80954,
+      "all_special_net_wire_records_unchanged": true,
+      "all_other_sections_identical": true,
+      "native_power_grid_confirmed": [
+        "VGND",
+        "VPWR"
+      ],
+      "PSM_log_sha256": "6941d494f7369a0ac4c17b9ee0ec3ef3b08a168f03273042d69dfd857a9a7b57"
+    },
+    "control_inputs": {
+      "raw_drt_odb": "81c446f4483c213b65ee3644a62f43e41fbd9d8f16d8f03ab98c78e887bdf687",
+      "supply_connected_odb": "5008583a66315b513c19ceade3831d27b8c8793dd4af6ace78ac5043d5d2451f",
+      "layout_def": "7c9892f2ebffbd7e5f3671e92800dfbb7a2466af0898c4f97a6c31bf88eeef52",
+      "physical_verilog": "9cca892c1a9e4f1b8f1c3b3bb163274f04eb35d15622cd46d4f2cff3589068ac",
+      "sta_netlist": "669d781c96b7f87213c81d1f2bbc86df7bc076a6be744cc8d3c46d57b56399e4",
+      "spef": "15575d4b44bc376767b49f429440101c84d4824f25c613876a1b321ffa86c603",
+      "spef_bytes": 110739853,
+      "reference_spef": "6e0e05070001d5f8a08fc8941c096add797eac10134813d38b235f8942bd43ca",
+      "sdc": "c8a87f538c19e248519bd07ae4821b4a23b0b3a5039c5ecee5c414554b8e0dfb",
+      "rcx_rules": "ffda02d57a6ecb39b02268be9511d89ef072911f17bd2dcd095f3f3cbeb5a905",
+      "reference_endpoint_count": 22065,
+      "passive_diode_A": 3708,
+      "diode_capacitance_pf": {
+        "slow": 0.00111883,
+        "typical": 0.0010804,
+        "fast": 0.00104572
+      },
+      "antenna_violating_nets": 71,
+      "antenna_violating_pins": 90,
+      "liberty_sha256": {
+        "slow": {
+          "sg13g2_stdcell_slow_1p08V_125C.lib": "ed1cff6e4d66d89d200e94c2213b8926a71c451218ca2df9b1157c98460e4b1d",
+          "RM_IHPSG13_1P_2048x64_c2_bm_bist_slow_1p08V_125C.lib": "19b234ed4c46cd0a9bde91fea2b916b8b05dae27b0a9a7ca538cb4702a5ba571",
+          "RM_IHPSG13_2P_256x16_c2_bm_bist_slow_1p08V_125C.lib": "f01ed86cfbc2a173abf5dd6994b24660225fde3f626fa01296878909e05942ac"
+        },
+        "typical": {
+          "sg13g2_stdcell_typ_1p20V_25C.lib": "968b0cfdcefc49a88d9a5c48874769eaad9aba3509e1240b5e14a821bb07a3c4",
+          "RM_IHPSG13_1P_2048x64_c2_bm_bist_typ_1p20V_25C.lib": "9aefb0cb245b15ced86b10401e71bf2002da31c4e1356b23bf6f4c789bee254f",
+          "RM_IHPSG13_2P_256x16_c2_bm_bist_typ_1p20V_25C.lib": "491d34328c5b4225277ccb72f1c254ba34e1f18eb1664ace80c890376cf83c23"
+        },
+        "fast": {
+          "sg13g2_stdcell_fast_1p32V_m40C.lib": "547c5fb3ef0eabe0362de7fb361ff736f6791987996b4b1af39b70deb569a72e",
+          "RM_IHPSG13_1P_2048x64_c2_bm_bist_fast_1p32V_m55C.lib": "32ad633416cb9f107b57136ea4305290510400fa065eb136e912f9616400f7f9",
+          "RM_IHPSG13_2P_256x16_c2_bm_bist_fast_1p32V_m55C.lib": "66fe1b1783f2578c8f5c4a65eaa102b8cc888c8456170503789b9e84c9b0aa01"
+        }
+      }
+    },
+    "candidate_supply_audit": {
+      "census": {
+        "routed": {
+          "diodes": 1743,
+          "bpins": 152,
+          "bufs": 76,
+          "bbad": 0,
+          "wrong": 0,
+          "all": 165546,
+          "dpins": 3486,
+          "missing": 3486,
+          "nosignal": 0,
+          "dbad": 3486
+        },
+        "connected": {
+          "diodes": 1743,
+          "bpins": 152,
+          "bufs": 76,
+          "bbad": 0,
+          "wrong": 0,
+          "all": 165546,
+          "dpins": 3486,
+          "missing": 0,
+          "nosignal": 0,
+          "dbad": 0
+        }
+      },
+      "rails_connected": [
+        "VPWR",
+        "VGND"
+      ],
+      "unchanged_full_component_records": 82763,
+      "unchanged_full_net_records": 81030,
+      "unchanged_supply_geometry": true,
+      "macro_pins": 60,
+      "source": "9cdf1b598f58dd6223b5efc203a7d79a10e302f28e48b9cd702470f6e3501719",
+      "isolated_odb": "2b237084452f9c4b34796987430080e077a1e31e3b1aada4defd86bce215d1e4",
+      "raw_def": "e7fb9cae46ce2039707e87d13f8b10bbfd8f97e46667177cfff028e46e0800ef",
+      "connected_def": "58ae0c9989fec1ef858ecdf83238fab0c0781014552deafaa52a2dfb265f5c42"
+    },
+    "candidate_extraction": {
+      "sdc": "c8a87f538c19e248519bd07ae4821b4a23b0b3a5039c5ecee5c414554b8e0dfb",
+      "extractor_deck": "ffda02d57a6ecb39b02268be9511d89ef072911f17bd2dcd095f3f3cbeb5a905",
+      "source": "9cdf1b598f58dd6223b5efc203a7d79a10e302f28e48b9cd702470f6e3501719",
+      "netlist": "92210af7b94cb200150fea3a436f7c6a065d9f9a86aa2670b4bf27fc87d0ba1e",
+      "spef": "e431a175988c0f25297d3f1c09ecc467045ffcad2f7ab6a05c15c1df5bf780e1",
+      "def_sha256": "58ae0c9989fec1ef858ecdf83238fab0c0781014552deafaa52a2dfb265f5c42",
+      "rcx_tcl": "932121962e2c1853048fe1def545d90c66f44e6c65c3b77a8990fbb7a69d531f"
+    },
+    "spef_connectivity": {
+      "control": {
+        "sha256": "15575d4b44bc376767b49f429440101c84d4824f25c613876a1b321ffa86c603",
+        "top": "soc_top",
+        "distributed_nets": 80836,
+        "declared_terminals": 296827,
+        "single_terminal_nets": 0,
+        "disconnected_nets": {},
+        "physical_def": {
+          "sha256": "7c9892f2ebffbd7e5f3671e92800dfbb7a2466af0898c4f97a6c31bf88eeef52",
+          "nets": 80954,
+          "routed_nets": 80836,
+          "routed_terminals": 296827
+        },
+        "terminal_mismatches": {}
+      },
+      "candidate": {
+        "sha256": "e431a175988c0f25297d3f1c09ecc467045ffcad2f7ab6a05c15c1df5bf780e1",
+        "top": "soc_top",
+        "distributed_nets": 80912,
+        "declared_terminals": 295014,
+        "single_terminal_nets": 0,
+        "disconnected_nets": {},
+        "physical_def": {
+          "sha256": "58ae0c9989fec1ef858ecdf83238fab0c0781014552deafaa52a2dfb265f5c42",
+          "nets": 81030,
+          "routed_nets": 80912,
+          "routed_terminals": 295014
+        },
+        "terminal_mismatches": {}
+      }
+    },
+    "clock_geometry": {
+      "source_stage": "both first antenna repairs after full detailed routing",
+      "control_def": "fc0b8611e3ba58007a6960e1230f617165bead5c6559ba25e6cc8c68c31db493",
+      "candidate_def": "e7fb9cae46ce2039707e87d13f8b10bbfd8f97e46667177cfff028e46e0800ef",
+      "clock_nets": 1704,
+      "changed_clock_geometries": 1158,
+      "changed_center_via_rect_counts": {
+        "center": 1140,
+        "vias": 1026,
+        "rectangles": 905
+      },
+      "changed_length": 875,
+      "scope": "Absolute Manhattan centerline interval unions per layer, via master and location, and DEF rectangle geometry. All 1704 clock names are independently equal to the pre-antenna manifest for each arm."
+    },
+    "previous_preantenna_changed_clocks": 1088,
+    "coverage": {
+      "original_endpoints": 22065,
+      "finite_setup": 21121,
+      "finite_hold": 21076,
+      "native_unannotated_drivers": 938,
+      "partially_unannotated_drivers": 0,
+      "unconstrained_endpoint_warnings": 1
+    },
+    "corners": {
+      "slow": {
+        "original_endpoints": 22065,
+        "finite": {
+          "min": 21076,
+          "max": 21121
+        },
+        "control": {
+          "min": {
+            "worst_ns": -1.23084283,
+            "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+            "violations": 517
+          },
+          "max": {
+            "worst_ns": -42.82182312,
+            "endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_DIN[26]",
+            "violations": 12923
+          }
+        },
+        "candidate": {
+          "min": {
+            "worst_ns": -1.24943995,
+            "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+            "violations": 510
+          },
+          "max": {
+            "worst_ns": -40.31124496,
+            "endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_BM[0]",
+            "violations": 12075
+          }
+        },
+        "control_rows": 23820,
+        "candidate_rows": 23808,
+        "diode_native_values": {
+          "X": 1743
+        },
+        "newly": {
+          "min": {
+            "newly_failing_ns": 2,
+            "newly_passing_ns": 9
+          },
+          "max": {
+            "newly_failing_ns": 36,
+            "newly_passing_ns": 884
+          }
+        },
+        "source_sdc": "c8a87f538c19e248519bd07ae4821b4a23b0b3a5039c5ecee5c414554b8e0dfb",
+        "applied_sdc": "67b0257852ea15f9f1518f6e4a5814803ff05f99157ff2cdae2f17e24d8669e5",
+        "annotation": "c2ed98f5a2fa9cc36ab8486584395452705d8cc3337ae2b8d49c126535fd7243",
+        "candidate_tsv": "e7572fc7a4edfbd7a77a05f5a88478a81bb016a72d5466610df1d49f60e94d26",
+        "control_tsv": "28ef0fe5ab04904f2f3b61c439b0619ac6367ce802804dc5c87b25e3e975c045"
+      },
+      "typical": {
+        "original_endpoints": 22065,
+        "finite": {
+          "min": 21076,
+          "max": 21121
+        },
+        "control": {
+          "min": {
+            "worst_ns": -0.82849085,
+            "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+            "violations": 771
+          },
+          "max": {
+            "worst_ns": -20.64242172,
+            "endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_DIN[26]",
+            "violations": 10774
+          }
+        },
+        "candidate": {
+          "min": {
+            "worst_ns": -0.83918154,
+            "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+            "violations": 745
+          },
+          "max": {
+            "worst_ns": -17.52713776,
+            "endpoint": "u_ram.g_ram_2048x64_ecc.u_b2/A_BM[0]",
+            "violations": 9965
+          }
+        },
+        "control_rows": 23820,
+        "candidate_rows": 23808,
+        "diode_native_values": {
+          "X": 1743
+        },
+        "newly": {
+          "min": {
+            "newly_failing_ns": 10,
+            "newly_passing_ns": 36
+          },
+          "max": {
+            "newly_failing_ns": 16,
+            "newly_passing_ns": 825
+          }
+        },
+        "source_sdc": "c8a87f538c19e248519bd07ae4821b4a23b0b3a5039c5ecee5c414554b8e0dfb",
+        "applied_sdc": "67b0257852ea15f9f1518f6e4a5814803ff05f99157ff2cdae2f17e24d8669e5",
+        "annotation": "c2ed98f5a2fa9cc36ab8486584395452705d8cc3337ae2b8d49c126535fd7243",
+        "candidate_tsv": "f81966d07b4761a4915fd24b534dd6ce3528fea264274a7f5d6e88a46bd96fa9",
+        "control_tsv": "0a97669e58cc8bc7b8bac1e24305f9a862c38b652fc7bc0e8c22e44d66f15eae"
+      },
+      "fast": {
+        "original_endpoints": 22065,
+        "finite": {
+          "min": 21076,
+          "max": 21121
+        },
+        "control": {
+          "min": {
+            "worst_ns": -0.59917855,
+            "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+            "violations": 8606
+          },
+          "max": {
+            "worst_ns": -10.07243919,
+            "endpoint": "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[3].u_mem/A_REN",
+            "violations": 8110
+          }
+        },
+        "candidate": {
+          "min": {
+            "worst_ns": -0.60544419,
+            "endpoint": "$auto$ff.cc:337:slice$1174201/D",
+            "violations": 8587
+          },
+          "max": {
+            "worst_ns": -10.13324547,
+            "endpoint": "u_eth.u_mac.tx_fifo.fifo_inst.u_sram.g_bank[3].u_mem/A_REN",
+            "violations": 7852
+          }
+        },
+        "control_rows": 23820,
+        "candidate_rows": 23808,
+        "diode_native_values": {
+          "X": 1743
+        },
+        "newly": {
+          "min": {
+            "newly_failing_ns": 88,
+            "newly_passing_ns": 107
+          },
+          "max": {
+            "newly_failing_ns": 2,
+            "newly_passing_ns": 260
+          }
+        },
+        "source_sdc": "c8a87f538c19e248519bd07ae4821b4a23b0b3a5039c5ecee5c414554b8e0dfb",
+        "applied_sdc": "67b0257852ea15f9f1518f6e4a5814803ff05f99157ff2cdae2f17e24d8669e5",
+        "annotation": "c2ed98f5a2fa9cc36ab8486584395452705d8cc3337ae2b8d49c126535fd7243",
+        "candidate_tsv": "32e6b76617583a0534bb26ed80ba3092875c1d7746792d0a166512849f065011",
+        "control_tsv": "c840908545a88a81d8ed9f5436ab0b5cc8d27d5ffbc5f4295ef603080ec081c9"
+      }
+    },
+    "interpretation": "Negative setup/hold remains in each corner. Clocks and diode placements vary between arms. Timing differences measure the resulting layouts and cannot isolate the buffer contribution.",
+    "router_observation": {
+      "process": "80673 Rl   12:42:10 6857956 ld-linux-x86-64",
+      "latest_closed_odb": "9cdf1b598f58dd6223b5efc203a7d79a10e302f28e48b9cd702470f6e3501719",
+      "second_repair_odb_written": false,
+      "second_repair_inserted_diodes_from_log": "[INFO GRT-0015] Inserted 2461 diodes.",
+      "last_detail_progress": "Completing 40% with 3716 violations."
+    }
+  },
+  "combined_fill": {
+    "source_arm": "Unbuffered final control after three repairs, on the previously measured engineering M5-filled copy.",
+    "identities_geometry_and_clearance": {
+      "source": "2f7f75d4b7de4cb5756b82708a084e672812075d74eb7320d5950b72c1a86dca",
+      "arm_gds": {
+        "126": "baab68221f7fa0c9b3febcc6dca5352553fbb5d313e0df641c7b4a82e0a7e7b0",
+        "134": "05cf70f4e1c047bffaf4f061046361ce56deed7060c72267a6dd8455e377bd2f"
+      },
+      "combined": "2f33f8de4563522d2b7d1298ad0fc7fc4069ec281766b2bfac9fafb5ba25eec4",
+      "maximal_exact_inputs": "28276d36098be85bca5034aa105d9517d75afd99bf0c7c719fa8519a093e996a",
+      "checks": {
+        "126": {
+          "source_drawn_gap_nm": [
+            3020,
+            3021
+          ],
+          "via_gap_nm": {
+            "125": [
+              3570,
+              3571
+            ],
+            "133": [
+              3550,
+              3551
+            ]
+          },
+          "exclusion_intersection_dbu2": 0,
+          "trans": 0,
+          "nofill": 0,
+          "slit": 0,
+          "no_metal_filler": 0
+        },
+        "134": {
+          "source_drawn_gap_nm": [
+            3240,
+            3241
+          ],
+          "via_gap_nm": {
+            "133": [
+              3890,
+              3891
+            ]
+          },
+          "exclusion_intersection_dbu2": 0,
+          "trans": 0,
+          "nofill": 0,
+          "slit": 0,
+          "no_metal_filler": 0
+        }
+      },
+      "dbu_um": 0.001,
+      "area_um2": 8235833.76,
+      "added_shapes": {
+        "126/22": 29742,
+        "134/22": 32614
+      },
+      "different_layer_projected_overlap_um2": 2049200.0,
+      "overlap_touching_topvia2_shapes": 0
+    },
+    "original_geometry_preservation": {
+      "status": "PASS within geometry-preservation scope",
+      "errors": [],
+      "input_sha256": {
+        "/study/bounded-packet-fill/m5-grid/tile/checkpoint.gds": "2f7f75d4b7de4cb5756b82708a084e672812075d74eb7320d5950b72c1a86dca",
+        "/study/measurements/combined-upper-verified/combined.gds": "2f33f8de4563522d2b7d1298ad0fc7fc4069ec281766b2bfac9fafb5ba25eec4"
+      },
+      "source_cells": 432,
+      "new_cells": 2,
+      "added_fill_shape_definitions": 62356,
+      "scope": "All original per-cell shapes and instances retained; additions confined to designated fill layers. Excludes DRC, LVS, density compliance, parasitic extraction, timing and manufacturing approval."
+    },
+    "density": {
+      "gds": "2f33f8de4563522d2b7d1298ad0fc7fc4069ec281766b2bfac9fafb5ba25eec4",
+      "view": "7e8cd64496f3cf98ad5d8851e06b0087f82f1e4b8975c707d915fafd957f82e8",
+      "extent_um2": 8235833.76,
+      "material": {
+        "Metal5": {
+          "area_um2": 3864469.805,
+          "percent": 46.92263002889946
+        },
+        "TopMetal1": {
+          "area_um2": 3548067.168,
+          "percent": 43.08084975236314
+        },
+        "TopMetal2": {
+          "area_um2": 3730801.52,
+          "percent": 45.29962149211715
+        }
+      },
+      "markers": {
+        "M5.j": {
+          "control": 0,
+          "combined": 0
+        },
+        "M5.k": {
+          "control": 0,
+          "combined": 0
+        },
+        "M5Fil.h": {
+          "control": 0,
+          "combined": 0
+        },
+        "M5Fil.k": {
+          "control": 0,
+          "combined": 0
+        },
+        "TM1.c": {
+          "control": 1,
+          "combined": 0
+        },
+        "TM1.d": {
+          "control": 0,
+          "combined": 0
+        },
+        "TM2.c": {
+          "control": 1,
+          "combined": 0
+        },
+        "TM2.d": {
+          "control": 0,
+          "combined": 0
+        }
+      },
+      "registered_rules": 37,
+      "fully_represented": [
+        "M5.j",
+        "M5.k",
+        "M5Fil.h",
+        "M5Fil.k",
+        "TM1.c",
+        "TM1.d",
+        "TM2.c",
+        "TM2.d"
+      ],
+      "report": "8204a708d97846dd4d2ddd5ad3109362cd7881d51ec2888d2c42e31c8be77548",
+      "deck": "0b806331fd6e8ec3d79b273a8ff852612bc780139d2d4e4a7caf7038f3fbfe91"
+    },
+    "unmodified_rules_on_complete_GDS": {
+      "TM1.a": 0,
+      "TM1.b": 0,
+      "TM1Fil.a1": 0,
+      "TM1Fil.c": 0,
+      "TM2.a": 0,
+      "TM2.b": 0,
+      "TM2.bR": 0,
+      "TM2Fil.a1": 0,
+      "TM2Fil.c": 0,
+      "TV1.a": 0,
+      "TV1.b": 0,
+      "TV1.c": 0,
+      "TV1.d": 0,
+      "TV2.a": 0,
+      "TV2.b": 0,
+      "TV2.c": 0,
+      "TV2.d": 0
+    },
+    "native_table_terminal": {
+      "arguments": [
+        "/nix/store/c8mymw0gckkiw7lqwnm2l6mqnd99xmzy-klayout-0.30.7/bin/klayout",
+        "-zz",
+        "-b",
+        "-r",
+        "/study/pdk/ihp-sg13g2/libs.tech/klayout/tech/drc/ihp-sg13g2.drc",
+        "-rd",
+        "input=/study/measurements/combined-upper-verified/combined.gds",
+        "-rd",
+        "topcell=soc_top",
+        "-rd",
+        "tables=topvia1 topmetal1 topmetal1filler topvia2 topmetal2 topmetal2filler",
+        "-rd",
+        "threads=1",
+        "-rd",
+        "run_mode=deep",
+        "-rd",
+        "precheck_drc=False",
+        "-rd",
+        "no_recommended=False",
+        "-rd",
+        "no_feol=True",
+        "-rd",
+        "no_beol=True",
+        "-rd",
+        "no_offgrid=True",
+        "-rd",
+        "no_pin=True",
+        "-rd",
+        "no_forbidden=True",
+        "-rd",
+        "log=/out/drc.log",
+        "-rd",
+        "report=/out/drc.lyrdb"
+      ],
+      "seconds": 208.49,
+      "runner_exit": 0,
+      "container_exit": 0,
+      "oom_killed": false,
+      "start_utc": "2026-12-03T02:27:53.572351958Z",
+      "end_utc": "2026-12-03T02:31:19.752128695Z",
+      "container_memory_limit": 2684354560,
+      "log_sha256": "c8eaf4a128deb231e26c7f99fa8f5a816040472bfac245bca312a620eef6d8f2"
+    },
+    "whole_stream_report_sha256": "9e029642a72892ea9a7ba865ad43c0bc746f9bffa8b200292b9ffcea49e4420d",
+    "maximal_on_exact_projected_operands": {
+      "TM1Fil.a": 0,
+      "TM1Fil.b": 0,
+      "TM1Fil.d": 0,
+      "TM2Fil.a": 0,
+      "TM2Fil.b": 0,
+      "TM2Fil.d": 0
+    },
+    "read_only_M5_PEX_preflight": {
+      "gds": "2f33f8de4563522d2b7d1298ad0fc7fc4069ec281766b2bfac9fafb5ba25eec4",
+      "top": "soc_top",
+      "database_microns": 0.001,
+      "M5_floating_candidates": 281566,
+      "true_union_area_um2": 3660525.51,
+      "geometry": {
+        "metal5_drw": {
+          "mask": [
+            67,
+            0
+          ],
+          "raw_occurrences": 74411,
+          "M5_fill_islands_touching_or_overlapping": 0
+        },
+        "via4": {
+          "mask": [
+            66,
+            0
+          ],
+          "raw_occurrences": 238785,
+          "M5_fill_islands_touching_or_overlapping": 0
+        },
+        "topvia1": {
+          "mask": [
+            125,
+            0
+          ],
+          "raw_occurrences": 62368,
+          "M5_fill_islands_touching_or_overlapping": 0
+        },
+        "metal5_res": {
+          "mask": [
+            67,
+            29
+          ],
+          "raw_occurrences": 0,
+          "M5_fill_islands_touching_or_overlapping": 0
+        },
+        "metal5_slit": {
+          "mask": [
+            67,
+            24
+          ],
+          "raw_occurrences": 0,
+          "M5_fill_islands_touching_or_overlapping": 0
+        },
+        "mim_drw": {
+          "mask": [
+            36,
+            0
+          ],
+          "raw_occurrences": 0,
+          "M5_fill_islands_touching_or_overlapping": 0
+        },
+        "mom_recognition": {
+          "mask": [
+            99,
+            39
+          ],
+          "raw_occurrences": 0,
+          "M5_fill_islands_touching_or_overlapping": 0
+        },
+        "momf_recognition": {
+          "mask": [
+            99,
+            40
+          ],
+          "raw_occurrences": 0,
+          "M5_fill_islands_touching_or_overlapping": 0
+        },
+        "pwell_block": {
+          "mask": [
+            46,
+            21
+          ],
+          "raw_occurrences": 0,
+          "M5_fill_islands_touching_or_overlapping": 0
+        },
+        "metal5_pin_polygon": {
+          "mask": [
+            67,
+            2
+          ],
+          "raw_occurrences": 0,
+          "M5_fill_islands_touching_or_overlapping": 0
+        }
+      },
+      "scope": "Read-only geometric prerequisites on selected SG13G2 masks. No extraction, electrical connectivity certification, change to the physical stream, SPEF or timing. pwell_block is a superset used for RF MiM recognition; arbitrary intersections would not by themselves be a device."
+    },
+    "true_density_scope": "Only the eight global/window categories named in density were measured with all native operands. The 17 selected native geometry rules were run on the complete combined GDS. The chip extent is the existing control boundary. Product floorplan, seal and pads remain pending."
+  },
+  "fill_electrical_controls": {
+    "Magic_8_3_623_unchanged_tech": {
+      "unfilled_mutual_fF": 9.26832,
+      "native_67_22_direct_fF": 5.560989999999999,
+      "native_67_22_active_islands": 0,
+      "ordinary_isolated_same_geometry_active_islands": 12,
+      "ordinary_isolated_same_geometry_effective_fF": 11.75000402878518
+    },
+    "KPEX_0_13_0_unchanged_nominal_technology": {
+      "upstream": "b0dfe2bac54de60d3ea608e1adc231af420d69b9",
+      "klayout": "0.30.14",
+      "M5_real_fill": {
+        "connected_material_polygons": 12,
+        "ordinary_capacitance_layer_polygons": 0,
+        "actual_pdk_expression": {
+          "path": "pdk/ihp-sg13g2/libs.tech/kpex/sg13g2.lvs",
+          "github_blob": "e63c59aba9e7138066f3ddcf44ce32ffad7be6cc",
+          "sha256": "41ba40eb47ec551782dd09d2fc4153d04c8bfbd4878e19c2742e343a68818346",
+          "relative_start_line": 403,
+          "normal_m5_outside_capacitor_markers": "metal5_n_cap      = metal5_drw.not(mim_drw).not(mom_mk).not(rfmim_area)"
+        },
+        "unfilled_mutual_fF": 9.26832,
+        "real_67_22_mutual_fF": 9.26832,
+        "material_view_mutual_fF": 11.9204,
+        "analytical_fixture_twelve_floating_islands_reduced": true,
+        "admittance_samples_including_DC": 122,
+        "worst_relative_admittance_error": 1.60216e-06,
+        "negative_controls": {
+          "missing_external_A_B": "Both real external plates and the reference must be declared.",
+          "dropped_one_plate_to_island_cap": "Twelve isolated conductors must each couple to both external plates.",
+          "stock_typed_M5": "Twelve isolated conductors must each couple to both external plates."
+        },
+        "material_view_limits": "Separate synthetic PEX-only GDS preserves all original 67/22 and plate records and also exposes their exact polygons on 67/0. Only the fixture is proved free of all vias, slits, other M5, and device markers. Stock extractor and technology are unchanged; product-scale mapping, special structures, SPEF endpoint correspondence and PVT qualification remain open."
+      },
+      "true_upper_filler": {
+        "nominal_only": true,
+        "layers": {
+          "TM1": {
+            "empty": {
+              "mutual_fF": 5.14,
+              "islands_bridging_both_ports": 0
+            },
+            "filler": {
+              "mutual_fF": 9.151853066711965,
+              "islands_bridging_both_ports": 12
+            },
+            "drawing": {
+              "mutual_fF": 9.151853066711965,
+              "islands_bridging_both_ports": 12
+            }
+          },
+          "TM2": {
+            "empty": {
+              "mutual_fF": 10.2685,
+              "islands_bridging_both_ports": 0
+            },
+            "filler": {
+              "mutual_fF": 13.65836241408035,
+              "islands_bridging_both_ports": 12
+            },
+            "drawing": {
+              "mutual_fF": 13.65836241408035,
+              "islands_bridging_both_ports": 12
+            }
+          }
+        }
+      },
+      "full_chip_post_fill_SPEF_and_STA": "Open. Earlier native RCX returned byte-identical signal SPEF after the timestamp on the fully imported floating M5 fill. Small KPEX upper and extraction-only M5 fixtures demonstrate a bounded route to further validation. They do not establish a full-chip RCX-to-SPEF port or net map, distributed RC, simultaneous three-layer coupling or corner calibration."
+    }
+  },
+  "normal_project_tests": {
+    "count": 80,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "xml_sha256": "cfac0cd86e0881b1234b1b82744858b0017b7a4247bd4038d0b69e7e655978d1",
+    "entry": "make test PY=/path/to/project/python PYTEST_ARGS='sw/tests/test_routed_spef_connectivity.py sw/tests/test_ihp_density_coverage.py sw/tests/test_ihp_density_review.py --junitxml=normal-tests.xml'"
+  },
+  "hosted_at_verification_source": {
+    "47010538878": {
+      "id": 47010538878,
+      "name": "checks",
+      "status": "pending",
+      "conclusion": null,
+      "head_sha": "a22259b2fee314a4b4372860db6486cea2a73b3c",
+      "event": "pull_request",
+      "updated_at": "2026-12-03T01:19:06Z",
+      "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47010538878"
+    },
+    "47010533625": {
+      "id": 47010533625,
+      "name": "checks",
+      "status": "pending",
+      "conclusion": null,
+      "head_sha": "a22259b2fee314a4b4372860db6486cea2a73b3c",
+      "event": "push",
+      "updated_at": "2026-12-03T01:19:04Z",
+      "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47010533625"
+    },
+    "47010538914": {
+      "id": 47010538914,
+      "name": "pcie-buffered-soc",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "a22259b2fee314a4b4372860db6486cea2a73b3c",
+      "event": "pull_request",
+      "updated_at": "2026-12-03T01:41:10Z",
+      "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47010538914"
+    },
+    "47010538864": {
+      "id": 47010538864,
+      "name": "pcie-transaction",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "a22259b2fee314a4b4372860db6486cea2a73b3c",
+      "event": "pull_request",
+      "updated_at": "2026-12-03T01:38:36Z",
+      "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/47010538864"
+    },
+    "45675488425": {
+      "id": 45675488425,
+      "name": "52-cell detailed route and extracted timing",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "b78184f5c7d620a2924e83a51303a06409512d69",
+      "event": "workflow_dispatch",
+      "updated_at": "2026-11-25T20:08:39Z",
+      "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/45675488425"
+    },
+    "historical_magic_job": {
+      "id": 139439935828,
+      "name": "deck (magic-drc)",
+      "status": "completed",
+      "conclusion": "failure",
+      "completed_at": "2026-11-25T19:29:16Z",
+      "html_url": "https://github.com/Melihakbulut221/nssoc/actions/runs/45680632021/job/139439935828"
+    },
+    "observed_utc": "2026-12-03T02:38:05.546966+00:00"
+  },
+  "previous_receipt": "pcie-packet-detailed-76buf-upper-fill-20261203.json",
+  "open": [
+    "Later antenna stages of the buffered candidate and their new ODB/SPEF, complete geometry and matched timing.",
+    "Timing closure with setup and hold at the required corners, strict full-top LVS including SRAM and full DRC/density on the final integrated design.",
+    "A validated scalable fill-aware extraction for the routed top; three-layer floating coupling, distributed RC, port mapping, RC corner qualification and compatible STA annotation.",
+    "Final die and pad plan, physical PHY, production-test integration and external manufacturing qualification."
+  ],
+  "archive": {
+    "file": "pcie-first-antenna-combined-fill-20261203.tar.gz",
+    "bytes": 3520268,
+    "sha256": "cc4133dc0e9ce438dc624e2ddbb39909d27192a607aaf0039a70a696673f63f4",
+    "members_including_manifest": 275,
+    "independent_check": "Verified 274 hashed files, 22,065 matched endpoints in each of three corners, 17 full-stream geometry rules, six scoped maximal and eight upper density checks, and 80 pytest cases."
+  }
+}

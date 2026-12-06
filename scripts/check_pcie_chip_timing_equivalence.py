@@ -65,9 +65,15 @@ def run(kind, candidate, out, yosys, parameters=None):
     for name in ("gold", "gate"):
         for key, value in parameters.items():
             recipe.append(f"chparam -set {key} {value} {name}")
-    recipe += ["proc"] + (["flatten"] if dependency else [])
-    recipe += ["memory_map", "opt", "clk2fflogic", "opt",
-               "equiv_make gold gate equiv", "hierarchy -top equiv",
+    if dependency:
+        # Derive replay-store and skid parameters before flattening. Map the
+        # two complete comparands, leaving unused generic module copies out.
+        recipe += ["hierarchy -check", "proc", "flatten gold gate"]
+    else:
+        recipe.append("proc")
+    scope = " gold gate" if dependency else ""
+    recipe += [step + scope for step in ("memory_map", "opt", "clk2fflogic", "opt")]
+    recipe += ["equiv_make gold gate equiv", "hierarchy -top equiv",
                "equiv_simple -undef -short", "equiv_induct -undef -seq 4",
                "equiv_status -assert"]
     (out / "proof.ys").write_text("\n".join(recipe) + "\n")
