@@ -25,7 +25,19 @@ module tb_eth_fifo_mbist;
         .rnext_i(1'b1),
 `endif
         .waddr_i(wa),.raddr_i(ra),.wdata_i(wd),.rdata_o(rd),.done_o(done),.failed_o(failed));
+`ifdef NSSOC_TB_SHARED_A7
+    reg saw_alias_low=0, saw_alias_high=0;
+`endif
     always @(posedge wc) if (por) begin
+`ifdef NSSOC_TB_SHARED_A7
+        if (mode==11 && dut.areq && !dut.a_test_we && dut.u_a.phase_q==1 &&
+            (dut.aa==11'd1024 || dut.aa==11'd1152)) begin
+            if (dut.g_bank[4].u_mem.A_ADDR !== 8'h00)
+                $fatal(1,"Unexpected physical row at bank 4 address pins");
+            if (dut.aa==11'd1024) saw_alias_low=1;
+            else saw_alias_high=1;
+        end
+`endif
         if (dut.areq) counta=counta+1;
         if (dut.axreq) xa=xa+1;
         if (dut.signature_write) begin
@@ -74,6 +86,27 @@ module tb_eth_fifo_mbist;
             @(negedge rc); release dut.u_b.state_q;
         end
         wait(done); #1;
+`ifdef NSSOC_TB_SHARED_A7
+        if (mode==11) begin
+            $display("MARCH shared address alias row=%0d phase=%0d background=%0d expected=%04h actual=%04h failed=%b A_failed=%b A_aborted=%b",
+                     dut.u_a.fail_addr_o,dut.u_a.fail_phase_o,dut.u_a.fail_background_o,
+                     dut.u_a.fail_expected_o,dut.u_a.fail_actual_o,failed,dut.afail,dut.aabort);
+            if ({failed,dut.afail,dut.aabort} !== 3'b110 || dut.u_a.fail_addr_o !== 11'd1152 ||
+                dut.u_a.fail_phase_o !== 3'd1 || dut.u_a.fail_background_o !== 8'd0 ||
+                dut.u_a.fail_expected_o !== 16'h0000 || dut.u_a.fail_actual_o !== 16'hffff ||
+                !saw_alias_low || !saw_alias_high || signature_writes!=0 || signature_reads!=0 ||
+                countb!=0 || xa!=0 || xb!=0)
+                $fatal(1,"Unexpected first shared-address failure");
+            wrst=0; rrst=0; wen=1; ren=1;
+            repeat(16) begin
+                @(negedge wc);
+                if ({done,failed,dut.a_functional,dut.b_functional,dut.am,dut.bm} !== 6'b110000)
+                    $fatal(1,"Shared-address failure released the memory");
+            end
+            $display("PASS shared address alias row=1152 isolated=1 t_ns=%.0f",$realtime);
+            $finish;
+        end
+`endif
         if (mode==9) begin
             if (failed !== 1'b1) $fatal(1,"Address-pin fault escaped MBIST");
             if (dut.signature_failed !== 1'b1 || dut.signature_read_addr !== 11'd1025 ||
